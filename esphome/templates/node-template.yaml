@@ -1,0 +1,49 @@
+# MẪU KHAI BÁO NODE ESPHome CHUẨN CỦA TRUONGHA
+#
+# Cách dùng:
+#   1. Copy file này thành esphome/<area>-<function>.yaml (ví dụ esphome/kitchen-light.yaml).
+#   2. Điền substitutions. friendly_name QUYẾT ĐỊNH entity_id trong Home Assistant:
+#        entity_id = <loại>.<friendly_name viết thường, cách bằng _>_<tên entity trong module>
+#      Ví dụ friendly_name "Rental Room Bed" + module led-strip (tên "LED Strip")
+#        -> light.rental_room_bed_led_strip
+#      Tra entity_id cần khớp trong docs/device-contract.md.
+#   3. Giữ các package cần dùng, xóa package không dùng và substitutions của nó.
+#   4. esphome config esphome/<tên file>.yaml   rồi   esphome run esphome/<tên file>.yaml
+#   5. Làm theo docs/hardware-onboarding.md để thay bản giả lập.
+#
+# Tên entity do từng module trong common/ đặt sẵn:
+#   led-strip -> "LED Strip" · presence-ld2410 -> "Presence" · lux-bh1750 -> "Illuminance"
+# Nếu hợp đồng cần tên khác (ví dụ light.kitchen_light cần tên "Light"), xem mục
+# "Khi tên entity không khớp" trong docs/hardware-onboarding.md.
+
+substitutions:
+  # --- Bắt buộc ---
+  device_name: area-function        # chữ thường, gạch ngang: <area>-<function>
+  friendly_name: Area Function      # tiếng Anh, viết hoa chữ đầu; sinh ra entity_id
+  area: Area                        # khu vực trong Home Assistant
+
+  # --- Module led-strip (xóa nếu không dùng) ---
+  led_pin: GPIO10
+  num_leds: "120"
+  led_chipset: WS2812
+  led_rgb_order: GRB
+  led_max_brightness: 60%
+
+  # --- Module presence-ld2410 (xóa nếu không dùng) ---
+  ld2410_tx_pin: GPIO21
+  ld2410_rx_pin: GPIO20
+
+  # --- Module lux-bh1750 (xóa nếu không dùng) ---
+  i2c_sda_pin: GPIO6
+  i2c_scl_pin: GPIO7
+
+  # --- Module local-button (xóa nếu không dùng) ---
+  button_pin: GPIO3
+
+packages:
+  base: !include common/base.yaml                         # bắt buộc: WiFi, API, OTA, web server
+  board: !include common/boards/esp32-c3-supermini.yaml   # bắt buộc: chọn đúng board
+  led: !include common/led-strip.yaml
+  presence: !include common/presence-ld2410.yaml
+  lux: !include common/lux-bh1750.yaml
+  button: !include common/local-button.yaml

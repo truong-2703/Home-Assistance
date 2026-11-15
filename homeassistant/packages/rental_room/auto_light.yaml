@@ -1,9 +1,6 @@
-# Package Home Assistant: đèn LED tự động theo người + độ sáng + giờ trong ngày.
-# Bật packages trong configuration.yaml:
-#   homeassistant:
-#     packages: !include_dir_named packages
-# Entity id dưới đây sinh ra từ friendly_name "Rental Room Bed" của node ESPHome
-# esphome/rentalroom-bed-led.yaml — kiểm tra lại trong Settings > Devices nếu bạn đổi tên.
+# Đèn LED phòng trọ tự động theo người + độ sáng + giờ trong ngày.
+# Entity id sinh ra từ friendly_name "Rental Room Bed" của node esphome/rentalroom-bed-led.yaml.
+# Chạy được với cả node thật lẫn bản giả lập phòng trọ trong packages/simulation/.
 
 # Tên hiển thị tiếng Việt cho các entity của node (entity id giữ tiếng Anh)
 homeassistant:

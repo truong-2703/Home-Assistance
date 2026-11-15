@@ -1,5 +1,5 @@
 # Giả lập node ESPHome "rentalroom-bed-led" (esphome/rentalroom-bed-led.yaml) để chạy
-# automation trong rental_room_auto_light.yaml khi CHƯA có phần cứng.
+# automation trong packages/rental_room/auto_light.yaml khi CHƯA có phần cứng.
 #
 # Entity id ở đây trùng đúng với entity id mà node thật tạo ra (friendly_name "Rental Room Bed"):
 #   light.rental_room_bed_led_strip, binary_sensor.rental_room_bed_presence, sensor.rental_room_bed_illuminance

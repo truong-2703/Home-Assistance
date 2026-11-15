@@ -1,0 +1,95 @@
+# Thông báo TruongHA: hiện trên dashboard, trong mục Thông báo và trên điện thoại.
+# Mọi automation gửi thông báo qua script.truongha_notify.
+
+input_boolean:
+  notification_visible:
+    name: "Đang hiện thông báo trên dashboard"
+
+input_text:
+  notification_title:
+    name: "Thông báo: tiêu đề"
+    max: 120
+  notification_message:
+    name: "Thông báo: nội dung"
+    max: 255
+  notification_level:
+    name: "Thông báo: mức độ"
+    max: 20
+    initial: info
+  phone_notify_service:
+    name: "Dịch vụ thông báo điện thoại"
+    icon: mdi:cellphone-message
+    # Ví dụ: mobile_app_truong_iphone (xem README, mục "Nhận thông báo trên điện thoại")
+    max: 100
+    initial: ""
+
+script:
+  truongha_notify:
+    alias: "Gửi thông báo TruongHA"
+    icon: mdi:bell-ring
+    description: "Hiện thông báo trên dashboard, trong mục Thông báo và trên điện thoại (nếu đã cài app)."
+    mode: queued
+    fields:
+      title:
+        description: Tiêu đề
+      message:
+        description: Nội dung
+      level:
+        description: "info / success / warning / critical"
+      image:
+        description: Đường dẫn ảnh (tùy chọn)
+      buttons:
+        description: Danh sách nút bấm trên thông báo điện thoại (tùy chọn)
+    variables:
+      now_time: "{{ states('input_datetime.scenario_time')[:5] }}"
+      notify_service: "{{ states('input_text.phone_notify_service') | trim }}"
+    sequence:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.notification_title
+        data:
+          value: "{{ now_time }} · {{ title }}"
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.notification_message
+        data:
+          value: "{{ message[:255] }}"
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.notification_level
+        data:
+          value: "{{ level | default('info') }}"
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.notification_visible
+      - action: persistent_notification.create
+        data:
+          title: "{{ now_time }} · {{ title }}"
+          message: >
+            {{ message }}{% if image is defined and image %}
+
+            ![Ảnh camera]({{ image }}){% endif %}
+      - if:
+          - condition: template
+            value_template: "{{ notify_service not in ['', 'unknown', 'unavailable'] }}"
+        then:
+          - action: "notify.{{ notify_service }}"
+            continue_on_error: true
+            data:
+              title: "{{ title }}"
+              message: "{{ message }}"
+              data:
+                image: "{{ image | default('') }}"
+                actions: "{{ buttons | default([]) }}"
+                push:
+                  interruption-level: "{{ 'critical' if level == 'critical' else 'active' }}"
+                ttl: 0
+                priority: high
+
+  hide_notification:
+    alias: "Ẩn thông báo"
+    icon: mdi:bell-off
+    sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.notification_visible

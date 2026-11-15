@@ -1,126 +1,8 @@
 # Nút bấm cho người thuyết trình (dashboard "Điều khiển demo").
 # Mỗi script chỉ làm những gì ngoài đời tự xảy ra: giờ trôi, người đi/về, cửa mở, có khói...
-# Phản ứng của căn hộ là do các automation thật trong scenarios.yaml và security.yaml.
+# Phản ứng của căn hộ là do các automation thật trong packages/apartment/.
 
 script:
-  demo_set_time:
-    alias: "Demo: đặt giờ kịch bản"
-    mode: queued
-    fields:
-      at_time:
-        description: "HH:MM"
-    sequence:
-      - action: input_datetime.set_datetime
-        target:
-          entity_id: input_datetime.scenario_time
-        data:
-          time: "{{ at_time }}:00"
-
-  demo_reset:
-    alias: "Khôi phục từ đầu (5:55 sáng)"
-    icon: mdi:restore
-    sequence:
-      - action: automation.turn_off
-        target:
-          entity_id:
-            - automation.truongha_leave_home
-            - automation.truongha_hazard_cleared
-            - automation.truongha_alarm_disarmed
-        data:
-          stop_actions: true
-      - action: script.demo_set_time
-        data:
-          at_time: "05:55"
-      - action: input_select.select_option
-        target:
-          entity_id: input_select.home_mode
-        data:
-          option: "Ban đêm"
-      - action: input_boolean.turn_off
-        target:
-          entity_id:
-            - input_boolean.sim_living_room_main_light
-            - input_boolean.sim_living_room_accent_light
-            - input_boolean.sim_master_bedroom_ceiling_light
-            - input_boolean.sim_master_bedroom_night_light
-            - input_boolean.sim_kids_room_light
-            - input_boolean.sim_kitchen_light
-            - input_boolean.sim_bathroom_light
-            - input_boolean.sim_hallway_light
-            - input_boolean.sim_kitchen_kettle_plug
-            - input_boolean.sim_kitchen_rice_cooker_plug
-            - input_boolean.sim_bathroom_water_heater
-            - input_boolean.sim_apartment_siren
-            - input_boolean.sim_living_room_curtain
-            - input_boolean.sim_master_bedroom_curtain
-            - input_boolean.sim_front_door_contact
-            - input_boolean.sim_hallway_motion
-            - input_boolean.sim_kitchen_smoke
-            - input_boolean.sim_kitchen_gas
-            - input_boolean.sim_living_room_tv
-            - input_boolean.notification_visible
-      - action: input_boolean.turn_on
-        target:
-          entity_id: input_boolean.sim_front_door_lock
-      - action: input_number.set_value
-        target:
-          entity_id: input_number.distance_to_home
-        data:
-          value: 0
-      - action: input_number.set_value
-        target:
-          entity_id: input_number.sim_living_room_temperature
-        data:
-          value: 29
-      - action: input_number.set_value
-        target:
-          entity_id:
-            - input_number.sim_master_bedroom_temperature
-            - input_number.sim_kids_room_temperature
-        data:
-          value: 26.2
-      - action: input_number.set_value
-        target:
-          entity_id: input_number.sim_outdoor_temperature
-        data:
-          value: 27
-      - action: climate.set_hvac_mode
-        target:
-          entity_id: climate.living_room_ac
-        data:
-          hvac_mode: "off"
-      - action: climate.set_hvac_mode
-        target:
-          entity_id:
-            - climate.master_bedroom_ac
-            - climate.kids_room_ac
-        data:
-          hvac_mode: cool
-      - action: climate.set_preset_mode
-        target:
-          entity_id:
-            - climate.master_bedroom_ac
-            - climate.kids_room_ac
-        data:
-          preset_mode: sleep
-      - action: input_boolean.turn_off
-        target:
-          entity_id: input_boolean.sim_front_door_camera_person
-      - action: alarm_control_panel.alarm_disarm
-        target:
-          entity_id: alarm_control_panel.apartment_security
-      - action: alarm_control_panel.alarm_arm_night
-        target:
-          entity_id: alarm_control_panel.apartment_security
-      - action: persistent_notification.dismiss_all
-      - action: automation.turn_on
-        target:
-          entity_id:
-            - automation.truongha_leave_home
-            - automation.truongha_hazard_cleared
-            - automation.truongha_alarm_disarmed
-      - action: script.demo_rental_room_reset
-
   demo_scene_1_morning:
     alias: "Cảnh 1 · 6:00 → 6:30 Buổi sáng"
     icon: mdi:weather-sunset-up
@@ -260,10 +142,13 @@ script:
           entity_id: switch.apartment_siren
       - action: light.turn_off
         target:
-          entity_id: all
+          entity_id: light.apartment_lights
       - action: climate.set_hvac_mode
         target:
-          entity_id: all
+          entity_id:
+            - climate.living_room_ac
+            - climate.master_bedroom_ac
+            - climate.kids_room_ac
         data:
           hvac_mode: "off"
       - action: lock.lock
@@ -282,7 +167,7 @@ script:
         target:
           entity_id: input_select.home_mode
         data:
-          option: "Đi vắng"
+          option: away
       - action: script.demo_set_time
         data:
           at_time: "18:00"

@@ -1,0 +1,34 @@
+# [Giả lập] Vật lý nhiệt độ phòng: máy nén chạy thì phòng mát dần, tắt thì ấm dần theo ngoài trời.
+# Xóa file này khi mọi phòng đã có cảm biến nhiệt độ thật.
+
+automation:
+  - id: truongha_simulate_temperature
+    alias: "TruongHA simulate temperature"
+    description: "Giả lập: nhiệt độ phòng thay đổi theo điều hòa"
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        seconds: "/10"
+    actions:
+      - repeat:
+          for_each:
+            - living_room
+            - master_bedroom
+            - kids_room
+          sequence:
+            - variables:
+                current_temp: "{{ states('input_number.sim_' ~ repeat.item ~ '_temperature') | float(28) }}"
+                outdoor_temp: "{{ states('input_number.sim_outdoor_temperature') | float(30) }}"
+                new_temp: >
+                  {% if is_state('switch.' ~ repeat.item ~ '_ac_compressor', 'on') %}
+                    {{ [current_temp - 0.3, 16] | max }}
+                  {% elif current_temp < outdoor_temp - 1 %}
+                    {{ current_temp + 0.1 }}
+                  {% else %}
+                    {{ current_temp }}
+                  {% endif %}
+            - action: input_number.set_value
+              target:
+                entity_id: "input_number.sim_{{ repeat.item }}_temperature"
+              data:
+                value: "{{ new_temp | float | round(1) }}"

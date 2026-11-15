@@ -123,11 +123,12 @@ esphome/
     presence-ld2410.yaml
     lux-bh1750.yaml
     local-button.yaml
+  templates/node-template.yaml  # mẫu khai báo node chuẩn
   rentalroom-bed-led.yaml   # một node = substitutions + danh sách package
   secrets.yaml.example
 homeassistant/
   packages/
-    rental_room_auto_light.yaml
+    rental_room/auto_light.yaml
 docs/
   system-proposal.md
 ```

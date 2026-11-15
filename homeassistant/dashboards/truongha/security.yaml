@@ -1,0 +1,66 @@
+title: An ninh
+path: security
+icon: mdi:shield-home
+type: sections
+max_columns: 3
+sections:
+  - type: grid
+    cards:
+      - type: heading
+        heading: Báo động
+        icon: mdi:shield-home
+      - type: alarm-panel
+        entity: alarm_control_panel.apartment_security
+        name: An ninh căn hộ
+        states:
+          - arm_away
+          - arm_night
+      - type: tile
+        entity: switch.apartment_siren
+        name: Còi báo động
+  - type: grid
+    cards:
+      - type: heading
+        heading: Cửa chính
+        icon: mdi:door-closed-lock
+      - type: picture-entity
+        entity: image.front_door_camera
+        name: Camera cửa chính
+        show_state: false
+      - type: tile
+        entity: lock.front_door_lock
+        name: Khóa cửa
+        features:
+          - type: lock-commands
+      - type: tile
+        entity: binary_sensor.front_door_contact
+        name: Cảm biến cửa
+  - type: grid
+    cards:
+      - type: heading
+        heading: Mã mở cửa tạm
+        icon: mdi:account-key
+      - type: markdown
+        text_only: true
+        content: >
+          Cấp mã riêng cho người giúp việc, chỉ mở được cửa trong khung giờ cho phép.
+          Mỗi lần mở cửa, chủ nhà nhận thông báo ngay.
+      - type: entities
+        entities:
+          - entity: input_text.housekeeper_name
+            name: Người được cấp mã
+          - entity: input_text.housekeeper_temp_code
+            name: Mã
+          - entity: input_datetime.temp_code_valid_from
+            name: Hiệu lực từ
+          - entity: input_datetime.temp_code_valid_to
+            name: Đến
+      - type: heading
+        heading: Cảnh báo khói & gas
+        icon: mdi:fire-alert
+      - type: tile
+        entity: binary_sensor.kitchen_smoke
+        name: Khói trong bếp
+      - type: tile
+        entity: binary_sensor.kitchen_gas
+        name: Gas trong bếp

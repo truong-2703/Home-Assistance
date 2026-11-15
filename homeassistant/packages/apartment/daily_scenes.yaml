@@ -2,140 +2,8 @@
 # - Các automation phản ứng với cảm biến và đồng hồ như một hệ thống thật.
 # - Đồng hồ kịch bản (input_datetime.scenario_time) thay cho giờ thật, để người thuyết trình
 #   "tua" tới 6:30, 14:00, 22:30... mà không phải chờ.
-# - Các script demo_* là nút bấm trên dashboard "Điều khiển demo".
-
-input_datetime:
-  scenario_time:
-    name: "Giờ trong kịch bản"
-    icon: mdi:clock-outline
-    has_date: false
-    has_time: true
-    initial: "05:55"
-
-input_select:
-  home_mode:
-    name: "Chế độ nhà"
-    icon: mdi:home-switch
-    options:
-      - "Ở nhà"
-      - "Đi vắng"
-      - "Ban đêm"
-    initial: "Ban đêm"
-
-input_number:
-  distance_to_home:
-    name: "Anh Minh cách nhà"
-    icon: mdi:map-marker-distance
-    min: 0
-    max: 20
-    step: 0.5
-    initial: 0
-    unit_of_measurement: km
-    mode: slider
-
-input_boolean:
-  notification_visible:
-    name: "Đang hiện thông báo trên dashboard"
-
-input_text:
-  notification_title:
-    name: "Thông báo: tiêu đề"
-    max: 120
-  notification_message:
-    name: "Thông báo: nội dung"
-    max: 255
-  notification_level:
-    name: "Thông báo: mức độ"
-    max: 20
-    initial: info
-  phone_notify_service:
-    name: "Dịch vụ thông báo điện thoại"
-    icon: mdi:cellphone-message
-    # Ví dụ: mobile_app_truong_iphone (xem README, mục "Nhận thông báo trên điện thoại")
-    max: 100
-    initial: ""
-
-template:
-  - binary_sensor:
-      - name: "Ngoài trời · Trời tối"
-        unique_id: truongha_outdoor_is_dark
-        default_entity_id: binary_sensor.outdoor_is_dark
-        icon: mdi:weather-night
-        state: >
-          {% set h = states('input_datetime.scenario_time')[:2] | int(12) %}
-          {{ h >= 18 or h < 6 }}
 
 script:
-  truongha_notify:
-    alias: "Gửi thông báo TruongHA"
-    icon: mdi:bell-ring
-    description: "Hiện thông báo trên dashboard, trong mục Thông báo và trên điện thoại (nếu đã cài app)."
-    mode: queued
-    fields:
-      title:
-        description: Tiêu đề
-      message:
-        description: Nội dung
-      level:
-        description: "info / success / warning / critical"
-      image:
-        description: Đường dẫn ảnh (tùy chọn)
-      buttons:
-        description: Danh sách nút bấm trên thông báo điện thoại (tùy chọn)
-    variables:
-      now_time: "{{ states('input_datetime.scenario_time')[:5] }}"
-      notify_service: "{{ states('input_text.phone_notify_service') | trim }}"
-    sequence:
-      - action: input_text.set_value
-        target:
-          entity_id: input_text.notification_title
-        data:
-          value: "{{ now_time }} · {{ title }}"
-      - action: input_text.set_value
-        target:
-          entity_id: input_text.notification_message
-        data:
-          value: "{{ message[:255] }}"
-      - action: input_text.set_value
-        target:
-          entity_id: input_text.notification_level
-        data:
-          value: "{{ level | default('info') }}"
-      - action: input_boolean.turn_on
-        target:
-          entity_id: input_boolean.notification_visible
-      - action: persistent_notification.create
-        data:
-          title: "{{ now_time }} · {{ title }}"
-          message: >
-            {{ message }}{% if image is defined and image %}
-
-            ![Ảnh camera]({{ image }}){% endif %}
-      - if:
-          - condition: template
-            value_template: "{{ notify_service not in ['', 'unknown', 'unavailable'] }}"
-        then:
-          - action: "notify.{{ notify_service }}"
-            continue_on_error: true
-            data:
-              title: "{{ title }}"
-              message: "{{ message }}"
-              data:
-                image: "{{ image | default('') }}"
-                actions: "{{ buttons | default([]) }}"
-                push:
-                  interruption-level: "{{ 'critical' if level == 'critical' else 'active' }}"
-                ttl: 0
-                priority: high
-
-  hide_notification:
-    alias: "Ẩn thông báo"
-    icon: mdi:bell-off
-    sequence:
-      - action: input_boolean.turn_off
-        target:
-          entity_id: input_boolean.notification_visible
-
   # ---------- Các chế độ khách hàng bấm trên dashboard ----------
   mode_away:
     alias: "Đi vắng"
@@ -145,7 +13,7 @@ script:
         target:
           entity_id: input_select.home_mode
         data:
-          option: "Đi vắng"
+          option: away
 
   mode_home:
     alias: "Ở nhà"
@@ -158,7 +26,7 @@ script:
         target:
           entity_id: input_select.home_mode
         data:
-          option: "Ở nhà"
+          option: home
 
   mode_movie:
     alias: "Xem phim"
@@ -185,16 +53,16 @@ script:
         target:
           entity_id: input_select.home_mode
         data:
-          option: "Ban đêm"
+          option: night
       - action: light.turn_off
         target:
-          entity_id: all
+          entity_id: light.apartment_lights
       - action: media_player.turn_off
         target:
           entity_id: media_player.living_room_tv
       - action: cover.close_cover
         target:
-          entity_id: all
+          entity_id: cover.apartment_curtains
       - action: climate.set_hvac_mode
         target:
           entity_id: climate.living_room_ac
@@ -292,13 +160,13 @@ automation:
         target:
           entity_id: input_select.home_mode
         data:
-          option: "Ở nhà"
+          option: home
       - action: light.turn_on
         target:
           entity_id: light.master_bedroom_ceiling_light
       - action: cover.open_cover
         target:
-          entity_id: all
+          entity_id: cover.apartment_curtains
       - action: climate.set_hvac_mode
         target:
           entity_id:
@@ -319,14 +187,17 @@ automation:
     triggers:
       - trigger: state
         entity_id: input_select.home_mode
-        to: "Đi vắng"
+        to: away
     actions:
       - action: light.turn_off
         target:
-          entity_id: all
+          entity_id: light.apartment_lights
       - action: climate.set_hvac_mode
         target:
-          entity_id: all
+          entity_id:
+            - climate.living_room_ac
+            - climate.master_bedroom_ac
+            - climate.kids_room_ac
         data:
           hvac_mode: "off"
       - action: media_player.turn_off
@@ -334,7 +205,7 @@ automation:
           entity_id: media_player.living_room_tv
       - action: cover.close_cover
         target:
-          entity_id: all
+          entity_id: cover.apartment_curtains
       - action: switch.turn_off
         target:
           entity_id: switch.bathroom_water_heater
@@ -407,7 +278,7 @@ automation:
     conditions:
       - condition: state
         entity_id: input_select.home_mode
-        state: "Đi vắng"
+        state: away
       - condition: numeric_state
         entity_id: input_number.distance_to_home
         above: 0.4
@@ -438,7 +309,7 @@ automation:
     conditions:
       - condition: state
         entity_id: input_select.home_mode
-        state: "Đi vắng"
+        state: away
       # Chỉ khi điện thoại chủ nhà đang ở nhà (người giúp việc dùng mã tạm thì không tính)
       - condition: numeric_state
         entity_id: input_number.distance_to_home
@@ -451,7 +322,7 @@ automation:
         target:
           entity_id: input_select.home_mode
         data:
-          option: "Ở nhà"
+          option: home
       - if:
           - condition: state
             entity_id: binary_sensor.outdoor_is_dark
@@ -480,7 +351,7 @@ automation:
     conditions:
       - condition: state
         entity_id: input_select.home_mode
-        state: "Ban đêm"
+        state: night
     actions:
       - action: light.turn_on
         target:
@@ -498,51 +369,3 @@ automation:
           entity_id:
             - light.hallway_light
             - light.bathroom_light
-
-  # ---------- Mô phỏng nhiệt độ phòng ----------
-  - id: truongha_simulate_temperature
-    alias: "TruongHA simulate temperature"
-    description: "Giả lập: nhiệt độ phòng thay đổi theo điều hòa"
-    mode: single
-    triggers:
-      - trigger: time_pattern
-        seconds: "/10"
-    actions:
-      - repeat:
-          for_each:
-            - living_room
-            - master_bedroom
-            - kids_room
-          sequence:
-            - variables:
-                current_temp: "{{ states('input_number.sim_' ~ repeat.item ~ '_temperature') | float(28) }}"
-                outdoor_temp: "{{ states('input_number.sim_outdoor_temperature') | float(30) }}"
-                new_temp: >
-                  {% if is_state('switch.' ~ repeat.item ~ '_ac_compressor', 'on') %}
-                    {{ [current_temp - 0.3, 16] | max }}
-                  {% elif current_temp < outdoor_temp - 1 %}
-                    {{ current_temp + 0.1 }}
-                  {% else %}
-                    {{ current_temp }}
-                  {% endif %}
-            - action: input_number.set_value
-              target:
-                entity_id: "input_number.sim_{{ repeat.item }}_temperature"
-              data:
-                value: "{{ new_temp | float | round(1) }}"
-
-  - id: truongha_apply_theme
-    alias: "TruongHA apply theme"
-    description: "Giao diện: dùng theme TruongHA"
-    triggers:
-      - trigger: homeassistant
-        event: start
-    actions:
-      - action: frontend.set_theme
-        data:
-          name: TruongHA
-          mode: light
-      - action: frontend.set_theme
-        data:
-          name: TruongHA
-          mode: dark

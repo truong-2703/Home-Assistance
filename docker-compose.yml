@@ -4,7 +4,8 @@
 services:
   homeassistant:
     container_name: truongha-homeassistant
-    image: ghcr.io/home-assistant/home-assistant:stable
+    # Ghim phiên bản để demo không vỡ khi có bản mới; nâng cấp có chủ đích rồi chạy lại check_config.
+    image: ghcr.io/home-assistant/home-assistant:2026.10.1
     restart: unless-stopped
     ports:
       - "8123:8123"
@@ -21,7 +22,7 @@ services:
   # Chạy một lần: tự tạo tài khoản và bỏ qua màn hình cài đặt ban đầu.
   setup:
     container_name: truongha-setup
-    image: ghcr.io/home-assistant/home-assistant:stable
+    image: ghcr.io/home-assistant/home-assistant:2026.10.1
     restart: "no"
     depends_on:
       homeassistant:

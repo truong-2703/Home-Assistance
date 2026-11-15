@@ -23,3 +23,6 @@ homeassistant/scripts.yaml
 homeassistant/scenes.yaml
 __pycache__/
 config/
+
+# Ảnh chụp và snapshot của công cụ kiểm thử trình duyệt
+.playwright-mcp/

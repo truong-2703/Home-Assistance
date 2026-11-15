@@ -1,0 +1,13 @@
+extends: relaxed
+ignore: |
+  config/
+  .playwright-mcp/
+  homeassistant/.storage/
+  homeassistant/blueprints/
+  homeassistant/www/
+  esphome/.esphome/
+rules:
+  line-length: disable
+  # Git trên Windows checkout ra CRLF; trong repo vẫn là LF.
+  new-lines: disable
+  truthy: disable

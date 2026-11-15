@@ -1,0 +1,41 @@
+title: Phòng trọ
+path: rental-room
+icon: mdi:led-strip-variant
+type: sections
+max_columns: 3
+sections:
+  - type: grid
+    cards:
+      - type: heading
+        heading: Đèn LED hắt sáng tự động
+        icon: mdi:led-strip-variant
+      - type: markdown
+        text_only: true
+        content: >
+          Node **ESP32 + ESPHome** tự làm: dải LED, cảm biến hiện diện mmWave (biết cả người
+          ngồi yên), cảm biến ánh sáng và nút bấm vật lý. Đèn tự bật khi có người và phòng tối,
+          tự tắt sau 3 phút không còn ai.
+      - type: tile
+        entity: light.rental_room_bed_led_strip
+        name: Đèn LED
+        grid_options:
+          columns: full
+        features:
+          - type: light-brightness
+      - type: tile
+        entity: binary_sensor.rental_room_bed_presence
+        name: Có người
+      - type: tile
+        entity: sensor.rental_room_bed_illuminance
+        name: Độ sáng phòng
+  - type: grid
+    cards:
+      - type: heading
+        heading: Cài đặt
+        icon: mdi:tune
+      - type: entities
+        entities:
+          - entity: input_boolean.rental_room_auto_light
+            name: Đèn tự động
+          - entity: input_number.rental_room_lux_threshold
+            name: Bật đèn khi phòng tối hơn
