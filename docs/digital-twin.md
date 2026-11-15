@@ -16,11 +16,20 @@ Không cần tạo hay dán token: panel dùng luôn phiên đăng nhập của 
 
 | File | Vai trò |
 |---|---|
-| `homeassistant/configuration.yaml` (mục `panel_custom`) | Đăng ký panel `/digital-twin` ở thanh bên |
-| `homeassistant/www/digital-twin/truongha-digital-twin.js` | Web component `truongha-digital-twin`: cảnh 3D, danh sách thiết bị, gọi dịch vụ |
+| `homeassistant/configuration.yaml` (mục `panel_custom`) | Đăng ký panel `/digital-twin` ở thanh bên và truyền cấu hình cho nó |
+| `registry/apartment.yaml` | Nơi khai báo phòng (mục `twin` của khu vực) và thiết bị hiện trong căn hộ 3D (mục `twin` của thiết bị) |
+| `homeassistant/generated/digital_twin.yaml` | Cấu hình sinh từ registry bằng `python tools/generate.py`; không sửa tay |
+| `homeassistant/www/digital-twin/truongha-digital-twin.js` | Web component `truongha-digital-twin`: danh sách thiết bị, cập nhật trạng thái, gọi dịch vụ |
+| `homeassistant/www/digital-twin/twin-scene.js` | Cảnh Three.js: phòng, bóng đèn, xoay/zoom, chạm bóng đèn |
+| `homeassistant/www/digital-twin/twin-text.js` | Dịch trạng thái sang tiếng Việt, chọn lệnh và nhãn nút theo loại thiết bị |
+| `homeassistant/www/digital-twin/twin-style.js` | CSS của panel |
 | `homeassistant/www/digital-twin/vendor/` | Three.js 0.170 đóng gói sẵn (giấy phép MIT), để chạy khi không có internet |
 
-Khi sửa file JS, tăng số `?v=` trong `module_url` để trình duyệt không dùng bản cũ trong bộ nhớ đệm.
+Thêm thiết bị vào căn hộ 3D: thêm mục `twin: {label: ...}` (đèn thì thêm `x`, `z`) cho thiết bị trong registry,
+chạy `python tools/generate.py`, rồi khởi động lại Home Assistant.
+
+Khi sửa bất kỳ file JS nào, tăng số `?v=` trong `module_url` để trình duyệt không dùng bản cũ trong bộ nhớ đệm;
+các module con được nạp với cùng số đó.
 
 ## Phạm vi
 

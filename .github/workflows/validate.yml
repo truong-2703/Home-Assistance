@@ -13,9 +13,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install yamllint
+      - run: pip install yamllint pyyaml
       - run: yamllint .
       - run: python tools/check_sim_boundary.py
+      # File trong generated/ phải khớp với registry/apartment.yaml
+      - run: python tools/generate.py --check
 
   homeassistant:
     runs-on: ubuntu-latest

@@ -67,14 +67,17 @@ Thông báo đẩy cần laptop có internet.
 docker-compose.yml          Home Assistant (mount thư mục homeassistant/) + bước tạo tài khoản tự động
 setup/onboard.py            Tạo tài khoản, bỏ qua màn hình cài đặt ban đầu
 esphome/                    Firmware node ESP32 thật (phòng trọ: LED, mmWave, lux, nút bấm)
+registry/apartment.yaml     KHAI BÁO THIẾT BỊ của căn hộ - nguồn duy nhất, sửa ở đây rồi chạy tools/generate.py
 homeassistant/              Thư mục cấu hình Home Assistant DUY NHẤT của repo
   configuration.yaml        Cấu hình chính (múi giờ VN, tiếng Việt, VND, nạp mọi package)
   packages/
     core/                   Dùng chung: thông báo, chế độ nhà, đồng hồ kịch bản, theme
-    apartment/              Automation thật của căn hộ: cảnh trong ngày, an ninh, khói/gas, năng lượng, nhóm thiết bị
+    apartment/              Automation thật của căn hộ: cảnh trong ngày, an ninh, khói/gas, năng lượng
     rental_room/            Đèn LED tự động phòng trọ (chạy với node thật hoặc giả lập)
-    simulation/             Thiết bị ảo theo khu vực (sim_<area>.yaml) - XÓA từng file khi có phần cứng thật
+    simulation/             Phần giả lập viết tay: phòng trọ, camera cửa chính, vật lý nhiệt độ
     demo/                   Nút bấm chuyển cảnh và khôi phục cho người thuyết trình
+    */generated/            FILE SINH TỰ ĐỘNG từ registry (thiết bị ảo, nhóm, công suất, reset) - không sửa tay
+  generated/                Cấu hình căn hộ 3D, cũng sinh từ registry
   dashboards/
     truongha.yaml           Dashboard khách hàng; mỗi tab là một file trong truongha/
     demo_control.yaml       Dashboard người thuyết trình
@@ -82,20 +85,36 @@ homeassistant/              Thư mục cấu hình Home Assistant DUY NHẤT c�
   www/                      Sơ đồ căn hộ, ảnh camera giả lập
   www/digital-twin/         Panel Căn hộ 3D (Three.js đóng gói sẵn trong vendor/)
 esphome/templates/          Mẫu khai báo node phần cứng chuẩn
+tools/generate.py           Sinh cấu hình từ registry (cần: pip install pyyaml)
 tools/                      Script kiểm tra: ranh giới giả lập, danh sách định danh
 docs/demo-script.md         Kịch bản demo đã chốt
-docs/device-contract.md     Bảng entity_id chuẩn của từng thiết bị
-docs/hardware-onboarding.md Cách thay một khu vực giả lập bằng phần cứng thật
+docs/device-contract.md     Bảng entity_id chuẩn của từng thiết bị (bảng sinh từ registry)
+docs/hardware-onboarding.md Cách thêm thiết bị và nối phần cứng thật
 docs/digital-twin.md        Căn hộ 3D: cách chạy, phạm vi, an toàn
 docs/demo-wiring-diagram.html  Sơ đồ đấu dây node LED (mở bằng trình duyệt)
 docs/design/                Tài liệu thiết kế các đợt refactor
 ```
+
+### Thêm hoặc sửa thiết bị
+
+Thiết bị của căn hộ khai báo một lần trong [`registry/apartment.yaml`](registry/apartment.yaml):
+
+```bash
+pip install pyyaml              # một lần
+python tools/generate.py        # sau mỗi lần sửa registry
+docker compose restart homeassistant
+```
+
+Thiết bị mới tự có mặt trong thiết bị ảo, nhóm toàn nhà, công suất ước tính, "Khôi phục từ đầu", căn hộ 3D
+và bảng hợp đồng. Chỗ duy nhất còn sửa tay là thẻ trên dashboard. Khi thiết bị có phần cứng thật, thêm
+`simulated: false` vào mục của nó rồi chạy lại generator. Chi tiết: [docs/hardware-onboarding.md](docs/hardware-onboarding.md).
 
 Sau khi sửa cấu hình, kiểm tra trước khi commit:
 
 ```bash
 docker compose exec homeassistant python -m homeassistant --script check_config -c /config
 python tools/check_sim_boundary.py
+python tools/generate.py --check
 ```
 
 ### Quy ước đặt tên
@@ -116,6 +135,7 @@ Theo nguyên tắc trong `docs/system-proposal.md`: khu vực trước, chức n
 ### Cách giả lập hoạt động
 
 - Mỗi thiết bị (ví dụ `light.kitchen_light`) là một thiết bị template, lưu trạng thái trong helper ẩn `input_boolean.sim_*`.
+  Các thiết bị template này được sinh từ registry vào `packages/simulation/generated/`.
   Automation và dashboard chỉ dùng entity thiết bị, không dùng helper, nên khi có phần cứng thật
   chỉ cần thay thiết bị ảo bằng thiết bị thật **cùng entity_id**. Bảng entity_id chuẩn: [docs/device-contract.md](docs/device-contract.md);
   các bước nối phần cứng: [docs/hardware-onboarding.md](docs/hardware-onboarding.md).

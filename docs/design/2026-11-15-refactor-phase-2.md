@@ -1,6 +1,6 @@
 # Refactor giai đoạn 2 — Registry thiết bị và script sinh cấu hình
 
-Ngày: 2026-11-15 · Nhánh: `feature/device-registry` · Trạng thái: đang thực hiện
+Ngày: 2026-11-15 · Nhánh: `feature/device-registry` · Trạng thái: đã thực hiện
 
 ## Mục tiêu
 
