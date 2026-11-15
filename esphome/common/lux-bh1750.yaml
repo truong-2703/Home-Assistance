@@ -1,12 +1,16 @@
 # Cảm biến ánh sáng BH1750 (I2C) — để chỉ bật đèn khi phòng thực sự tối.
 # Substitutions cần có: i2c_sda_pin, i2c_scl_pin
 
+# Tên entity mặc định; node ghi đè bằng substitutions cùng tên để khớp entity_id trong docs/device-contract.md.
+substitutions:
+  illuminance_name: "Illuminance"
+
 i2c:
   sda: ${i2c_sda_pin}
   scl: ${i2c_scl_pin}
 
 sensor:
   - platform: bh1750
-    name: "Illuminance"
+    name: "${illuminance_name}"
     id: room_lux
     update_interval: 10s

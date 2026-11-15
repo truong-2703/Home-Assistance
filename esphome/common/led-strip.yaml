@@ -2,10 +2,14 @@
 # Substitutions cần có: led_pin, num_leds, led_chipset, led_rgb_order, led_max_brightness
 # Light id cố định là `main_light` để các package khác (nút bấm...) tham chiếu.
 
+# Tên entity mặc định; node ghi đè bằng substitutions cùng tên để khớp entity_id trong docs/device-contract.md.
+substitutions:
+  led_name: "LED Strip"
+
 light:
   - platform: esp32_rmt_led_strip
     id: main_light
-    name: "LED Strip"
+    name: "${led_name}"
     pin: ${led_pin}
     num_leds: ${num_leds}
     chipset: ${led_chipset}
