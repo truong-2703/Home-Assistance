@@ -49,8 +49,10 @@ sections:
             {{- ns.total -}}
           {%- endmacro -%}
           {%- macro vnd(x) -%}{{ '{:,.0f}'.format(x | float).replace(',', '.') }} đ{%- endmacro -%}
-          {%- set last_month = states('sensor.apartment_energy_last_month') | int -%}
-          {%- set this_month = states('sensor.apartment_energy_this_month') | int -%}
+          {#- Lúc Home Assistant vừa khởi động, cảm biến chưa có giá trị ('unknown'): dùng 0 và chờ. -#}
+          {%- set last_month = states('sensor.apartment_energy_last_month') | int(0) -%}
+          {%- set this_month = states('sensor.apartment_energy_this_month') | int(0) -%}
+          {%- if last_month > 0 %}
           {%- set cost_last = cost(last_month) | float -%}
           {%- set cost_this = cost(this_month) | float -%}
           | | Điện năng | Tiền điện (chưa VAT) |
@@ -58,6 +60,9 @@ sections:
           | Chưa có TruongHA | {{ last_month }} kWh | {{ vnd(cost_last) }} |
           | **Có TruongHA** | **{{ this_month }} kWh** | **{{ vnd(cost_this) }}** |
           | **Tiết kiệm** | **{{ last_month - this_month }} kWh ({{ ((last_month - this_month) / last_month * 100) | round(0) | int }}%)** | **{{ vnd(cost_last - cost_this) }} / tháng** |
+          {%- else %}
+          Đang tải số liệu điện năng…
+          {%- endif %}
 
           Tiết kiệm đến từ đâu:
           - Tự tắt điều hòa, đèn, bình nóng lạnh khi cả nhà đi vắng
