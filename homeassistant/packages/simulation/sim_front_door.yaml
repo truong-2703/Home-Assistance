@@ -38,6 +38,8 @@ template:
       - name: "Cửa chính · Camera"
         unique_id: truongha_image_front_door_camera
         default_entity_id: image.front_door_camera
+        # Home Assistant tự tải ảnh từ phía máy chủ nên cần URL đầy đủ (đường dẫn /local/... bị từ chối).
+        # 127.0.0.1:8123 là chính Home Assistant; chỉ phải sửa nếu đổi http.server_port hoặc bật SSL trong HA.
         url: >
           http://127.0.0.1:8123/local/camera/{{ 'person_detected' if is_state('input_boolean.sim_front_door_camera_person', 'on') else 'hallway_empty' }}.png
 
@@ -89,3 +91,22 @@ script:
       - action: input_boolean.turn_off
         target:
           entity_id: input_boolean.sim_front_door_contact
+
+automation:
+  # Camera thật tự chụp khi có báo động; bản giả lập bắt chước bằng cách đổi ảnh theo trạng thái báo động.
+  - id: sim_front_door_camera_follow_alarm
+    alias: "Sim front door camera follow alarm"
+    description: "Giả lập: camera 'thấy người' khi báo động kích hoạt, trở lại bình thường khi báo động tắt"
+    triggers:
+      - trigger: state
+        entity_id: alarm_control_panel.apartment_security
+        to: triggered
+        id: "on"
+      - trigger: state
+        entity_id: alarm_control_panel.apartment_security
+        from: triggered
+        id: "off"
+    actions:
+      - action: "input_boolean.turn_{{ trigger.id }}"
+        target:
+          entity_id: input_boolean.sim_front_door_camera_person

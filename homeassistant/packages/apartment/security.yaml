@@ -56,9 +56,6 @@ automation:
       - action: alarm_control_panel.alarm_trigger
         target:
           entity_id: alarm_control_panel.apartment_security
-      - action: input_boolean.turn_on
-        target:
-          entity_id: input_boolean.sim_front_door_camera_person
       - action: switch.turn_on
         target:
           entity_id: switch.apartment_siren
@@ -103,6 +100,3 @@ automation:
           - action: switch.turn_off
             target:
               entity_id: switch.apartment_siren
-      - action: input_boolean.turn_off
-        target:
-          entity_id: input_boolean.sim_front_door_camera_person
