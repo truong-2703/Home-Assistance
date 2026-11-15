@@ -1,0 +1,68 @@
+title: Năng lượng
+path: energy
+icon: mdi:lightning-bolt
+type: sections
+max_columns: 3
+sections:
+  - type: grid
+    cards:
+      - type: heading
+        heading: Đang tiêu thụ
+        icon: mdi:flash
+      - type: gauge
+        entity: sensor.apartment_power
+        name: Công suất cả nhà
+        min: 0
+        max: 6000
+        needle: true
+        severity:
+          green: 0
+          yellow: 1500
+          red: 3500
+      - type: entity
+        entity: sensor.apartment_energy_demo
+        name: Điện năng từ đầu buổi demo
+      - type: history-graph
+        title: Công suất trong 1 giờ qua
+        hours_to_show: 1
+        entities:
+          - entity: sensor.apartment_power
+            name: Công suất
+  - type: grid
+    column_span: 2
+    cards:
+      - type: heading
+        heading: Tiền điện một tháng (minh họa)
+        icon: mdi:cash
+      - type: markdown
+        content: |
+          {#- Biểu giá điện sinh hoạt bậc thang EVN (đồng/kWh, chưa VAT), áp dụng từ 10/05/2025.
+              Kiểm tra lại biểu giá hiện hành trước khi demo. -#}
+          {%- set tiers = [[50, 1984], [50, 2050], [100, 2380], [100, 2998], [100, 3350], [100000, 3460]] -%}
+          {%- macro cost(kwh) -%}
+            {%- set ns = namespace(remaining=kwh, total=0) -%}
+            {%- for b in tiers -%}
+              {%- set used = [ns.remaining, b[0]] | min -%}
+              {%- set ns.total = ns.total + used * b[1] -%}
+              {%- set ns.remaining = ns.remaining - used -%}
+            {%- endfor -%}
+            {{- ns.total -}}
+          {%- endmacro -%}
+          {%- macro vnd(x) -%}{{ '{:,.0f}'.format(x | float).replace(',', '.') }} đ{%- endmacro -%}
+          {%- set last_month = states('sensor.apartment_energy_last_month') | int -%}
+          {%- set this_month = states('sensor.apartment_energy_this_month') | int -%}
+          {%- set cost_last = cost(last_month) | float -%}
+          {%- set cost_this = cost(this_month) | float -%}
+          | | Điện năng | Tiền điện (chưa VAT) |
+          |---|---:|---:|
+          | Chưa có TruongHA | {{ last_month }} kWh | {{ vnd(cost_last) }} |
+          | **Có TruongHA** | **{{ this_month }} kWh** | **{{ vnd(cost_this) }}** |
+          | **Tiết kiệm** | **{{ last_month - this_month }} kWh ({{ ((last_month - this_month) / last_month * 100) | round(0) | int }}%)** | **{{ vnd(cost_last - cost_this) }} / tháng** |
+
+          Tiết kiệm đến từ đâu:
+          - Tự tắt điều hòa, đèn, bình nóng lạnh khi cả nhà đi vắng
+          - Điều hòa phòng ngủ chạy chế độ ngủ 26°C thay vì để 22–23°C cả đêm
+          - Bình nóng lạnh chỉ bật theo lịch (6:00 sáng) thay vì cắm cả ngày
+          - Giảm bớt điện ở các bậc giá cao nhất của biểu giá bậc thang
+
+          <ha-alert alert-type="info">Số liệu minh họa cho một căn hộ 2 phòng ngủ. Mức tiết kiệm thực tế tùy thói quen sử dụng của mỗi gia đình.</ha-alert>
