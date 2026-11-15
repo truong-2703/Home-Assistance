@@ -13,7 +13,7 @@ script:
         target:
           entity_id: input_select.home_mode
         data:
-          option: "Đi vắng"
+          option: away
 
   mode_home:
     alias: "Ở nhà"
@@ -26,7 +26,7 @@ script:
         target:
           entity_id: input_select.home_mode
         data:
-          option: "Ở nhà"
+          option: home
 
   mode_movie:
     alias: "Xem phim"
@@ -53,7 +53,7 @@ script:
         target:
           entity_id: input_select.home_mode
         data:
-          option: "Ban đêm"
+          option: night
       - action: light.turn_off
         target:
           entity_id: all
@@ -160,7 +160,7 @@ automation:
         target:
           entity_id: input_select.home_mode
         data:
-          option: "Ở nhà"
+          option: home
       - action: light.turn_on
         target:
           entity_id: light.master_bedroom_ceiling_light
@@ -187,7 +187,7 @@ automation:
     triggers:
       - trigger: state
         entity_id: input_select.home_mode
-        to: "Đi vắng"
+        to: away
     actions:
       - action: light.turn_off
         target:
@@ -275,7 +275,7 @@ automation:
     conditions:
       - condition: state
         entity_id: input_select.home_mode
-        state: "Đi vắng"
+        state: away
       - condition: numeric_state
         entity_id: input_number.distance_to_home
         above: 0.4
@@ -306,7 +306,7 @@ automation:
     conditions:
       - condition: state
         entity_id: input_select.home_mode
-        state: "Đi vắng"
+        state: away
       # Chỉ khi điện thoại chủ nhà đang ở nhà (người giúp việc dùng mã tạm thì không tính)
       - condition: numeric_state
         entity_id: input_number.distance_to_home
@@ -319,7 +319,7 @@ automation:
         target:
           entity_id: input_select.home_mode
         data:
-          option: "Ở nhà"
+          option: home
       - if:
           - condition: state
             entity_id: binary_sensor.outdoor_is_dark
@@ -348,7 +348,7 @@ automation:
     conditions:
       - condition: state
         entity_id: input_select.home_mode
-        state: "Ban đêm"
+        state: night
     actions:
       - action: light.turn_on
         target:

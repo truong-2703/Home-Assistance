@@ -20,7 +20,7 @@ views:
               # <ha-icon icon="mdi:home-heart"></ha-icon> TruongHA · Căn hộ nhà anh Minh
 
               🕒 **{{ states('input_datetime.scenario_time')[:5] }}**  ·
-              🏠 Chế độ: **{{ states('input_select.home_mode') }}**  ·
+              🏠 Chế độ: **{{ {'home': 'Ở nhà', 'away': 'Đi vắng', 'night': 'Ban đêm'}.get(states('input_select.home_mode'), '…') }}**  ·
               🛡️ An ninh: **{{ alarm_labels.get(states('alarm_control_panel.apartment_security'), '…') }}**  ·
               🌡️ Ngoài trời **{{ states('sensor.outdoor_temperature') }}°C**  ·
               ⚡ **{{ states('sensor.apartment_power') }} W**
@@ -52,7 +52,7 @@ views:
                     state: "on"
               - condition: state
                 entity: input_select.home_mode
-                state: "Đi vắng"
+                state: away
             card:
               type: tile
               entity: script.turn_off_kitchen_plugs
@@ -73,7 +73,7 @@ views:
                 state: unlocked
               - condition: state
                 entity: input_select.home_mode
-                state: "Ban đêm"
+                state: night
             card:
               type: tile
               entity: script.lock_front_door_remotely

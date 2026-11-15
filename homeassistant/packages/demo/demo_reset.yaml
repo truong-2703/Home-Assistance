@@ -34,7 +34,7 @@ script:
         target:
           entity_id: input_select.home_mode
         data:
-          option: "Ban đêm"
+          option: night
       - action: input_boolean.turn_off
         target:
           entity_id:

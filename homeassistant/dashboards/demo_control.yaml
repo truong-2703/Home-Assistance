@@ -18,7 +18,7 @@ views:
               # 🎬 Điều khiển demo TruongHA
 
               🕒 Giờ kịch bản **{{ states('input_datetime.scenario_time')[:5] }}** ·
-              🏠 **{{ states('input_select.home_mode') }}** ·
+              🏠 **{{ {'home': 'Ở nhà', 'away': 'Đi vắng', 'night': 'Ban đêm'}.get(states('input_select.home_mode'), '…') }}** ·
               {% set alarm_labels = {'disarmed': 'Tắt', 'armed_away': 'Đi vắng', 'armed_night': 'Ban đêm',
                  'triggered': '🚨 ĐANG BÁO ĐỘNG', 'armed_home': 'Ở nhà'} %}
               🛡️ An ninh **{{ alarm_labels.get(states('alarm_control_panel.apartment_security'), '…') }}** ·

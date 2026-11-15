@@ -56,6 +56,7 @@ const STATE_VI = {
     disarmed: 'Tắt', armed_away: 'Đi vắng', armed_night: 'Ban đêm', armed_home: 'Ở nhà',
     triggered: 'ĐANG BÁO ĐỘNG', arming: 'Đang bật…', pending: 'Đang chờ…',
   },
+  input_select: { home: 'Ở nhà', away: 'Đi vắng', night: 'Ban đêm' },
 };
 const COMMON_VI = { unavailable: 'Không khả dụng', unknown: 'Không rõ' };
 const UNLOCK_CONFIRM_MS = 4000;

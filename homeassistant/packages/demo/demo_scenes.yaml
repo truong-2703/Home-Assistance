@@ -164,7 +164,7 @@ script:
         target:
           entity_id: input_select.home_mode
         data:
-          option: "Đi vắng"
+          option: away
       - action: script.demo_set_time
         data:
           at_time: "18:00"

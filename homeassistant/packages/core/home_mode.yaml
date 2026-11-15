@@ -4,11 +4,12 @@ input_select:
   home_mode:
     name: "Chế độ nhà"
     icon: mdi:home-switch
+    # Khóa tiếng Anh để automation không phụ thuộc chữ hiển thị; dashboard tự dịch sang tiếng Việt.
     options:
-      - "Ở nhà"
-      - "Đi vắng"
-      - "Ban đêm"
-    initial: "Ban đêm"
+      - home
+      - away
+      - night
+    initial: night
 
 input_number:
   distance_to_home:
