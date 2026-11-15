@@ -1,6 +1,6 @@
 # Refactor giai đoạn 1 — Tách lớp giả lập và chuẩn hóa khai báo phần cứng
 
-Ngày: 2026-11-15 · Nhánh: `feature/refactor` · Trạng thái: đã duyệt thiết kế
+Ngày: 2026-11-15 · Nhánh: `feature/refactor` · Trạng thái: đã thực hiện
 
 ## Mục tiêu
 

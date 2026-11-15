@@ -6,10 +6,10 @@ import * as THREE from './vendor/three.module.min.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
 
 const ROOMS = [
-  { name: 'Phòng khách', x: -3.1, z: -2, w: 5.8, d: 4.5, color: 0x2b5362 },
-  { name: 'Phòng master', x: 3.1, z: -2, w: 5.8, d: 4.5, color: 0x594f76 },
-  { name: 'Phòng bé', x: 3.1, z: 2.4, w: 5.8, d: 4.1, color: 0x536d5a },
-  { name: 'Bếp', x: -3.1, z: 2.4, w: 5.8, d: 4.1, color: 0x665c49 },
+  { x: -3.1, z: -2, w: 5.8, d: 4.5, color: 0x2b5362 }, // Phòng khách
+  { x: 3.1, z: -2, w: 5.8, d: 4.5, color: 0x594f76 }, // Phòng master
+  { x: 3.1, z: 2.4, w: 5.8, d: 4.1, color: 0x536d5a }, // Phòng bé
+  { x: -3.1, z: 2.4, w: 5.8, d: 4.1, color: 0x665c49 }, // Bếp
 ];
 
 const DEVICES = [
@@ -155,8 +155,6 @@ class TruongHADigitalTwin extends HTMLElement {
     this._narrow = narrow;
     if (this._menu) this._menu.narrow = narrow;
   }
-
-  set panel(_panel) {}
 
   connectedCallback() {
     if (this._built) this._start();

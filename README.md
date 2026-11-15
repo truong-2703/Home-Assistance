@@ -87,6 +87,8 @@ docs/demo-script.md         Kịch bản demo đã chốt
 docs/device-contract.md     Bảng entity_id chuẩn của từng thiết bị
 docs/hardware-onboarding.md Cách thay một khu vực giả lập bằng phần cứng thật
 docs/digital-twin.md        Căn hộ 3D: cách chạy, phạm vi, an toàn
+docs/demo-wiring-diagram.html  Sơ đồ đấu dây node LED (mở bằng trình duyệt)
+docs/design/                Tài liệu thiết kế các đợt refactor
 ```
 
 Sau khi sửa cấu hình, kiểm tra trước khi commit:
