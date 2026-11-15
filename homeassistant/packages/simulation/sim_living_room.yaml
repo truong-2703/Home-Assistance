@@ -1,0 +1,144 @@
+# [Giả lập] Phòng khách — thiết bị ảo giữ đúng entity_id của thiết bị thật.
+# KHI CÓ PHẦN CỨNG THẬT cho khu vực này: xóa file, xem docs/hardware-onboarding.md.
+
+# Điều hòa và TV lấy entity id từ "name" (tiếng Anh); tên hiển thị tiếng Việt đặt ở đây.
+homeassistant:
+  customize:
+    climate.living_room_ac:
+      friendly_name: "Phòng khách · Điều hòa"
+    media_player.living_room_tv:
+      friendly_name: "Phòng khách · TV"
+
+input_boolean:
+  sim_living_room_main_light:
+    name: "[Giả lập] Phòng khách · Đèn chính"
+  sim_living_room_accent_light:
+    name: "[Giả lập] Phòng khách · Đèn trang trí"
+  sim_living_room_ac_compressor:
+    name: "[Giả lập] Phòng khách · Máy nén điều hòa"
+  sim_living_room_curtain:
+    name: "[Giả lập] Phòng khách · Rèm (bật = đang mở)"
+  sim_living_room_tv:
+    name: "[Giả lập] TV phòng khách"
+
+input_number:
+  sim_living_room_temperature:
+    name: "[Giả lập] Phòng khách · Nhiệt độ"
+    min: 10
+    max: 45
+    step: 0.1
+    initial: 29
+    unit_of_measurement: "°C"
+    mode: box
+  sim_living_room_humidity:
+    name: "[Giả lập] Phòng khách · Độ ẩm"
+    min: 20
+    max: 100
+    step: 1
+    initial: 68
+    unit_of_measurement: "%"
+    mode: box
+
+template:
+  - light:
+      - name: "Phòng khách · Đèn chính"
+        unique_id: truongha_light_living_room_main_light
+        default_entity_id: light.living_room_main_light
+        icon: mdi:ceiling-light
+        state: "{{ is_state('input_boolean.sim_living_room_main_light', 'on') }}"
+        turn_on:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.sim_living_room_main_light
+        turn_off:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.sim_living_room_main_light
+      - name: "Phòng khách · Đèn trang trí"
+        unique_id: truongha_light_living_room_accent_light
+        default_entity_id: light.living_room_accent_light
+        icon: mdi:led-strip-variant
+        state: "{{ is_state('input_boolean.sim_living_room_accent_light', 'on') }}"
+        turn_on:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.sim_living_room_accent_light
+        turn_off:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.sim_living_room_accent_light
+  - switch:
+      - name: "Phòng khách · Máy nén điều hòa"
+        unique_id: truongha_switch_living_room_ac_compressor
+        default_entity_id: switch.living_room_ac_compressor
+        icon: mdi:hvac
+        state: "{{ is_state('input_boolean.sim_living_room_ac_compressor', 'on') }}"
+        turn_on:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.sim_living_room_ac_compressor
+        turn_off:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.sim_living_room_ac_compressor
+  - cover:
+      - name: "Phòng khách · Rèm"
+        unique_id: truongha_cover_living_room_curtain
+        default_entity_id: cover.living_room_curtain
+        device_class: curtain
+        state: "{{ 'open' if is_state('input_boolean.sim_living_room_curtain', 'on') else 'closed' }}"
+        open_cover:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.sim_living_room_curtain
+        close_cover:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.sim_living_room_curtain
+  - sensor:
+      - name: "Phòng khách · Nhiệt độ"
+        unique_id: truongha_sensor_living_room_temperature
+        default_entity_id: sensor.living_room_temperature
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+        state: "{{ states('input_number.sim_living_room_temperature') | float(0) | round(1) }}"
+      - name: "Phòng khách · Độ ẩm"
+        unique_id: truongha_sensor_living_room_humidity
+        default_entity_id: sensor.living_room_humidity
+        device_class: humidity
+        state_class: measurement
+        unit_of_measurement: "%"
+        state: "{{ states('input_number.sim_living_room_humidity') | int(0) }}"
+
+climate:
+  - platform: generic_thermostat
+    name: "Living Room AC"
+    unique_id: truongha_climate_living_room
+    heater: switch.living_room_ac_compressor
+    target_sensor: sensor.living_room_temperature
+    ac_mode: true
+    min_temp: 16
+    max_temp: 30
+    target_temp: 25
+    target_temp_step: 1
+    precision: 0.5
+    cold_tolerance: 0.3
+    hot_tolerance: 0.3
+    sleep_temp: 26
+    initial_hvac_mode: "off"
+
+media_player:
+  - platform: universal
+    name: "Living Room TV"
+    unique_id: truongha_media_living_room_tv
+    state_template: "{{ 'on' if is_state('input_boolean.sim_living_room_tv', 'on') else 'off' }}"
+    commands:
+      turn_on:
+        action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.sim_living_room_tv
+      turn_off:
+        action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.sim_living_room_tv

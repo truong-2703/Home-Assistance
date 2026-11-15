@@ -1,0 +1,83 @@
+# An toàn: cảnh báo khói và gas trong bếp.
+
+automation:
+  - id: truongha_smoke_alert
+    alias: "TruongHA smoke alert"
+    description: "An toàn: phát hiện khói trong bếp"
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.kitchen_smoke
+        to: "on"
+    actions:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.apartment_siren
+      # Bật đèn toàn nhà để dễ thoát hiểm, mở khóa cửa, tắt điều hòa để khói không lan
+      - action: light.turn_on
+        target:
+          entity_id: all
+      - action: lock.unlock
+        target:
+          entity_id: lock.front_door_lock
+      - action: climate.set_hvac_mode
+        target:
+          entity_id: all
+        data:
+          hvac_mode: "off"
+      - action: script.truongha_notify
+        data:
+          title: "KHẨN CẤP: phát hiện khói trong bếp!"
+          message: "Đã bật còi, bật toàn bộ đèn, mở khóa cửa chính để thoát hiểm và tắt điều hòa để khói không lan. Hãy kiểm tra bếp ngay."
+          level: critical
+
+  - id: truongha_gas_alert
+    alias: "TruongHA gas alert"
+    description: "An toàn: phát hiện rò rỉ gas"
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.kitchen_gas
+        to: "on"
+    actions:
+      # Cố ý KHÔNG bật/tắt đèn hay thiết bị điện: công tắc có thể tạo tia lửa khi có gas.
+      - action: switch.turn_on
+        target:
+          entity_id: switch.apartment_siren
+      - action: lock.unlock
+        target:
+          entity_id: lock.front_door_lock
+      - action: script.truongha_notify
+        data:
+          title: "KHẨN CẤP: phát hiện rò rỉ gas!"
+          message: "Đã bật còi và mở khóa cửa chính. Hệ thống KHÔNG bật/tắt đèn để tránh tia lửa điện. Khóa van gas, mở cửa sổ, không dùng lửa hay công tắc điện, ra khỏi nhà."
+          level: critical
+
+  - id: truongha_hazard_cleared
+    alias: "TruongHA hazard cleared"
+    description: "An toàn: hết khói và gas thì tắt còi"
+    triggers:
+      - trigger: state
+        entity_id:
+          - binary_sensor.kitchen_smoke
+          - binary_sensor.kitchen_gas
+        to: "off"
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.kitchen_smoke
+        state: "off"
+      - condition: state
+        entity_id: binary_sensor.kitchen_gas
+        state: "off"
+      - condition: not
+        conditions:
+          - condition: state
+            entity_id: alarm_control_panel.apartment_security
+            state: triggered
+    actions:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.apartment_siren
+      - action: script.truongha_notify
+        data:
+          title: "Đã hết sự cố"
+          message: "Cảm biến khói và gas đã trở lại bình thường. Còi báo động đã tắt."
+          level: success

@@ -1,0 +1,18 @@
+# Giao diện: áp theme TruongHA khi Home Assistant khởi động.
+
+automation:
+  - id: truongha_apply_theme
+    alias: "TruongHA apply theme"
+    description: "Giao diện: dùng theme TruongHA"
+    triggers:
+      - trigger: homeassistant
+        event: start
+    actions:
+      - action: frontend.set_theme
+        data:
+          name: TruongHA
+          mode: light
+      - action: frontend.set_theme
+        data:
+          name: TruongHA
+          mode: dark

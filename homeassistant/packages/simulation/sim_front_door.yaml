@@ -1,0 +1,91 @@
+# [Giả lập] Cửa chính — thiết bị ảo giữ đúng entity_id của thiết bị thật.
+# KHI CÓ PHẦN CỨNG THẬT cho khu vực này: xóa file, xem docs/hardware-onboarding.md.
+
+input_boolean:
+  sim_front_door_lock:
+    name: "[Giả lập] Khóa cửa chính (bật = đã khóa)"
+    initial: true
+  sim_front_door_contact:
+    name: "[Giả lập] Cửa chính · Cảm biến cửa"
+    initial: false
+  sim_front_door_camera_person:
+    name: "[Giả lập] Camera thấy người lạ"
+    initial: false
+
+template:
+  - lock:
+      - name: "Cửa chính · Khóa"
+        unique_id: truongha_lock_front_door_lock
+        default_entity_id: lock.front_door_lock
+        state: "{{ 'locked' if is_state('input_boolean.sim_front_door_lock', 'on') else 'unlocked' }}"
+        lock:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.sim_front_door_lock
+        unlock:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.sim_front_door_lock
+  - binary_sensor:
+      - name: "Cửa chính · Cảm biến cửa"
+        unique_id: truongha_binary_front_door_contact
+        default_entity_id: binary_sensor.front_door_contact
+        device_class: door
+        state: "{{ is_state('input_boolean.sim_front_door_contact', 'on') }}"
+  # Camera giả lập: ảnh tĩnh, đổi sang ảnh "có người" khi phát hiện đột nhập.
+  # Khi có camera thật, thay bằng entity camera của thiết bị.
+  - image:
+      - name: "Cửa chính · Camera"
+        unique_id: truongha_image_front_door_camera
+        default_entity_id: image.front_door_camera
+        url: >
+          http://127.0.0.1:8123/local/camera/{{ 'person_detected' if is_state('input_boolean.sim_front_door_camera_person', 'on') else 'hallway_empty' }}.png
+
+script:
+  unlock_with_temp_code:
+    alias: "Mở cửa bằng mã tạm"
+    icon: mdi:dialpad
+    description: "Mô phỏng người giúp việc nhập mã tạm trên khóa cửa."
+    mode: queued
+    variables:
+      now_time: "{{ states('input_datetime.scenario_time')[:5] }}"
+      valid_from: "{{ states('input_datetime.temp_code_valid_from')[:5] }}"
+      valid_to: "{{ states('input_datetime.temp_code_valid_to')[:5] }}"
+      person_name: "{{ states('input_text.housekeeper_name') }}"
+    sequence:
+      - if:
+          - condition: template
+            value_template: "{{ valid_from <= now_time <= valid_to }}"
+        then:
+          - action: alarm_control_panel.alarm_disarm
+            target:
+              entity_id: alarm_control_panel.apartment_security
+          - action: lock.unlock
+            target:
+              entity_id: lock.front_door_lock
+          - delay: 1
+          - action: script.open_close_front_door
+          - action: script.truongha_notify
+            data:
+              title: "{{ person_name }} đã vào nhà"
+              message: "{{ person_name }} mở cửa bằng mã tạm lúc {{ now_time }} (mã chỉ có hiệu lực {{ valid_from }}–{{ valid_to }}). Hệ thống an ninh tạm tắt."
+              level: info
+        else:
+          - action: script.truongha_notify
+            data:
+              title: "Mã tạm bị từ chối"
+              message: "Có người nhập mã tạm lúc {{ now_time }}, ngoài khung giờ cho phép {{ valid_from }}–{{ valid_to }}. Cửa vẫn khóa, an ninh vẫn bật."
+              level: warning
+
+  open_close_front_door:
+    alias: "Mở rồi đóng cửa chính"
+    icon: mdi:door-open
+    description: "Cảm biến cửa báo mở trong 3 giây rồi đóng lại."
+    sequence:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.sim_front_door_contact
+      - delay: 3
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.sim_front_door_contact
