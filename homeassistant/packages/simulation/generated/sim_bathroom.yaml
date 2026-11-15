@@ -1,19 +1,19 @@
+# FILE SINH TỰ ĐỘNG từ registry/apartment.yaml — không sửa tay.
+# Sửa registry rồi chạy: python tools/generate.py
 # [Giả lập] Nhà tắm — thiết bị ảo giữ đúng entity_id của thiết bị thật.
-# KHI CÓ PHẦN CỨNG THẬT cho khu vực này: xóa file, xem docs/hardware-onboarding.md.
 
 input_boolean:
   sim_bathroom_light:
-    name: "[Giả lập] Nhà tắm · Đèn"
+    name: '[Giả lập] Nhà tắm · Đèn'
   sim_bathroom_water_heater:
-    name: "[Giả lập] Nhà tắm · Bình nóng lạnh"
-
+    name: '[Giả lập] Nhà tắm · Bình nóng lạnh'
 template:
   - light:
-      - name: "Nhà tắm · Đèn"
+      - name: Nhà tắm · Đèn
         unique_id: truongha_light_bathroom_light
         default_entity_id: light.bathroom_light
         icon: mdi:ceiling-light
-        state: "{{ is_state('input_boolean.sim_bathroom_light', 'on') }}"
+        state: '{{ is_state(''input_boolean.sim_bathroom_light'', ''on'') }}'
         turn_on:
           - action: input_boolean.turn_on
             target:
@@ -23,11 +23,11 @@ template:
             target:
               entity_id: input_boolean.sim_bathroom_light
   - switch:
-      - name: "Nhà tắm · Bình nóng lạnh"
+      - name: Nhà tắm · Bình nóng lạnh
         unique_id: truongha_switch_bathroom_water_heater
         default_entity_id: switch.bathroom_water_heater
         icon: mdi:water-boiler
-        state: "{{ is_state('input_boolean.sim_bathroom_water_heater', 'on') }}"
+        state: '{{ is_state(''input_boolean.sim_bathroom_water_heater'', ''on'') }}'
         turn_on:
           - action: input_boolean.turn_on
             target:

@@ -1,0 +1,60 @@
+# FILE SINH TỰ ĐỘNG từ registry/apartment.yaml — không sửa tay.
+# Sửa registry rồi chạy: python tools/generate.py
+# Được script.demo_reset gọi. Trạng thái điều hòa, báo động, chế độ nhà đặt trong demo_reset.yaml.
+
+script:
+  demo_reset_devices:
+    alias: 'Demo: đưa thiết bị ảo về trạng thái đầu'
+    icon: mdi:restore
+    sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id:
+            - input_boolean.sim_living_room_main_light
+            - input_boolean.sim_living_room_accent_light
+            - input_boolean.sim_living_room_curtain
+            - input_boolean.sim_living_room_tv
+            - input_boolean.sim_master_bedroom_ceiling_light
+            - input_boolean.sim_master_bedroom_night_light
+            - input_boolean.sim_master_bedroom_curtain
+            - input_boolean.sim_kids_room_light
+            - input_boolean.sim_kitchen_light
+            - input_boolean.sim_kitchen_kettle_plug
+            - input_boolean.sim_kitchen_rice_cooker_plug
+            - input_boolean.sim_kitchen_smoke
+            - input_boolean.sim_kitchen_gas
+            - input_boolean.sim_bathroom_light
+            - input_boolean.sim_bathroom_water_heater
+            - input_boolean.sim_hallway_light
+            - input_boolean.sim_hallway_motion
+            - input_boolean.sim_front_door_contact
+            - input_boolean.sim_apartment_siren
+      - action: input_boolean.turn_on
+        target:
+          entity_id:
+            - input_boolean.sim_front_door_lock
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.sim_living_room_temperature
+        data:
+          value: 29
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.sim_living_room_humidity
+        data:
+          value: 68
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.sim_master_bedroom_temperature
+        data:
+          value: 26.2
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.sim_kids_room_temperature
+        data:
+          value: 26.2
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.sim_outdoor_temperature
+        data:
+          value: 27

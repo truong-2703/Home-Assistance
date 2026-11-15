@@ -1,0 +1,31 @@
+# FILE SINH TỰ ĐỘNG từ registry/apartment.yaml — không sửa tay.
+# Sửa registry rồi chạy: python tools/generate.py
+# [Giả lập] Cửa chính — thiết bị ảo giữ đúng entity_id của thiết bị thật.
+
+input_boolean:
+  sim_front_door_lock:
+    name: '[Giả lập] Cửa chính · Khóa (bật = đã khóa)'
+    initial: true
+  sim_front_door_contact:
+    name: '[Giả lập] Cửa chính · Cảm biến cửa'
+    initial: false
+template:
+  - lock:
+      - name: Cửa chính · Khóa
+        unique_id: truongha_lock_front_door_lock
+        default_entity_id: lock.front_door_lock
+        state: '{{ ''locked'' if is_state(''input_boolean.sim_front_door_lock'', ''on'') else ''unlocked'' }}'
+        lock:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.sim_front_door_lock
+        unlock:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.sim_front_door_lock
+  - binary_sensor:
+      - name: Cửa chính · Cảm biến cửa
+        unique_id: truongha_binary_front_door_contact
+        default_entity_id: binary_sensor.front_door_contact
+        device_class: door
+        state: '{{ is_state(''input_boolean.sim_front_door_contact'', ''on'') }}'

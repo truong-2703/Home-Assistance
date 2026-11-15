@@ -1,16 +1,16 @@
-# Nhóm thiết bị của CĂN HỘ. Dùng thay cho "entity_id: all" để lệnh toàn nhà
-# không lan sang khu vực khác (ví dụ phòng trọ). Thêm đèn/rèm mới thì thêm vào đây.
+# FILE SINH TỰ ĐỘNG từ registry/apartment.yaml — không sửa tay.
+# Sửa registry rồi chạy: python tools/generate.py
+# Nhóm thiết bị của CĂN HỘ, dùng thay cho "entity_id: all" để lệnh toàn nhà không lan sang khu vực khác.
 
 homeassistant:
   customize:
     light.apartment_lights:
-      friendly_name: "Căn hộ · Tất cả đèn"
+      friendly_name: Căn hộ · Tất cả đèn
     cover.apartment_curtains:
-      friendly_name: "Căn hộ · Tất cả rèm"
-
+      friendly_name: Căn hộ · Tất cả rèm
 light:
   - platform: group
-    name: "Apartment Lights"
+    name: Apartment Lights
     unique_id: truongha_light_apartment_lights
     entities:
       - light.living_room_main_light
@@ -21,11 +21,17 @@ light:
       - light.kitchen_light
       - light.bathroom_light
       - light.hallway_light
-
 cover:
   - platform: group
-    name: "Apartment Curtains"
+    name: Apartment Curtains
     unique_id: truongha_cover_apartment_curtains
     entities:
       - cover.living_room_curtain
       - cover.master_bedroom_curtain
+group:
+  apartment_acs:
+    name: Căn hộ · Tất cả điều hòa
+    entities:
+      - climate.living_room_ac
+      - climate.master_bedroom_ac
+      - climate.kids_room_ac
