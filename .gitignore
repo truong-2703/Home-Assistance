@@ -22,3 +22,4 @@ homeassistant/automations.yaml
 homeassistant/scripts.yaml
 homeassistant/scenes.yaml
 __pycache__/
+config/
