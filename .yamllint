@@ -1,6 +1,7 @@
 extends: relaxed
 ignore: |
   config/
+  .playwright-mcp/
   homeassistant/.storage/
   homeassistant/blueprints/
   homeassistant/www/

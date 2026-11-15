@@ -70,21 +70,30 @@ esphome/                    Firmware node ESP32 thật (phòng trọ: LED, mmWav
 homeassistant/              Thư mục cấu hình Home Assistant DUY NHẤT của repo
   configuration.yaml        Cấu hình chính (múi giờ VN, tiếng Việt, VND, nạp mọi package)
   packages/
-    rental_room_auto_light.yaml  Automation đèn LED phòng trọ (dùng cho node ESP32 thật)
-    rental_room_simulation.yaml      Giả lập node ESP32 phòng trọ - XÓA khi có phần cứng thật
-    devices.yaml           Thiết bị giả lập của căn hộ: đèn, ổ cắm, khóa, rèm, cảm biến, điều hòa, TV
-    security.yaml            Báo động, camera, mã tạm người giúp việc, khói và gas
-    scenarios.yaml           Chế độ nhà, thông báo, automation sáng/đi vắng/về nhà/ban đêm
-    energy.yaml         Công suất tiêu thụ, số liệu tiền điện minh họa
-    demo.yaml               Nút bấm chuyển cảnh cho người thuyết trình
+    core/                   Dùng chung: thông báo, chế độ nhà, đồng hồ kịch bản, theme
+    apartment/              Automation thật của căn hộ: cảnh trong ngày, an ninh, khói/gas, năng lượng, nhóm thiết bị
+    rental_room/            Đèn LED tự động phòng trọ (chạy với node thật hoặc giả lập)
+    simulation/             Thiết bị ảo theo khu vực (sim_<area>.yaml) - XÓA từng file khi có phần cứng thật
+    demo/                   Nút bấm chuyển cảnh và khôi phục cho người thuyết trình
   dashboards/
-    truongha.yaml           Dashboard khách hàng (có tab Phòng trọ)
-    demo_control.yaml    Dashboard người thuyết trình
+    truongha.yaml           Dashboard khách hàng; mỗi tab là một file trong truongha/
+    demo_control.yaml       Dashboard người thuyết trình
   themes/truongha.yaml      Màu thương hiệu TruongHA
   www/                      Sơ đồ căn hộ, ảnh camera giả lập
   www/digital-twin/         Panel Căn hộ 3D (Three.js đóng gói sẵn trong vendor/)
-docs/demo-script.md       Kịch bản demo đã chốt
-docs/digital-twin.md      Căn hộ 3D: cách chạy, phạm vi, an toàn
+esphome/templates/          Mẫu khai báo node phần cứng chuẩn
+tools/                      Script kiểm tra: ranh giới giả lập, danh sách định danh
+docs/demo-script.md         Kịch bản demo đã chốt
+docs/device-contract.md     Bảng entity_id chuẩn của từng thiết bị
+docs/hardware-onboarding.md Cách thay một khu vực giả lập bằng phần cứng thật
+docs/digital-twin.md        Căn hộ 3D: cách chạy, phạm vi, an toàn
+```
+
+Sau khi sửa cấu hình, kiểm tra trước khi commit:
+
+```bash
+docker compose exec homeassistant python -m homeassistant --script check_config -c /config
+python tools/check_sim_boundary.py
 ```
 
 ### Quy ước đặt tên
@@ -106,9 +115,12 @@ Theo nguyên tắc trong `docs/system-proposal.md`: khu vực trước, chức n
 
 - Mỗi thiết bị (ví dụ `light.kitchen_light`) là một thiết bị template, lưu trạng thái trong helper ẩn `input_boolean.sim_*`.
   Automation và dashboard chỉ dùng entity thiết bị, không dùng helper, nên khi có phần cứng thật
-  chỉ cần thay thiết bị ảo bằng thiết bị thật **cùng entity_id**.
-- **Phòng trọ:** `rental_room_simulation.yaml` giả lập node `esphome/rentalroom-bed-led.yaml` với đúng entity id node thật
-  sẽ tạo, nên automation thật `rental_room_auto_light.yaml` chạy được ngay trong demo. Khi flash ESP32 thật:
+  chỉ cần thay thiết bị ảo bằng thiết bị thật **cùng entity_id**. Bảng entity_id chuẩn: [docs/device-contract.md](docs/device-contract.md);
+  các bước nối phần cứng: [docs/hardware-onboarding.md](docs/hardware-onboarding.md).
+- Chuỗi `sim_` chỉ được xuất hiện trong `packages/simulation/`, `packages/demo/` và dashboard thuyết trình;
+  `tools/check_sim_boundary.py` và CI kiểm tra quy tắc này.
+- **Phòng trọ:** `packages/simulation/sim_rental_room.yaml` giả lập node `esphome/rentalroom-bed-led.yaml` với đúng entity id node thật
+  sẽ tạo, nên automation thật `packages/rental_room/auto_light.yaml` chạy được ngay trong demo. Khi flash ESP32 thật:
   xóa file giả lập, khởi động lại Home Assistant, xóa 3 thực thể giả lập cũ trong **Cài đặt → Thực thể**,
   rồi thêm node ESPHome. Automation giữ nguyên.
 - **Giờ trong kịch bản** (`input_datetime.scenario_time`) thay cho giờ thật, để tua tới 6:30, 14:00, 22:30... mà không phải chờ.
