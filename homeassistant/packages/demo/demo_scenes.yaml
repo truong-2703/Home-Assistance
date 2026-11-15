@@ -142,10 +142,13 @@ script:
           entity_id: switch.apartment_siren
       - action: light.turn_off
         target:
-          entity_id: all
+          entity_id: light.apartment_lights
       - action: climate.set_hvac_mode
         target:
-          entity_id: all
+          entity_id:
+            - climate.living_room_ac
+            - climate.master_bedroom_ac
+            - climate.kids_room_ac
         data:
           hvac_mode: "off"
       - action: lock.lock
