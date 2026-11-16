@@ -311,6 +311,13 @@ automation:
       - condition: numeric_state
         entity_id: input_number.distance_to_home
         below: 0.5
+      # Cửa tự mở khóa để thoát hiểm khi có khói/gas thì không phải là về nhà
+      - condition: state
+        entity_id: binary_sensor.kitchen_smoke
+        state: "off"
+      - condition: state
+        entity_id: binary_sensor.kitchen_gas
+        state: "off"
     actions:
       - action: alarm_control_panel.alarm_disarm
         target:

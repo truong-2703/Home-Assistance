@@ -129,11 +129,25 @@ script:
       - action: alarm_control_panel.alarm_arm_away
         target:
           entity_id: alarm_control_panel.apartment_security
+      # Cả nhà đang ở ngoài: điện thoại chủ nhà xa nhà, nếu không thì cửa mở khóa (do khói/gas)
+      # sẽ bị hiểu là chủ nhà về.
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.distance_to_home
+        data:
+          value: 8
+      # Đổi chế độ nhà mà không chạy automation "Đi vắng" (nó gửi thông báo "Đã bật chế độ đi vắng")
+      - action: automation.turn_off
+        target:
+          entity_id: automation.truongha_leave_home
       - action: input_select.select_option
         target:
           entity_id: input_select.home_mode
         data:
           option: away
+      - action: automation.turn_on
+        target:
+          entity_id: automation.truongha_leave_home
 
   demo_scene_4_smoke:
     alias: "Cảnh 4 · Có khói trong bếp"
