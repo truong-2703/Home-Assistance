@@ -21,7 +21,7 @@ Ví dụ: thêm đèn bàn ăn trong bếp.
      name: "Đèn bàn ăn"
      icon: mdi:ceiling-light
      watts: 10
-     twin: {label: "Đèn bàn ăn", x: -2.2, z: 3.1}
+     twin: {x: -4, z: 2.3}          # vị trí trong căn hộ 3D (mét), xem đầu file registry
    ```
 
 2. Chạy `python tools/generate.py`, rồi `docker compose restart homeassistant`.
