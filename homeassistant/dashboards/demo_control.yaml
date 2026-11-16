@@ -187,6 +187,7 @@ views:
               - **Khói:** còi kêu, bật toàn bộ đèn, mở khóa cửa để thoát hiểm, tắt điều hòa để khói không lan.
               - **Gas:** còi kêu, mở khóa cửa nhưng **cố ý không bật/tắt đèn** để tránh tia lửa điện, kèm hướng dẫn xử lý.
               - Nhấn mạnh: đây là lý do gia đình có trẻ nhỏ hoặc người già nên dùng hệ thống.
+              - Mỗi nút tự đưa căn hộ về "đi vắng, yên tĩnh" (tắt còi, đèn, báo động của cảnh 3) rồi mới có sự cố, nên bấm được bất kỳ lúc nào.
               - Bấm **Hết sự cố** để tắt còi trước khi sang cảnh 5.
           - type: tile
             entity: script.demo_scene_4_smoke

@@ -95,48 +95,20 @@ script:
         target:
           entity_id: input_boolean.sim_front_door_contact
 
-  demo_scene_4_smoke:
-    alias: "Cảnh 4 · Có khói trong bếp"
-    icon: mdi:smoke-detector-alert
-    sequence:
-      - action: script.demo_set_time
-        data:
-          at_time: "15:30"
-      - action: input_boolean.turn_on
-        target:
-          entity_id: input_boolean.sim_kitchen_smoke
-
-  demo_scene_4_gas:
-    alias: "Cảnh 4 · Rò rỉ gas"
-    icon: mdi:gas-cylinder
-    sequence:
-      - action: script.demo_set_time
-        data:
-          at_time: "16:00"
-      - action: input_boolean.turn_on
-        target:
-          entity_id: input_boolean.sim_kitchen_gas
-
-  demo_scene_4_all_clear:
-    alias: "Cảnh 4 · Hết khói / gas"
-    icon: mdi:check-circle
+  # Dọn hậu quả của cảnh trước (báo động cảnh 3d, khói/gas vừa demo) để căn hộ về lại
+  # "đi vắng, yên tĩnh". Không có bước này thì cảnh 4 bật lại còi và đèn đang bật sẵn,
+  # khách không thấy gì thay đổi.
+  demo_back_to_away:
+    alias: "Demo · Về trạng thái đi vắng"
+    icon: mdi:home-export-outline
     sequence:
       - action: input_boolean.turn_off
         target:
           entity_id:
             - input_boolean.sim_kitchen_smoke
             - input_boolean.sim_kitchen_gas
-
-  demo_scene_5_almost_home:
-    alias: "Cảnh 5 · 18:00 Anh Minh còn 2 km"
-    icon: mdi:car-arrow-left
-    sequence:
-      # Đưa căn hộ về đúng trạng thái "đi vắng" (phòng khi vừa demo khói/gas)
-      - action: input_boolean.turn_off
-        target:
-          entity_id:
-            - input_boolean.sim_kitchen_smoke
-            - input_boolean.sim_kitchen_gas
+            - input_boolean.sim_front_door_contact
+            - input_boolean.sim_front_door_camera_person
       - action: switch.turn_off
         target:
           entity_id: switch.apartment_siren
@@ -157,14 +129,55 @@ script:
       - action: alarm_control_panel.alarm_arm_away
         target:
           entity_id: alarm_control_panel.apartment_security
-      - action: input_boolean.turn_off
-        target:
-          entity_id: input_boolean.sim_front_door_camera_person
       - action: input_select.select_option
         target:
           entity_id: input_select.home_mode
         data:
           option: away
+
+  demo_scene_4_smoke:
+    alias: "Cảnh 4 · Có khói trong bếp"
+    icon: mdi:smoke-detector-alert
+    sequence:
+      - action: script.demo_back_to_away
+      - action: script.demo_set_time
+        data:
+          at_time: "15:30"
+      # Để khách kịp thấy căn hộ tối và yên trước khi khói xuất hiện
+      - delay: 2
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.sim_kitchen_smoke
+
+  demo_scene_4_gas:
+    alias: "Cảnh 4 · Rò rỉ gas"
+    icon: mdi:gas-cylinder
+    sequence:
+      - action: script.demo_back_to_away
+      - action: script.demo_set_time
+        data:
+          at_time: "16:00"
+      - delay: 2
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.sim_kitchen_gas
+
+  demo_scene_4_all_clear:
+    alias: "Cảnh 4 · Hết khói / gas"
+    icon: mdi:check-circle
+    sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id:
+            - input_boolean.sim_kitchen_smoke
+            - input_boolean.sim_kitchen_gas
+
+  demo_scene_5_almost_home:
+    alias: "Cảnh 5 · 18:00 Anh Minh còn 2 km"
+    icon: mdi:car-arrow-left
+    sequence:
+      # Đưa căn hộ về đúng trạng thái "đi vắng" (phòng khi vừa demo khói/gas)
+      - action: script.demo_back_to_away
       - action: script.demo_set_time
         data:
           at_time: "18:00"
