@@ -64,6 +64,15 @@ function tex(name) {
       ctx.fillStyle = '#140f26';
       ctx.fillRect(0, h * 0.86, w, h * 0.14);
     }),
+    ring: () => canvasTexture(128, 128, (ctx, S) => {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 6;
+      ctx.shadowColor = '#ffffff';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(S / 2, S / 2, S / 2 - 14, 0, Math.PI * 2);
+      ctx.stroke();
+    }),
     lockClosed: () => padlock(false),
     lockOpen: () => padlock(true),
   };
@@ -429,44 +438,79 @@ function doorVisual(dev, ctx) {
   pivot.position.set(-w / 2 + 0.02, 0, -root.userData.inset);
   root.add(pivot);
   const leafW = w - 0.04;
-  const leaf = part(pivot, new THREE.BoxGeometry(leafW, 1.2, 0.05), std('#7a5638', { roughness: 0.6 }), leafW / 2, 0.61, 0);
-  part(pivot, new THREE.BoxGeometry(0.02, 0.14, 0.04), std('#c9ced3', { metalness: 0.8, roughness: 0.25 }), leafW - 0.1, 0.62, 0.045);
-  const badge = part(pivot, new THREE.BoxGeometry(0.07, 0.11, 0.012), std('#222', { emissive: '#000' }), leafW - 0.1, 0.8, 0.032, false);
+  const wood = std('#a87a50', { roughness: 0.55 });
+  const leaf = part(pivot, new THREE.BoxGeometry(leafW, 1.2, 0.05), wood, leafW / 2, 0.61, 0);
+  // Hai ô pa-nô nổi ở mặt trong cánh cửa cho dễ nhận ra là cửa
+  for (const y of [0.33, 0.9]) part(pivot, new THREE.BoxGeometry(leafW - 0.22, 0.42, 0.012), std('#bf9068', { roughness: 0.5 }), leafW / 2, y, 0.03, false);
+  const metal = std('#d5dade', { metalness: 0.85, roughness: 0.2 });
+  part(pivot, new THREE.BoxGeometry(0.06, 0.2, 0.012), metal, leafW - 0.1, 0.66, 0.031, false);
+  // Tay nắm gạt: xoay xuống rồi bật lên mỗi khi khóa/mở khóa
+  const lever = new THREE.Group();
+  lever.position.set(leafW - 0.1, 0.62, 0.06);
+  pivot.add(lever);
+  part(lever, new THREE.BoxGeometry(0.15, 0.025, 0.025), metal, -0.065, 0, 0);
+  // Chốt khóa ở mép cánh cửa: thò vào khung khi khóa, rút vào khi mở khóa
+  const bolt = part(pivot, new THREE.BoxGeometry(0.08, 0.04, 0.03), metal, leafW, 0.62, 0, false);
+  const badge = part(pivot, new THREE.BoxGeometry(0.04, 0.04, 0.012), std('#222', { emissive: '#000' }), leafW - 0.1, 0.74, 0.04, false);
 
   const icon = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex('lockClosed'), depthWrite: false, transparent: true }));
-  icon.scale.set(0.42, 0.42, 1);
   icon.position.set(0, 1.72, 0.2);
   icon.renderOrder = 4;
   root.add(icon);
   const halo = sprite('glow', 0x47d98a, 0.95);
   halo.position.copy(icon.position);
   root.add(halo);
+  // Vòng sáng loang ra khi trạng thái khóa vừa đổi
+  const burst = sprite('ring', 0x47d98a, 0.4);
+  burst.position.copy(icon.position);
+  burst.renderOrder = 5;
+  root.add(burst);
 
   let openTarget = 0;
   let open = 0;
-  let color = new THREE.Color(0x47d98a);
+  let lockedTarget = 1;
+  let locked = 1;
+  let lastState = null;
+  let change = 1; // 0 → 1 trong lúc chạy hiệu ứng đổi trạng thái khóa
   const visual = {
     root,
     pick: [leaf, icon, hitBox(root, w, 1.2, 0.3, 0, 0.6, 0)],
     set(state) {
-      const locked = state === 'locked' || state === 'locking';
-      const hex = state === 'jammed' ? 0xff5a4f : locked ? 0x47d98a : 0xffa63d;
-      color = new THREE.Color(hex);
-      const map = tex(locked ? 'lockClosed' : 'lockOpen');
+      const isLocked = state === 'locked' || state === 'locking';
+      const hex = state === 'jammed' ? 0xff5a4f : isLocked ? 0x47d98a : 0xffa63d;
+      const map = tex(isLocked ? 'lockClosed' : 'lockOpen');
       if (icon.material.map !== map) {
         icon.material.map = map;
         icon.material.needsUpdate = true;
       }
       badge.material.emissive.set(hex);
-      badge.material.emissiveIntensity = 2;
-      halo.material.color.copy(color);
+      badge.material.emissiveIntensity = 2.5;
+      halo.material.color.set(hex);
+      burst.material.color.set(hex);
+      lockedTarget = isLocked ? 1 : 0;
+      // Lần đầu nạp trang thì đặt thẳng, không chạy hiệu ứng
+      if (lastState === null) locked = lockedTarget;
+      else if (state !== lastState) change = 0;
+      lastState = state;
     },
     setOpen(on) { openTarget = on ? 1 : 0; },
     tick(dt, time) {
       open = approach(open, openTarget, dt, 3);
       pivot.rotation.y = -open * 78 * DEG;
-      halo.material.opacity = 0.55 + Math.sin(time * 2.4) * 0.15;
-      icon.position.y = 1.72 + Math.sin(time * 1.6) * 0.03;
+      locked = approach(locked, lockedTarget, dt, 6);
+      bolt.position.x = leafW - 0.04 + locked * 0.06;
+
+      change = Math.min(1, change + dt / 0.9);
+      const pop = change < 1 ? Math.sin(Math.PI * Math.min(1, change * 1.8)) : 0;
+      const s = 0.42 * (1 + 0.45 * pop);
+      icon.scale.set(s, s, 1);
+      icon.position.y = 1.72 + Math.sin(time * 1.6) * 0.03 + pop * 0.12;
+      lever.rotation.z = -pop * 0.7;
+      burst.visible = change < 1;
+      const b = 0.4 + change * 1.6;
+      burst.scale.set(b, b, 1);
+      burst.material.opacity = (1 - change) * 1.2;
+      halo.material.opacity = 0.55 + Math.sin(time * 2.4) * 0.15 + pop * 0.6;
     },
   };
   ctx.doors.set(dev.area, visual);

@@ -313,7 +313,7 @@ export function buildScene(mount, config, { onPick, onHover, onFocus }) {
     halo.visible = !!anchor;
     if (anchor) {
       halo.position.copy(anchor.pos);
-      const s = Math.max(0.55, anchor.size * 1.5) * (1 + Math.sin(time * 4) * 0.06);
+      const s = Math.min(1.3, Math.max(0.55, anchor.size * 1.3)) * (1 + Math.sin(time * 4) * 0.06);
       halo.scale.set(s, s, 1);
       halo.material.opacity = 0.75 + Math.sin(time * 4) * 0.2;
     }
