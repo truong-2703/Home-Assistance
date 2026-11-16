@@ -1,37 +1,14 @@
-# [Giả lập] Cửa chính — thiết bị ảo giữ đúng entity_id của thiết bị thật.
-# KHI CÓ PHẦN CỨNG THẬT cho khu vực này: xóa file, xem docs/hardware-onboarding.md.
+# [Giả lập] Cửa chính — phần viết tay, generator không sinh được:
+# camera giả, script mô phỏng người mở cửa / bấm mã, automation đổi ảnh camera.
+# Khóa và cảm biến cửa nằm trong generated/sim_front_door.yaml (sinh từ registry).
+# KHI CÓ PHẦN CỨNG THẬT: xem docs/hardware-onboarding.md.
 
 input_boolean:
-  sim_front_door_lock:
-    name: "[Giả lập] Khóa cửa chính (bật = đã khóa)"
-    initial: true
-  sim_front_door_contact:
-    name: "[Giả lập] Cửa chính · Cảm biến cửa"
-    initial: false
   sim_front_door_camera_person:
     name: "[Giả lập] Camera thấy người lạ"
     initial: false
 
 template:
-  - lock:
-      - name: "Cửa chính · Khóa"
-        unique_id: truongha_lock_front_door_lock
-        default_entity_id: lock.front_door_lock
-        state: "{{ 'locked' if is_state('input_boolean.sim_front_door_lock', 'on') else 'unlocked' }}"
-        lock:
-          - action: input_boolean.turn_on
-            target:
-              entity_id: input_boolean.sim_front_door_lock
-        unlock:
-          - action: input_boolean.turn_off
-            target:
-              entity_id: input_boolean.sim_front_door_lock
-  - binary_sensor:
-      - name: "Cửa chính · Cảm biến cửa"
-        unique_id: truongha_binary_front_door_contact
-        default_entity_id: binary_sensor.front_door_contact
-        device_class: door
-        state: "{{ is_state('input_boolean.sim_front_door_contact', 'on') }}"
   # Camera giả lập: ảnh tĩnh, đổi sang ảnh "có người" khi phát hiện đột nhập.
   # Khi có camera thật, thay bằng entity camera của thiết bị.
   - image:

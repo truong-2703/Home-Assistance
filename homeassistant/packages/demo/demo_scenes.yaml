@@ -145,10 +145,7 @@ script:
           entity_id: light.apartment_lights
       - action: climate.set_hvac_mode
         target:
-          entity_id:
-            - climate.living_room_ac
-            - climate.master_bedroom_ac
-            - climate.kids_room_ac
+          entity_id: group.apartment_acs
         data:
           hvac_mode: "off"
       - action: lock.lock

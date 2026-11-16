@@ -2,6 +2,10 @@
 # Khác PIR: phát hiện cả người ngồi yên / nằm ngủ -> đèn không tự tắt khi đang làm việc.
 # Substitutions cần có: ld2410_tx_pin, ld2410_rx_pin
 
+# Tên entity mặc định; node ghi đè bằng substitutions cùng tên để khớp entity_id trong docs/device-contract.md.
+substitutions:
+  presence_name: "Presence"
+
 uart:
   id: ld2410_uart
   tx_pin: ${ld2410_tx_pin}
@@ -17,7 +21,7 @@ binary_sensor:
   - platform: ld2410
     has_target:
       id: presence
-      name: "Presence"
+      name: "${presence_name}"
     has_moving_target:
       name: "Moving Target"
     has_still_target:

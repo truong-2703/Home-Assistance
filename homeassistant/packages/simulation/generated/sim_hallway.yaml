@@ -1,20 +1,20 @@
+# FILE SINH TỰ ĐỘNG từ registry/apartment.yaml — không sửa tay.
+# Sửa registry rồi chạy: python tools/generate.py
 # [Giả lập] Hành lang — thiết bị ảo giữ đúng entity_id của thiết bị thật.
-# KHI CÓ PHẦN CỨNG THẬT cho khu vực này: xóa file, xem docs/hardware-onboarding.md.
 
 input_boolean:
   sim_hallway_light:
-    name: "[Giả lập] Hành lang · Đèn"
+    name: '[Giả lập] Hành lang · Đèn'
   sim_hallway_motion:
-    name: "[Giả lập] Hành lang · Chuyển động"
+    name: '[Giả lập] Hành lang · Chuyển động'
     initial: false
-
 template:
   - light:
-      - name: "Hành lang · Đèn"
+      - name: Hành lang · Đèn
         unique_id: truongha_light_hallway_light
         default_entity_id: light.hallway_light
         icon: mdi:wall-sconce-flat
-        state: "{{ is_state('input_boolean.sim_hallway_light', 'on') }}"
+        state: '{{ is_state(''input_boolean.sim_hallway_light'', ''on'') }}'
         turn_on:
           - action: input_boolean.turn_on
             target:
@@ -24,8 +24,8 @@ template:
             target:
               entity_id: input_boolean.sim_hallway_light
   - binary_sensor:
-      - name: "Hành lang · Chuyển động"
+      - name: Hành lang · Chuyển động
         unique_id: truongha_binary_hallway_motion
         default_entity_id: binary_sensor.hallway_motion
         device_class: motion
-        state: "{{ is_state('input_boolean.sim_hallway_motion', 'on') }}"
+        state: '{{ is_state(''input_boolean.sim_hallway_motion'', ''on'') }}'

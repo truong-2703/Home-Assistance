@@ -1,35 +1,32 @@
+# FILE SINH TỰ ĐỘNG từ registry/apartment.yaml — không sửa tay.
+# Sửa registry rồi chạy: python tools/generate.py
 # [Giả lập] Phòng bé — thiết bị ảo giữ đúng entity_id của thiết bị thật.
-# KHI CÓ PHẦN CỨNG THẬT cho khu vực này: xóa file, xem docs/hardware-onboarding.md.
 
-# Điều hòa lấy entity id từ "name" (tiếng Anh); tên hiển thị tiếng Việt đặt ở đây.
 homeassistant:
   customize:
     climate.kids_room_ac:
-      friendly_name: "Phòng bé · Điều hòa"
-
+      friendly_name: Phòng bé · Điều hòa
 input_boolean:
   sim_kids_room_light:
-    name: "[Giả lập] Phòng bé · Đèn"
+    name: '[Giả lập] Phòng bé · Đèn'
   sim_kids_room_ac_compressor:
-    name: "[Giả lập] Phòng bé · Máy nén điều hòa"
-
+    name: '[Giả lập] Phòng bé · Máy nén điều hòa'
 input_number:
   sim_kids_room_temperature:
-    name: "[Giả lập] Phòng bé · Nhiệt độ"
+    name: '[Giả lập] Phòng bé · Nhiệt độ'
     min: 10
     max: 45
     step: 0.1
     initial: 26.5
-    unit_of_measurement: "°C"
+    unit_of_measurement: °C
     mode: box
-
 template:
   - light:
-      - name: "Phòng bé · Đèn"
+      - name: Phòng bé · Đèn
         unique_id: truongha_light_kids_room_light
         default_entity_id: light.kids_room_light
         icon: mdi:ceiling-light
-        state: "{{ is_state('input_boolean.sim_kids_room_light', 'on') }}"
+        state: '{{ is_state(''input_boolean.sim_kids_room_light'', ''on'') }}'
         turn_on:
           - action: input_boolean.turn_on
             target:
@@ -39,11 +36,11 @@ template:
             target:
               entity_id: input_boolean.sim_kids_room_light
   - switch:
-      - name: "Phòng bé · Máy nén điều hòa"
+      - name: Phòng bé · Máy nén điều hòa
         unique_id: truongha_switch_kids_room_ac_compressor
         default_entity_id: switch.kids_room_ac_compressor
         icon: mdi:hvac
-        state: "{{ is_state('input_boolean.sim_kids_room_ac_compressor', 'on') }}"
+        state: '{{ is_state(''input_boolean.sim_kids_room_ac_compressor'', ''on'') }}'
         turn_on:
           - action: input_boolean.turn_on
             target:
@@ -53,17 +50,16 @@ template:
             target:
               entity_id: input_boolean.sim_kids_room_ac_compressor
   - sensor:
-      - name: "Phòng bé · Nhiệt độ"
+      - name: Phòng bé · Nhiệt độ
         unique_id: truongha_sensor_kids_room_temperature
         default_entity_id: sensor.kids_room_temperature
         device_class: temperature
         state_class: measurement
-        unit_of_measurement: "°C"
-        state: "{{ states('input_number.sim_kids_room_temperature') | float(0) | round(1) }}"
-
+        unit_of_measurement: °C
+        state: '{{ states(''input_number.sim_kids_room_temperature'') | float(0) | round(1) }}'
 climate:
   - platform: generic_thermostat
-    name: "Kids Room AC"
+    name: Kids Room AC
     unique_id: truongha_climate_kids_room
     heater: switch.kids_room_ac_compressor
     target_sensor: sensor.kids_room_temperature
@@ -76,4 +72,4 @@ climate:
     cold_tolerance: 0.3
     hot_tolerance: 0.3
     sleep_temp: 26
-    initial_hvac_mode: "off"
+    initial_hvac_mode: 'off'

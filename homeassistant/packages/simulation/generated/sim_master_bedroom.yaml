@@ -1,39 +1,36 @@
+# FILE SINH TỰ ĐỘNG từ registry/apartment.yaml — không sửa tay.
+# Sửa registry rồi chạy: python tools/generate.py
 # [Giả lập] Phòng ngủ master — thiết bị ảo giữ đúng entity_id của thiết bị thật.
-# KHI CÓ PHẦN CỨNG THẬT cho khu vực này: xóa file, xem docs/hardware-onboarding.md.
 
-# Điều hòa lấy entity id từ "name" (tiếng Anh); tên hiển thị tiếng Việt đặt ở đây.
 homeassistant:
   customize:
     climate.master_bedroom_ac:
-      friendly_name: "Phòng ngủ master · Điều hòa"
-
+      friendly_name: Phòng ngủ master · Điều hòa
 input_boolean:
   sim_master_bedroom_ceiling_light:
-    name: "[Giả lập] Phòng ngủ master · Đèn trần"
+    name: '[Giả lập] Phòng ngủ master · Đèn trần'
   sim_master_bedroom_night_light:
-    name: "[Giả lập] Phòng ngủ master · Đèn ngủ"
-  sim_master_bedroom_ac_compressor:
-    name: "[Giả lập] Phòng ngủ master · Máy nén điều hòa"
+    name: '[Giả lập] Phòng ngủ master · Đèn ngủ'
   sim_master_bedroom_curtain:
-    name: "[Giả lập] Phòng ngủ master · Rèm (bật = đang mở)"
-
+    name: '[Giả lập] Phòng ngủ master · Rèm (bật = đang mở)'
+  sim_master_bedroom_ac_compressor:
+    name: '[Giả lập] Phòng ngủ master · Máy nén điều hòa'
 input_number:
   sim_master_bedroom_temperature:
-    name: "[Giả lập] Phòng ngủ master · Nhiệt độ"
+    name: '[Giả lập] Phòng ngủ master · Nhiệt độ'
     min: 10
     max: 45
     step: 0.1
     initial: 26.5
-    unit_of_measurement: "°C"
+    unit_of_measurement: °C
     mode: box
-
 template:
   - light:
-      - name: "Phòng ngủ master · Đèn trần"
+      - name: Phòng ngủ master · Đèn trần
         unique_id: truongha_light_master_bedroom_ceiling_light
         default_entity_id: light.master_bedroom_ceiling_light
         icon: mdi:ceiling-light
-        state: "{{ is_state('input_boolean.sim_master_bedroom_ceiling_light', 'on') }}"
+        state: '{{ is_state(''input_boolean.sim_master_bedroom_ceiling_light'', ''on'') }}'
         turn_on:
           - action: input_boolean.turn_on
             target:
@@ -42,11 +39,11 @@ template:
           - action: input_boolean.turn_off
             target:
               entity_id: input_boolean.sim_master_bedroom_ceiling_light
-      - name: "Phòng ngủ master · Đèn ngủ"
+      - name: Phòng ngủ master · Đèn ngủ
         unique_id: truongha_light_master_bedroom_night_light
         default_entity_id: light.master_bedroom_night_light
         icon: mdi:lamp
-        state: "{{ is_state('input_boolean.sim_master_bedroom_night_light', 'on') }}"
+        state: '{{ is_state(''input_boolean.sim_master_bedroom_night_light'', ''on'') }}'
         turn_on:
           - action: input_boolean.turn_on
             target:
@@ -56,11 +53,11 @@ template:
             target:
               entity_id: input_boolean.sim_master_bedroom_night_light
   - switch:
-      - name: "Phòng ngủ master · Máy nén điều hòa"
+      - name: Phòng ngủ master · Máy nén điều hòa
         unique_id: truongha_switch_master_bedroom_ac_compressor
         default_entity_id: switch.master_bedroom_ac_compressor
         icon: mdi:hvac
-        state: "{{ is_state('input_boolean.sim_master_bedroom_ac_compressor', 'on') }}"
+        state: '{{ is_state(''input_boolean.sim_master_bedroom_ac_compressor'', ''on'') }}'
         turn_on:
           - action: input_boolean.turn_on
             target:
@@ -70,11 +67,11 @@ template:
             target:
               entity_id: input_boolean.sim_master_bedroom_ac_compressor
   - cover:
-      - name: "Phòng ngủ master · Rèm"
+      - name: Phòng ngủ master · Rèm
         unique_id: truongha_cover_master_bedroom_curtain
         default_entity_id: cover.master_bedroom_curtain
         device_class: curtain
-        state: "{{ 'open' if is_state('input_boolean.sim_master_bedroom_curtain', 'on') else 'closed' }}"
+        state: '{{ ''open'' if is_state(''input_boolean.sim_master_bedroom_curtain'', ''on'') else ''closed'' }}'
         open_cover:
           - action: input_boolean.turn_on
             target:
@@ -84,17 +81,16 @@ template:
             target:
               entity_id: input_boolean.sim_master_bedroom_curtain
   - sensor:
-      - name: "Phòng ngủ master · Nhiệt độ"
+      - name: Phòng ngủ master · Nhiệt độ
         unique_id: truongha_sensor_master_bedroom_temperature
         default_entity_id: sensor.master_bedroom_temperature
         device_class: temperature
         state_class: measurement
-        unit_of_measurement: "°C"
-        state: "{{ states('input_number.sim_master_bedroom_temperature') | float(0) | round(1) }}"
-
+        unit_of_measurement: °C
+        state: '{{ states(''input_number.sim_master_bedroom_temperature'') | float(0) | round(1) }}'
 climate:
   - platform: generic_thermostat
-    name: "Master Bedroom AC"
+    name: Master Bedroom AC
     unique_id: truongha_climate_master_bedroom
     heater: switch.master_bedroom_ac_compressor
     target_sensor: sensor.master_bedroom_temperature
@@ -107,4 +103,4 @@ climate:
     cold_tolerance: 0.3
     hot_tolerance: 0.3
     sleep_temp: 26
-    initial_hvac_mode: "off"
+    initial_hvac_mode: 'off'
