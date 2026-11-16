@@ -30,9 +30,8 @@ TYPE_VI = {
     "media_player": "TV",
 }
 ACRONYMS = {"Ac": "AC", "Tv": "TV", "Led": "LED"}
-# Thứ tự hiển thị trong căn hộ 3D
-TWIN_DEVICE_DOMAINS = ("light", "cover", "lock", "climate")
-TWIN_SENSOR_DOMAINS = ("sensor", "binary_sensor")
+# Trường hợp lệ trong mục twin của thiết bị (xem đầu registry)
+TWIN_FIELDS = {"x", "z", "y", "wall", "w", "readonly"}
 
 
 # ---------------------------------------------------------------- registry
@@ -79,7 +78,14 @@ def _str(dumper, value):
     return dumper.represent_scalar("tag:yaml.org,2002:str", value, style=style)
 
 
+def _list(dumper, value):
+    # Danh sách toàn số (tọa độ) in trên một dòng: [x1, z1, x2, z2]
+    flow = bool(value) and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in value)
+    return dumper.represent_sequence("tag:yaml.org,2002:seq", value, flow_style=flow)
+
+
 Dumper.add_representer(str, _str)
+Dumper.add_representer(list, _list)
 
 
 def dump(data, note=""):
@@ -294,23 +300,24 @@ def reset_file(devices):
 
 # ---------------------------------------------------------------- digital twin
 
-def _grouped(devices, domains):
-    """Thiết bị có nhãn 3D, xếp theo loại rồi theo device_class (theo thứ tự xuất hiện trong registry)."""
-    picked = [d for d in devices if d["domain"] in domains and "twin" in d]
-    classes = list(dict.fromkeys(d.get("device_class") for d in picked))
-    return sorted(picked, key=lambda d: (domains.index(d["domain"]), classes.index(d.get("device_class"))))
-
-
 def twin_file(areas, devices):
-    config = {
-        "rooms": [dict(info["twin"]) for info in areas.values() if "twin" in info],
-        "devices": [],
-        "sensors": [{"id": d["id"], "name": d["twin"]["label"]} for d in _grouped(devices, TWIN_SENSOR_DOMAINS)],
-    }
-    for dev in _grouped(devices, TWIN_DEVICE_DOMAINS):
-        item = {"id": dev["id"], "name": dev["twin"]["label"]}
-        if "x" in dev["twin"]:
-            item.update(x=dev["twin"]["x"], z=dev["twin"]["z"])
+    """Khu vực (sàn trong 3D) và mọi thiết bị, theo thứ tự registry; vị trí 3D nếu thiết bị có mục twin."""
+    config = {"areas": [], "devices": []}
+    for area_id, info in areas.items():
+        if not any(d["area"] == area_id for d in devices) and "twin" not in info:
+            continue
+        config["areas"].append({"id": area_id, "name": info["name"], **info.get("twin", {})})
+    for dev in devices:
+        item = {"id": dev["id"], "name": dev["name"], "area": dev["area"]}
+        if "icon" in dev:
+            item["icon"] = dev["icon"]
+        if "device_class" in dev:
+            item["cls"] = dev["device_class"]
+        twin = dev.get("twin", {})
+        unknown = set(twin) - TWIN_FIELDS
+        if unknown:
+            sys.exit(f"registry: {dev['id']} có trường twin lạ: {', '.join(sorted(unknown))}")
+        item.update(twin)
         config["devices"].append(item)
     note = "Cấu hình căn hộ 3D, nạp qua panel_custom: config: trong configuration.yaml."
     return {HA / "generated" / "digital_twin.yaml": dump(config, note)}
