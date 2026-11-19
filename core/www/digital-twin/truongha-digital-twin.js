@@ -97,7 +97,7 @@ class TruongHADigitalTwin extends HTMLElement {
     root.innerHTML = `<style>${STYLE}</style>
       <header>
         <ha-menu-button></ha-menu-button>
-        <div class="title"><h1>TruongHA · Căn hộ 3D</h1><small>Căn hộ 2 phòng ngủ · Mặt bằng minh họa</small></div>
+        <div class="title"><h1>TruongHA · Căn hộ 3D</h1><small id="subtitle"></small></div>
         <span id="status"></span>
       </header>
       <div class="layout">
@@ -107,9 +107,15 @@ class TruongHADigitalTwin extends HTMLElement {
             <div id="alert" hidden></div>
           </div>
           <div id="tip" hidden></div>
+          <div id="pick" hidden>
+            <b>Chạm vào sàn hoặc tường của mô hình</b>
+            <code id="pick-out">twin: {x: …, z: …}</code>
+            <div><button id="pick-copy" disabled>Chép</button><small>dán vào thiết bị trong hồ sơ nhà (site.yaml)</small></div>
+          </div>
           <div class="hud bottom">
             <span id="hint">Kéo để xoay · Cuộn để phóng to · Chạm thiết bị để bật/tắt · Chạm sàn để vào phòng</span>
             <div class="actions">
+              <button id="pickmode" class="ghost" hidden><ha-icon icon="mdi:crosshairs-gps"></ha-icon><span>Lấy tọa độ</span></button>
               <button id="home" class="ghost"><ha-icon icon="mdi:home-outline"></ha-icon><span>Toàn cảnh</span></button>
               <button id="spin" class="ghost on"><ha-icon icon="mdi:rotate-3d-variant"></ha-icon><span>Tự xoay</span></button>
             </div>
@@ -156,10 +162,46 @@ class TruongHADigitalTwin extends HTMLElement {
       $('rooms').append(section);
     }
 
+    const cfg = this._config;
+    $('subtitle').textContent = [cfg.title, cfg.model ? 'Mô hình 3D của nhà' : cfg.plan === 'demo' ? 'Mặt bằng minh họa' : 'Sơ đồ sàn']
+      .filter(Boolean).join(' · ');
+
     this._scene = buildScene(this._mount, this._config, {
       onPick: (id) => this._pick(id),
       onHover: (id, x, y) => this._hover(id, x, y),
       onFocus: (areaId) => $('home').classList.toggle('on', !areaId),
+      onPoint: (p) => this._point(p),
+      onModel: ({ ok, error }) => { if (!ok) this._showNotice('error', `Không tải được mô hình 3D: ${error}`); },
+    });
+
+    // Lấy tọa độ (chỉ quản trị viên, dùng khi lắp đặt): chạm mô hình -> đoạn twin: để dán vào hồ sơ nhà
+    this._pickBox = $('pick');
+    this._pickOut = $('pick-out');
+    this._pickCopy = $('pick-copy');
+    const pickBtn = $('pickmode');
+    // Căn demo (gặp khách) không cần nút này
+    pickBtn.hidden = !this._hass?.user?.is_admin || cfg.plan === 'demo';
+    pickBtn.addEventListener('click', () => {
+      const on = !pickBtn.classList.contains('on');
+      pickBtn.classList.toggle('on', on);
+      this._pickBox.hidden = !on;
+      this._tip.hidden = true;
+      this._scene.setPickMode(on);
+    });
+    this._pickCopy.addEventListener('click', async () => {
+      const textValue = this._pickOut.textContent;
+      try {
+        await navigator.clipboard.writeText(textValue);
+        this._pickCopy.textContent = 'Đã chép';
+      } catch {
+        // http:// ngoài localhost không có clipboard: bôi đen để người dùng tự chép
+        const range = document.createRange();
+        range.selectNodeContents(this._pickOut);
+        const sel = this.shadowRoot.getSelection?.() || window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        this._pickCopy.textContent = 'Ctrl+C để chép';
+      }
     });
     $('home').classList.add('on');
     $('home').addEventListener('click', () => this._scene.focusArea(null));
@@ -169,6 +211,15 @@ class TruongHADigitalTwin extends HTMLElement {
       this._scene.setAutoRotate(on);
     });
     if (this.isConnected) this._scene.start();
+  }
+
+  _point({ x, z, wall }) {
+    const r = (v) => Math.round(v * 20) / 20;  // làm tròn 5 cm
+    this._pickOut.textContent = wall
+      ? `twin: {wall: ${wall}, x: ${r(x)}, z: ${r(z)}}`
+      : `twin: {x: ${r(x)}, z: ${r(z)}}`;
+    this._pickCopy.disabled = false;
+    this._pickCopy.textContent = 'Chép';
   }
 
   _deviceRow(dev) {

@@ -110,6 +110,14 @@ Nhà không khai báo tính năng thì không có automation đó. "Toàn nhà" 
 Core YAML có thể bọc một đoạn trong `# >>> feature:<tên>` … `# <<< feature:<tên>` (hoặc `# >>> demo`): build chỉ giữ
 đoạn đó khi nhà có tính năng (hoặc là demo). Tab An ninh sinh theo tính năng. Số liệu tiền điện minh họa chỉ có ở demo.
 
+## Giai đoạn 3: mô hình 3D
+
+`model: {file, position, rotation, scale}` trong hồ sơ; build chép `.glb` vào `www/digital-twin/models/<mã băm>.glb`
+và truyền `model` cho panel. Panel nạp bằng `GLTFLoader` (đóng gói trong `vendor/`), sàn từng khu thành mặt phẳng vô hình
+để chạm vào phòng, góc nhìn tính theo kích thước nhà. Nhà không có mô hình chỉ vẽ sàn; mặt bằng viết tay chỉ dành cho
+căn demo (`plan: demo`). Nút **Lấy tọa độ** (quản trị viên, nhà thật) cho đoạn `twin:` để dán vào hồ sơ. `.glb` lưu bằng
+Git LFS.
+
 ## Kiểm tra (giai đoạn 1)
 
 - `python tools/build.py --site demo` và `--site example` chạy được; `check_config` sạch trên cả hai.

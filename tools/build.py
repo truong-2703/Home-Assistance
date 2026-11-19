@@ -120,7 +120,29 @@ def load_site(path):
         devices.append(dev)
     features = check_features(path, features, {d["id"] for d in devices})
     return {"site": site, "demo": demo, "features": features, "settings": data.get("settings") or {},
-            "areas": areas, "devices": devices}
+            "areas": areas, "devices": devices, "model": load_model(path, data.get("model"))}
+
+
+def load_model(path, model):
+    """Mục model: của hồ sơ = mô hình 3D .glb của nhà (đơn vị mét, trục y hướng lên)."""
+    if model is None:
+        return None
+    if isinstance(model, str):
+        model = {"file": model}
+    unknown = set(model) - {"file", "position", "rotation", "scale"}
+    if unknown:
+        sys.exit(f"{path}: model có trường lạ: {', '.join(sorted(unknown))}")
+    file = path.parent / str(model.get("file", ""))
+    if file.suffix.lower() != ".glb" or not file.is_file():
+        sys.exit(f"{path}: model.file phải là file .glb cạnh site.yaml (không tìm thấy {file.name or '?'})")
+    position = model.get("position", [0, 0, 0])
+    if not (isinstance(position, list) and len(position) == 3
+            and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in position)):
+        sys.exit(f"{path}: model.position cần [x, y, z] (mét)")
+    for key in ("rotation", "scale"):
+        if key in model and (not isinstance(model[key], (int, float)) or isinstance(model[key], bool)):
+            sys.exit(f"{path}: model.{key} cần một số")
+    return {"path": file, "position": position, "rotation": model.get("rotation", 0), "scale": model.get("scale", 1)}
 
 
 def check_features(path, features, device_ids):
@@ -416,9 +438,21 @@ def reset_file(devices):
 
 # ---------------------------------------------------------------- digital twin
 
-def twin_file(areas, devices):
-    """Khu vực (sàn trong 3D) và mọi thiết bị, theo thứ tự registry; vị trí 3D nếu thiết bị có mục twin."""
-    config = {"areas": [], "devices": []}
+def twin_file(site, demo, model, areas, devices):
+    """Khu vực (sàn trong 3D) và mọi thiết bị, theo thứ tự hồ sơ; vị trí 3D nếu thiết bị có mục twin.
+    Mặt bằng: căn demo dùng mặt bằng minh họa viết tay (twin-plan.js); nhà có model: dùng file .glb của nhà;
+    còn lại chỉ vẽ sàn từng khu."""
+    config = {"title": site["name"]}
+    files = {}
+    if model:
+        data = model["path"].read_bytes()
+        name = f"{hashlib.sha1(data).hexdigest()[:12]}.glb"
+        files[HA / "www" / "digital-twin" / "models" / name] = data
+        config["model"] = {"url": f"/local/digital-twin/models/{name}", "position": model["position"],
+                           "rotation": model["rotation"], "scale": model["scale"]}
+    elif demo:
+        config["plan"] = "demo"
+    config.update(areas=[], devices=[])
     for area_id, info in areas.items():
         if not any(d["area"] == area_id for d in devices) and "twin" not in info:
             continue
@@ -448,7 +482,8 @@ def twin_file(areas, devices):
     }]}
     note = ("Panel Căn hộ 3D (web component trong www/digital-twin, dùng phiên đăng nhập của Home Assistant). "
             "?v= đổi theo nội dung file JS.")
-    return {HA / "packages" / "core" / "generated" / "digital_twin_panel.yaml": dump(package, note)}
+    files[HA / "packages" / "core" / "generated" / "digital_twin_panel.yaml"] = dump(package, note)
+    return files
 
 
 # ---------------------------------------------------------------- dashboard: tab Phòng
@@ -1008,7 +1043,7 @@ def build(profile):
     files.update(dashboard_file(features, bool(security_view)))
     files.update(groups_file(devices))
     files.update(energy_file(settings, devices))
-    files.update(twin_file(areas, devices))
+    files.update(twin_file(site, demo, profile["model"], areas, devices))
     files.update(rooms_view_file(areas, devices))
     files.update(floorplan_files(areas, devices))
     files.update(devices_doc(site, areas, devices))

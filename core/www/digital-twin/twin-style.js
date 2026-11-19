@@ -50,6 +50,13 @@ ha-menu-button{color:var(--text)}
 #tip{position:absolute;left:0;top:0;z-index:3;pointer-events:none;display:flex;flex-direction:column;gap:2px;max-width:280px;
   padding:8px 11px;border-radius:10px;background:#0a1220e6;border:1px solid var(--accent);font-size:12px;box-shadow:0 6px 24px #0008}
 #tip[hidden]{display:none}
+#pick{position:absolute;left:16px;top:70px;z-index:3;display:flex;flex-direction:column;gap:6px;max-width:330px;padding:10px 12px;
+  background:#0a1220e0;border:1px solid var(--accent);border-radius:12px;font-size:12px}
+#pick[hidden]{display:none}
+#pick code{font:600 13px/1.4 ui-monospace,Consolas,monospace;color:#ffd27a;user-select:all}
+#pick div{display:flex;align-items:center;gap:8px;color:#9fb0c6}
+#pick button{cursor:pointer;border:1px solid #33506e;border-radius:999px;background:#1c3550;color:#fff;padding:4px 12px;font:inherit}
+#pick button:disabled{opacity:.4;cursor:not-allowed}
 #tip b{font-size:13px}
 #tip span{color:#c9d8ea}
 #tip .alert{color:var(--danger);font-weight:600}

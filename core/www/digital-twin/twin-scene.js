@@ -9,7 +9,22 @@ const [{ buildStatic }, { createVisual }] = await Promise.all([
   import(`./twin-devices.js${version}`),
 ]);
 
-const HOME = { pos: new THREE.Vector3(2.2, 13.5, 14.8), target: new THREE.Vector3(0, 0, 0.1) };
+// Góc nhìn toàn cảnh của căn demo (mặt bằng 12 × 9 m); nhà khác tính theo kích thước nhà (homeView)
+const DEMO_HOME = { pos: new THREE.Vector3(2.2, 13.5, 14.8), target: new THREE.Vector3(0, 0, 0.1) };
+
+function homeView(box) {
+  const c = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3());
+  const s = Math.max(size.x, size.z, 4);
+  return { pos: new THREE.Vector3(c.x + 0.18 * s, 1.12 * s, c.z + 1.23 * s), target: new THREE.Vector3(c.x, 0, c.z) };
+}
+
+// Hướng mặt tường (pháp tuyến hướng vào phòng) -> tường nào (quy ước wall của hồ sơ: n = tường phía z âm)
+function wallOf(normal) {
+  if (Math.abs(normal.y) > 0.5) return null;
+  if (Math.abs(normal.z) >= Math.abs(normal.x)) return normal.z > 0 ? 'n' : 's';
+  return normal.x > 0 ? 'w' : 'e';
+}
 const IDLE_BEFORE_ROTATE_MS = 15000;
 const FLY_SECONDS = 1.1;
 
@@ -59,11 +74,15 @@ function ringTexture() {
 
 /**
  * Dựng cảnh trong `mount`.
- * config:   { areas: [{ id, name, floor, rects }], devices: [{ id, area, x, z, ... }] } từ registry
- * handlers: onPick(id) khi chạm thiết bị; onHover(id | null, clientX, clientY); onFocus(areaId | null)
+ * config:   { areas: [{ id, name, floor, rects }], devices: [{ id, area, x, z, ... }],
+ *             plan?: 'demo', model?: { url, position, rotation, scale } } sinh từ hồ sơ nhà
+ * handlers: onPick(id) khi chạm thiết bị; onHover(id | null, clientX, clientY); onFocus(areaId | null);
+ *           onPoint({ x, y, z, wall }) khi chạm mô hình lúc đang ở chế độ lấy tọa độ;
+ *           onModel({ ok, error }) khi tải xong (hoặc lỗi) mô hình .glb
  */
-export function buildScene(mount, config, { onPick, onHover, onFocus }) {
+export function buildScene(mount, config, { onPick, onHover, onFocus, onPoint, onModel }) {
   const { areas = [], devices = [] } = config;
+  const plan = config.model ? 'model' : config.plan === 'demo' ? 'demo' : 'floors';
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -76,6 +95,13 @@ export function buildScene(mount, config, { onPick, onHover, onFocus }) {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+  const planBox = new THREE.Box3();
+  for (const area of areas) {
+    for (const [x1, z1, x2, z2] of area.rects || []) {
+      planBox.expandByPoint(new THREE.Vector3(x1, 0, z1)).expandByPoint(new THREE.Vector3(x2, 0, z2));
+    }
+  }
+  let HOME = plan === 'demo' || planBox.isEmpty() ? DEMO_HOME : homeView(planBox);
   camera.position.copy(HOME.pos);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.copy(HOME.target);
@@ -98,7 +124,38 @@ export function buildScene(mount, config, { onPick, onHover, onFocus }) {
   moon.position.set(-8, 12, 6);
   scene.add(hemi, sun, sun.target, moon);
 
-  const { floors, ground } = buildStatic(scene, areas, renderer.capabilities.getMaxAnisotropy());
+  const { floors, ground, root: staticRoot } = buildStatic(scene, areas, renderer.capabilities.getMaxAnisotropy(), { plan });
+
+  // ---------------------------------------------------------------- mô hình .glb của nhà (nếu có)
+  // Đơn vị mét, trục y hướng lên (chuẩn glTF); position / rotation (độ, quanh trục đứng) / scale trong hồ sơ
+  // để canh mô hình khớp với tọa độ x, z của khu vực và thiết bị.
+  const modelRoot = new THREE.Group();
+  scene.add(modelRoot);
+  if (config.model) {
+    const { position = [0, 0, 0], rotation = 0, scale = 1 } = config.model;
+    modelRoot.position.set(...position);
+    modelRoot.rotation.y = (rotation * Math.PI) / 180;
+    modelRoot.scale.setScalar(scale);
+    import(`./vendor/GLTFLoader.js${version}`)
+      .then(({ GLTFLoader }) => new GLTFLoader().loadAsync(config.model.url))
+      .then((gltf) => {
+        gltf.scene.traverse((o) => {
+          if (o.isMesh) {
+            o.castShadow = true;
+            o.receiveShadow = true;
+          }
+        });
+        modelRoot.add(gltf.scene);
+        modelRoot.updateMatrixWorld(true);
+        if (planBox.isEmpty()) {
+          // Hồ sơ chưa khai báo sàn: lấy góc nhìn theo kích thước mô hình
+          HOME = homeView(new THREE.Box3().setFromObject(modelRoot));
+          if (!focused) flyTo(HOME.pos.clone(), HOME.target.clone());
+        }
+        onModel?.({ ok: true });
+      })
+      .catch((err) => onModel?.({ ok: false, error: String(err?.message || err) }));
+  }
 
   // ---------------------------------------------------------------- thiết bị
   const rects = new Map(areas.filter((a) => a.rects).map((a) => [a.id, a.rects]));
@@ -192,10 +249,35 @@ export function buildScene(mount, config, { onPick, onHover, onFocus }) {
   let down = null;
   let hoverId = null;
 
-  const castFrom = (clientX, clientY) => {
+  const aim = (clientX, clientY) => {
     const rect = canvas.getBoundingClientRect();
     ndc.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
+  };
+
+  // Chế độ lấy tọa độ: chạm vào mô hình (sàn, tường) để lấy x, z (và tường nào) điền vào twin của thiết bị
+  let pickMode = false;
+  const marker = new THREE.Mesh(
+    new THREE.SphereGeometry(0.07, 16, 12),
+    new THREE.MeshBasicMaterial({ color: 0xff3b6b, depthTest: false }),
+  );
+  marker.renderOrder = 11;
+  marker.visible = false;
+  scene.add(marker);
+  const pointFrom = (clientX, clientY) => {
+    aim(clientX, clientY);
+    const solid = ray.intersectObjects([modelRoot, staticRoot], true)
+      .find((h) => h.object.isMesh && h.object.material?.colorWrite !== false);
+    const hit = solid || ray.intersectObjects(floors, false)[0];
+    if (!hit) return null;
+    const normal = hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld) : new THREE.Vector3(0, 1, 0);
+    // Pháp tuyến luôn hướng về phía camera (mặt trong của tường)
+    if (normal.dot(ray.ray.direction) > 0) normal.negate();
+    return { point: hit.point, x: hit.point.x, y: hit.point.y, z: hit.point.z, wall: wallOf(normal) };
+  };
+
+  const castFrom = (clientX, clientY) => {
+    aim(clientX, clientY);
     const device = ray.intersectObjects(pickables, false)[0];
     if (device) return { id: device.object.userData.deviceId };
     const floor = ray.intersectObjects(floors, false)[0];
@@ -215,6 +297,14 @@ export function buildScene(mount, config, { onPick, onHover, onFocus }) {
   canvas.addEventListener('pointerup', (e) => {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 7) return;
     down = null;
+    if (pickMode) {
+      const p = pointFrom(e.clientX, e.clientY);
+      if (!p) return;
+      marker.position.copy(p.point);
+      marker.visible = true;
+      onPoint?.({ x: p.x, y: p.y, z: p.z, wall: p.wall });
+      return;
+    }
     const hit = castFrom(e.clientX, e.clientY);
     if (hit.id) onPick?.(hit.id);
     else if (hit.area && hit.area !== focused) focusArea(hit.area);
@@ -223,6 +313,10 @@ export function buildScene(mount, config, { onPick, onHover, onFocus }) {
   function updateHover() {
     if (!pointer?.moved) return;
     pointer.moved = false;
+    if (pickMode) {
+      canvas.style.cursor = 'crosshair';
+      return;
+    }
     const hit = pointer.buttons ? {} : castFrom(pointer.x, pointer.y);
     const id = hit.id || null;
     canvas.style.cursor = id || hit.area ? 'pointer' : 'grab';
@@ -338,6 +432,13 @@ export function buildScene(mount, config, { onPick, onHover, onFocus }) {
     highlight(id) { highlighted = anchors.has(id) ? id : null; },
     hasVisual: (id) => anchors.has(id),
     focusArea,
+    setPickMode(on) {
+      pickMode = on;
+      marker.visible = false;
+      if (on && hoverId) onHover?.(null);
+      hoverId = null;
+      canvas.style.cursor = on ? 'crosshair' : 'grab';
+    },
     setAutoRotate(on) {
       autoRotate = on;
       lastInteraction = performance.now() - IDLE_BEFORE_ROTATE_MS;

@@ -51,6 +51,18 @@ Gói Cơ bản / Nâng cao = danh sách tính năng khai báo. Trường có d�
 
 Ví dụ đầy đủ: `sites/demo/site.yaml`; gói cơ bản: `sites/example/site.yaml`.
 
+## `model:` mô hình 3D của nhà
+
+| Trường | Ý nghĩa |
+|---|---|
+| `file` | File `.glb` cạnh `site.yaml` (đơn vị mét, trục y hướng lên); lưu bằng Git LFS |
+| `position` | `[x, y, z]` dịch mô hình (mét), mặc định `[0, 0, 0]` |
+| `rotation` | Xoay quanh trục đứng (độ), mặc định `0` |
+| `scale` | Phóng to / thu nhỏ, mặc định `1` |
+
+Không có `model:` thì căn hộ 3D chỉ vẽ sàn từng khu. Cách dựng mô hình và lấy tọa độ thiết bị bằng nút
+**Lấy tọa độ**: `docs/digital-twin.md`, mục "Mô hình 3D của từng nhà".
+
 ## `settings:`
 
 | Trường | Ý nghĩa |

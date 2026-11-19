@@ -460,16 +460,39 @@ function groundTexture() {
  * areas: [{ id, floor, rects }] — sàn của từng khu (từ registry).
  * Trả về { floors: Mesh[] (userData.area = id khu), ground: Mesh }.
  */
-export function buildStatic(scene, areas, maxAnisotropy = 4) {
+/**
+ * plan: 'demo'   mặt bằng minh họa của căn demo (twin-plan.js: tường, cửa, nội thất, ban công)
+ *       'floors' nhà chưa có mô hình: chỉ sàn từng khu theo hồ sơ
+ *       'model'  nhà có mô hình .glb: sàn từng khu vô hình (chỉ để chạm vào phòng)
+ */
+export function buildStatic(scene, areas, maxAnisotropy = 4, { plan = 'demo' } = {}) {
   const root = new THREE.Group();
   scene.add(root);
 
-  const pad = EXT_T / 2;
-  box(root, BOUNDS.x2 - BOUNDS.x1 + 2 * pad, 0.3, BOUNDS.z2 - BOUNDS.z1 + 2 * pad, MAT.slab,
-    (BOUNDS.x1 + BOUNDS.x2) / 2, -0.152, (BOUNDS.z1 + BOUNDS.z2) / 2, { cast: false });
-
   const textures = {};
   const floors = [];
+  if (plan === 'model') {
+    // Nhà có mô hình .glb: mô hình đã có sàn, tường, nội thất. Sàn từng khu chỉ còn là mặt phẳng vô hình
+    // để chạm vào phòng (camera lướt tới phòng đó).
+    const hidden = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+    for (const area of areas) {
+      for (const [x1, z1, x2, z2] of area.rects || []) {
+        const floor = new THREE.Mesh(new THREE.PlaneGeometry(x2 - x1, z2 - z1).rotateX(-Math.PI / 2), hidden);
+        floor.position.set((x1 + x2) / 2, 0.02, (z1 + z2) / 2);
+        floor.userData.area = area.id;
+        root.add(floor);
+        floors.push(floor);
+      }
+    }
+    return { floors, ground: buildGround(scene), root };
+  }
+
+  if (plan === 'demo') {
+    const pad = EXT_T / 2;
+    box(root, BOUNDS.x2 - BOUNDS.x1 + 2 * pad, 0.3, BOUNDS.z2 - BOUNDS.z1 + 2 * pad, MAT.slab,
+      (BOUNDS.x1 + BOUNDS.x2) / 2, -0.152, (BOUNDS.z1 + BOUNDS.z2) / 2, { cast: false });
+  }
+
   for (const area of areas) {
     if (!area.rects) continue;
     const spec = FLOORS[area.floor] || FLOORS.stone;
@@ -491,18 +514,24 @@ export function buildStatic(scene, areas, maxAnisotropy = 4) {
     }
   }
 
-  buildWalls(root);
-  textures.stone ||= FLOORS.stone.make();
-  buildBalcony(root, textures.stone);
+  if (plan === 'demo') {
+    buildWalls(root);
+    textures.stone ||= FLOORS.stone.make();
+    buildBalcony(root, textures.stone);
 
-  for (const item of FURNITURE) {
-    const g = new THREE.Group();
-    BUILDERS[item.type](g, item);
-    if (item.x != null) g.position.set(item.x, 0, item.z);
-    if (item.rot) g.rotation.y = item.rot * DEG;
-    root.add(g);
+    for (const item of FURNITURE) {
+      const g = new THREE.Group();
+      BUILDERS[item.type](g, item);
+      if (item.x != null) g.position.set(item.x, 0, item.z);
+      if (item.rot) g.rotation.y = item.rot * DEG;
+      root.add(g);
+    }
   }
 
+  return { floors, ground: buildGround(scene), root };
+}
+
+function buildGround(scene) {
   const ground = new THREE.Mesh(
     new THREE.CircleGeometry(38, 64).rotateX(-Math.PI / 2),
     new THREE.MeshStandardMaterial({ color: '#b9c4b0', roughness: 1, transparent: true, alphaMap: groundTexture(), depthWrite: false }),
@@ -510,6 +539,5 @@ export function buildStatic(scene, areas, maxAnisotropy = 4) {
   ground.position.y = -0.31;
   ground.receiveShadow = true;
   scene.add(ground);
-
-  return { floors, ground };
+  return ground;
 }

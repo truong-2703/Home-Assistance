@@ -24,6 +24,15 @@ features:
 settings:
   base_load_watts: 120
 
+# Mô hình 3D của nhà (xuất .glb từ Blender, SketchUp, Sweet Home 3D...; đơn vị mét, trục y hướng lên).
+# position / rotation (độ) / scale để canh mô hình khớp với tọa độ x, z của khu vực và thiết bị bên dưới.
+# Không có model: căn hộ 3D chỉ vẽ sàn từng khu. File mẫu này sinh bằng make_model.py.
+model:
+  file: model.glb
+  position: [0, 0, 0]
+  rotation: 0
+  scale: 1
+
 areas:
   living_room:
     name: "Phòng khách"
