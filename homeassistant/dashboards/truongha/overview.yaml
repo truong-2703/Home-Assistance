@@ -14,9 +14,9 @@ sections:
         content: >
           {% set alarm_labels = {'disarmed': 'Tắt', 'armed_away': 'Đi vắng', 'armed_night': 'Ban đêm',
              'triggered': '🚨 ĐANG BÁO ĐỘNG', 'armed_home': 'Ở nhà'} %}
-          # <ha-icon icon="mdi:home-heart"></ha-icon> TruongHA · Căn hộ nhà anh Minh
+          # <ha-icon icon="mdi:home-heart"></ha-icon> TruongHA · Căn hộ nhà {{ states('input_text.owner_name') }}
 
-          🕒 **{{ states('input_datetime.scenario_time')[:5] }}**  ·
+          🕒 **{{ states('sensor.home_clock') }}**  ·
           🏠 Chế độ: **{{ {'home': 'Ở nhà', 'away': 'Đi vắng', 'night': 'Ban đêm'}.get(states('input_select.home_mode'), '…') }}**  ·
           🛡️ An ninh: **{{ alarm_labels.get(states('alarm_control_panel.apartment_security'), '…') }}**  ·
           🌡️ Ngoài trời **{{ states('sensor.outdoor_temperature') }}°C**  ·

@@ -14,12 +14,12 @@ const { domainOf, stateText, isAlert, isActive, iconFor, isControllable, service
 
 // Tình trạng chung của căn hộ: entity cấp căn hộ, không thuộc thiết bị nào trong registry
 const OVERVIEW = [
-  { id: 'input_datetime.scenario_time', name: 'Giờ kịch bản', icon: 'mdi:clock-outline' },
+  { id: 'sensor.home_clock', name: 'Giờ', icon: 'mdi:clock-outline' },
   { id: 'input_select.home_mode', name: 'Chế độ nhà', icon: 'mdi:home-account' },
   { id: 'alarm_control_panel.apartment_security', name: 'An ninh', icon: 'mdi:shield-home' },
   { id: 'sensor.apartment_power', name: 'Công suất', icon: 'mdi:flash' },
 ];
-const CLOCK_ID = 'input_datetime.scenario_time';
+const CLOCK_ID = 'sensor.home_clock';
 const ALARM_ID = 'alarm_control_panel.apartment_security';
 const UNLOCK_CONFIRM_MS = 4000;
 

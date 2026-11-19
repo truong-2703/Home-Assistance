@@ -76,6 +76,16 @@ Khi một cảm biến chuyển sang phần cứng thật, nút demo tương ứ
 - Bật/tắt thiết bị từ dashboard và từ căn hộ 3D: thiết bị thật phản hồi.
 - Chạy lại cảnh có dùng thiết bị đó (ví dụ "Đi vắng"): thiết bị thật phản ứng như bản giả lập.
 
+## Chuyển từ demo sang nhà thật
+
+- **Giờ:** tắt `input_boolean.scenario_clock_enabled` ("Dùng giờ kịch bản (demo)"). `sensor.home_clock`
+  chuyển sang giờ thật, và mọi automation theo giờ (bình nóng lạnh 6:00, chào buổi sáng 6:30, trời tối…)
+  chạy theo giờ thật mà không phải sửa. Bấm bất kỳ nút demo nào cũng bật lại giờ kịch bản.
+- **Tên gia đình:** đổi `initial` của `input_text.owner_name` trong `homeassistant/packages/core/home_mode.yaml`
+  (ví dụ `"chị Hoa"`), và `name:` trong `homeassistant/configuration.yaml`.
+- **Khoảng cách chủ nhà:** `input_number.distance_to_home` đang do nút demo điều khiển; nhà thật thay bằng
+  vị trí điện thoại (app Home Assistant, `proximity`).
+
 ## Tên hiển thị tiếng Việt
 
 Thiết bị ảo lấy tên tiếng Việt từ registry. Node ESPHome đặt tên tiếng Anh, nên khi chuyển sang phần

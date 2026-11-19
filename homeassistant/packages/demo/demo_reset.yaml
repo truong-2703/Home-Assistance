@@ -10,6 +10,9 @@ script:
       at_time:
         description: "HH:MM"
     sequence:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.scenario_clock_enabled
       - action: input_datetime.set_datetime
         target:
           entity_id: input_datetime.scenario_time

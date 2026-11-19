@@ -46,5 +46,5 @@ panel_custom:
     url_path: digital-twin
     sidebar_title: Căn hộ 3D
     sidebar_icon: mdi:cube-outline
-    module_url: /local/digital-twin/truongha-digital-twin.js?v=11
+    module_url: /local/digital-twin/truongha-digital-twin.js?v=12
     config: !include generated/digital_twin.yaml

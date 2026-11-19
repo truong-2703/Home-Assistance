@@ -41,7 +41,7 @@ script:
       buttons:
         description: Danh sách nút bấm trên thông báo điện thoại (tùy chọn)
     variables:
-      now_time: "{{ states('input_datetime.scenario_time')[:5] }}"
+      now_time: "{{ states('sensor.home_clock') }}"
       notify_service: "{{ states('input_text.phone_notify_service') | trim }}"
     sequence:
       - action: input_text.set_value

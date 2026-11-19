@@ -1,7 +1,6 @@
 # Kịch bản "Một ngày trong căn hộ thông minh".
 # - Các automation phản ứng với cảm biến và đồng hồ như một hệ thống thật.
-# - Đồng hồ kịch bản (input_datetime.scenario_time) thay cho giờ thật, để người thuyết trình
-#   "tua" tới 6:30, 14:00, 22:30... mà không phải chờ.
+# - Giờ lấy từ sensor.home_clock (core/scenario_clock.yaml): giờ kịch bản khi demo, giờ thật khi lắp đặt.
 
 script:
   # ---------- Các chế độ khách hàng bấm trên dashboard ----------
@@ -140,7 +139,7 @@ automation:
     description: "Buổi sáng: bật bình nóng lạnh lúc 6:00"
     triggers:
       - trigger: template
-        value_template: "{{ states('input_datetime.scenario_time')[:5] == '06:00' }}"
+        value_template: "{{ states('sensor.home_clock') == '06:00' }}"
     actions:
       - action: switch.turn_on
         target:
@@ -151,7 +150,7 @@ automation:
     description: "Buổi sáng: chào buổi sáng lúc 6:30"
     triggers:
       - trigger: template
-        value_template: "{{ states('input_datetime.scenario_time')[:5] == '06:30' }}"
+        value_template: "{{ states('sensor.home_clock') == '06:30' }}"
     actions:
       - action: alarm_control_panel.alarm_disarm
         target:
@@ -176,7 +175,7 @@ automation:
           hvac_mode: "off"
       - action: script.truongha_notify
         data:
-          title: "Chào buổi sáng nhà anh Minh!"
+          title: "Chào buổi sáng nhà {{ states('input_text.owner_name') }}!"
           message: "Ngoài trời {{ states('sensor.outdoor_temperature') }}°C. Đã mở rèm, tắt điều hòa phòng ngủ. Bình nóng lạnh đã bật từ 6:00, nước nóng sẵn sàng."
           level: info
 
@@ -292,7 +291,7 @@ automation:
           temperature: 25
       - action: script.truongha_notify
         data:
-          title: "Anh Minh sắp về tới nhà"
+          title: "{% set o = states('input_text.owner_name') %}{{ o[:1] | upper }}{{ o[1:] }} sắp về tới nhà"
           message: "Còn khoảng {{ states('input_number.distance_to_home') | float | round(1) }} km. Đã bật trước điều hòa phòng khách 25°C (trong nhà đang {{ states('sensor.living_room_temperature') }}°C)."
           level: info
 

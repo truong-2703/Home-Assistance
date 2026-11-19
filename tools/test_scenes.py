@@ -14,6 +14,7 @@ Sửa automation hoặc kịch bản demo thì sửa luôn phần SCENES cho kh�
 import base64
 import json
 import os
+import re
 import socket
 import struct
 import sys
@@ -26,15 +27,18 @@ USERNAME = os.environ.get("HA_USERNAME", "truongha")
 PASSWORD = os.environ.get("HA_PASSWORD", "truongha123")
 TIMEOUT = 20  # giây chờ tối đa để trạng thái khớp
 
-# Mỗi cảnh: script cần gọi, trạng thái mong đợi, tiêu đề thông báo mong đợi (bỏ phần "HH:MM · "),
-# settle = số giây chờ thêm sau khi trạng thái khớp (cho automation chạy xong trước cảnh sau).
-# Trạng thái là chuỗi, hoặc dict {"state": ..., "<thuộc tính>": ...}.
+# Mỗi cảnh: script cần gọi (hoặc action = (domain, service, entity_id)), trạng thái mong đợi, tiêu đề
+# thông báo mong đợi (bỏ phần "HH:MM · "), settle = số giây chờ thêm sau khi trạng thái khớp (cho
+# automation chạy xong trước cảnh sau). Trạng thái là chuỗi, hàm kiểm tra, hoặc dict
+# {"state": ..., "<thuộc tính>": ...}.
 SCENES = [
     {
         "name": "0 · Khôi phục từ đầu",
         "script": "demo_reset",
         "expect": {
             "input_datetime.scenario_time": "05:55:00",
+            "input_boolean.scenario_clock_enabled": "on",
+            "sensor.home_clock": "05:55",
             "input_select.home_mode": "night",
             "alarm_control_panel.apartment_security": "armed_night",
             "switch.apartment_siren": "off",
@@ -228,6 +232,13 @@ SCENES = [
         "expect": {"binary_sensor.kitchen_gas": "off", "switch.apartment_siren": "off"},
         "notify": ["Đã hết sự cố"],
     },
+    # Lắp đặt thật: tắt giờ kịch bản thì đồng hồ căn hộ chạy theo giờ thật
+    {
+        "name": "Đồng hồ căn hộ theo giờ thật khi tắt giờ kịch bản",
+        "action": ("input_boolean", "turn_off", "input_boolean.scenario_clock_enabled"),
+        "expect": {"sensor.home_clock": lambda have: re.fullmatch(r"\d\d:\d\d", have or "") and have != "02:00"},
+        "notify": [],
+    },
 ]
 
 
@@ -375,7 +386,10 @@ def mismatches(states, expect):
         want = want if isinstance(want, dict) else {"state": want}
         for key, value in want.items():
             have = state["state"] if key == "state" else state["attributes"].get(key)
-            if isinstance(value, (int, float)) and isinstance(have, (int, float)):
+            if callable(value):
+                ok = bool(value(have))
+                value = "<điều kiện>"
+            elif isinstance(value, (int, float)) and isinstance(have, (int, float)):
                 ok = abs(have - value) < 0.01
             else:
                 ok = str(have) == str(value)
@@ -392,6 +406,9 @@ def run_scene(ha, scene):
     seen = ha.notifications()
     if scene.get("script"):
         ha.run_script(scene["script"])
+    if scene.get("action"):
+        domain, service, entity_id = scene["action"]
+        ha.call("call_service", domain=domain, service=service, target={"entity_id": entity_id})
     deadline = time.time() + scene.get("timeout", TIMEOUT)
     while True:
         problems = mismatches(ha.states(), scene["expect"])

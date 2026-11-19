@@ -62,7 +62,7 @@ automation:
       - action: script.truongha_notify
         data:
           title: "CẢNH BÁO: cửa chính bị mở!"
-          message: "Cửa chính bị mở lúc {{ states('input_datetime.scenario_time')[:5] }} khi cả nhà đi vắng. Đã chụp ảnh camera, bật còi và nháy đèn."
+          message: "Cửa chính bị mở lúc {{ states('sensor.home_clock') }} khi cả nhà đi vắng. Đã chụp ảnh camera, bật còi và nháy đèn."
           level: critical
           image: /local/camera/person_detected.png
       - repeat:

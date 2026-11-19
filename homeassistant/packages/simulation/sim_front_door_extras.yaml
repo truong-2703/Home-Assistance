@@ -27,7 +27,7 @@ script:
     description: "Mô phỏng người giúp việc nhập mã tạm trên khóa cửa."
     mode: queued
     variables:
-      now_time: "{{ states('input_datetime.scenario_time')[:5] }}"
+      now_time: "{{ states('sensor.home_clock') }}"
       valid_from: "{{ states('input_datetime.temp_code_valid_from')[:5] }}"
       valid_to: "{{ states('input_datetime.temp_code_valid_to')[:5] }}"
       person_name: "{{ states('input_text.housekeeper_name') }}"

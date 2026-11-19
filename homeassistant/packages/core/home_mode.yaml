@@ -11,9 +11,18 @@ input_select:
       - night
     initial: night
 
+input_text:
+  # Cách gọi chủ nhà trong thông báo và dashboard ("nhà anh Minh", "Anh Minh sắp về tới nhà").
+  # Đổi ở đây khi lắp cho gia đình khác.
+  owner_name:
+    name: "Cách gọi chủ nhà"
+    icon: mdi:account
+    initial: "anh Minh"
+    max: 40
+
 input_number:
   distance_to_home:
-    name: "Anh Minh cách nhà"
+    name: "Chủ nhà cách nhà"
     icon: mdi:map-marker-distance
     min: 0
     max: 20
