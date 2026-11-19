@@ -115,6 +115,7 @@ Sau khi sửa cấu hình, kiểm tra trước khi commit:
 docker compose exec homeassistant python -m homeassistant --script check_config -c /config
 python tools/check_sim_boundary.py
 python tools/generate.py --check
+python tools/test_scenes.py        # chạy cả kịch bản demo trên HA đang bật, kiểm tra trạng thái và thông báo
 ```
 
 ### Quy ước đặt tên

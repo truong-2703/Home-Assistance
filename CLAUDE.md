@@ -21,6 +21,7 @@ docker compose exec homeassistant python -m homeassistant --script check_config 
 python tools/check_sim_boundary.py        # sim_ may only appear in packages/simulation, packages/demo
 python tools/generate.py                  # regenerate generated/ files after editing registry/apartment.yaml (needs PyYAML)
 python tools/generate.py --check          # fail if generated files drift from the registry
+python tools/test_scenes.py               # run every demo scene against the running HA and check states + notifications
 
 # ESPHome (needs esphome/secrets.yaml, copied from secrets.yaml.example)
 esphome config esphome/rentalroom-bed-led.yaml    # validate
@@ -29,7 +30,7 @@ esphome run esphome/rentalroom-bed-led.yaml       # compile + flash/OTA
 
 The `setup` service runs `setup/onboard.py` once (stdlib-only Python) to create the admin user and skip onboarding; it is idempotent. `HA_USERNAME`/`HA_PASSWORD` env vars override defaults on first run.
 
-There is no test suite. Verify changes with `check_config`, `tools/check_sim_boundary.py`, `tools/generate.py --check` and by exercising the demo dashboards. CI (`.github/workflows/validate.yml`) runs yamllint, `check_config`, `esphome config`, the boundary check and the generator check. `tools/inventory.py` lists every stable identifier (helpers, scripts, automation ids, entity ids) — diff its output before/after a refactor. The HA image is pinned in `docker-compose.yml`; bump it deliberately.
+`tools/test_scenes.py` (stdlib only, logs in with the setup account or `HA_TOKEN`) is the behaviour test: it plays the whole demo, out-of-order presses included, and fails on any wrong state or any missing/extra notification. When an automation or demo script changes, update its `SCENES` table. Otherwise verify with `check_config`, `tools/check_sim_boundary.py`, `tools/generate.py --check` and the dashboards. CI (`.github/workflows/validate.yml`) runs yamllint, `check_config`, `esphome config`, the boundary check, the generator check and the scene test on a fresh HA from `docker-compose.yml`. `tools/inventory.py` lists every stable identifier (helpers, scripts, automation ids, entity ids) — diff its output before/after a refactor. The HA image is pinned in `docker-compose.yml`; bump it deliberately.
 
 ## Architecture
 

@@ -69,6 +69,7 @@ Khi một cảm biến chuyển sang phần cứng thật, nút demo tương ứ
 - `python tools/generate.py --check` in `OK`.
 - `python tools/check_sim_boundary.py` in `OK`.
 - `check_config` không báo lỗi; log không có dòng "could not be found".
+- `python tools/test_scenes.py` in `OK`: toàn bộ kịch bản demo vẫn chạy đúng (chạy khi Home Assistant đang bật).
 - Trong Công cụ nhà phát triển → Trạng thái, `light.kitchen_light` tồn tại và **không** có
   `light.kitchen_light_2`.
 - Bật/tắt thiết bị từ dashboard và từ căn hộ 3D: thiết bị thật phản hồi.
