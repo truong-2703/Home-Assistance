@@ -1,0 +1,72 @@
+blueprint:
+  name: "TruongHA · Về nhà"
+  description: >
+    Đang đi vắng, chủ nhà mở khóa cửa (điện thoại đang ở nhà): tắt an ninh, chuyển chế độ Ở nhà, trời tối thì
+    bật đèn. Mở khóa do người khác (mã tạm) hoặc do khói/gas (thoát hiểm) không tính.
+    Build sinh automation này từ features.arrive_home của hồ sơ nhà.
+  domain: automation
+  input:
+    locks:
+      name: Khóa cửa
+      selector: {entity: {multiple: true, domain: lock}}
+    alarm:
+      name: Hệ thống an ninh
+      default: []
+      selector: {entity: {multiple: true, domain: alarm_control_panel}}
+    lights_when_dark:
+      name: Đèn bật khi trời tối
+      default: []
+      selector: {entity: {multiple: true, domain: light}}
+    hazards:
+      name: Cảm biến khói và gas (đang báo thì không tính là về nhà)
+      default: []
+      selector: {entity: {multiple: true, domain: binary_sensor}}
+    temperature_sensor:
+      name: Cảm biến nhiệt độ báo trong lời chào
+      default: []
+      selector: {entity: {multiple: true, domain: sensor}}
+
+triggers:
+  - trigger: state
+    entity_id: !input locks
+    to: unlocked
+
+variables:
+  alarm: !input alarm
+  lights_when_dark: !input lights_when_dark
+  hazards: !input hazards
+  temperature_sensor: !input temperature_sensor
+  dark: "{{ is_state('binary_sensor.outdoor_is_dark', 'on') }}"
+  rooms: >
+    {{ lights_when_dark | map('state_attr', 'friendly_name') | map('regex_replace', ' · .*', '')
+       | unique | join(' và ') | lower }}
+
+conditions:
+  - condition: state
+    entity_id: input_select.home_mode
+    state: away
+  # Chỉ khi điện thoại chủ nhà đang ở nhà (người giúp việc dùng mã tạm thì không tính)
+  - condition: numeric_state
+    entity_id: input_number.distance_to_home
+    below: 0.5
+  - "{{ hazards | select('is_state', 'on') | list | count == 0 }}"
+
+actions:
+  - if: "{{ alarm | count > 0 }}"
+    then:
+      - action: alarm_control_panel.alarm_disarm
+        target: {entity_id: "{{ alarm }}"}
+  - action: input_select.select_option
+    target: {entity_id: input_select.home_mode}
+    data: {option: home}
+  - if: "{{ dark and lights_when_dark | count > 0 }}"
+    then:
+      - action: light.turn_on
+        target: {entity_id: "{{ lights_when_dark }}"}
+  - action: script.truongha_notify
+    data:
+      title: "Chào mừng về nhà!"
+      message: >-
+        {{ 'An ninh đã tắt' if alarm else 'Cửa đã mở' }}{{ (', đèn ' ~ rooms ~ ' đã bật') if dark and lights_when_dark else '' }}.
+        {%- if temperature_sensor %} {{ (state_attr(temperature_sensor[0], 'friendly_name') or '').split(' · ')[0] }} đang {{ states(temperature_sensor[0]) }}°C.{% endif %}
+      level: success

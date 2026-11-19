@@ -7,7 +7,19 @@ site:
   name: "Nhà mẫu"
   owner: "anh chủ nhà"
 
-features: {}
+# Tính năng khách mua (gói Cơ bản: đèn, khóa cửa, cảm biến cửa). Mọi tính năng và trường: sites/README.md
+features:
+  security:
+    lock: lock.front_door_lock
+    door: binary_sensor.front_door_contact
+  leave_home: {}
+  arrive_home:
+    lights_when_dark: [light.living_room_light]
+    temperature_sensor: sensor.living_room_temperature
+  bedtime: {}
+  morning:
+    at: "06:30"
+    lights: [light.bedroom_light]
 
 settings:
   base_load_watts: 120

@@ -75,7 +75,7 @@ SCENES = [
             "switch.bathroom_water_heater": "off",
             "switch.kitchen_kettle_plug": "on",
         },
-        "notify": ["Ổ cắm bếp vẫn đang bật"],
+        "notify": ["Còn thiết bị đang bật"],
     },
     {
         "name": "3a · 9:05 Chị Lan vào bằng mã tạm",
@@ -128,7 +128,7 @@ SCENES = [
             "lock.front_door_lock": "unlocked",
             "climate.living_room_ac": "off",
         },
-        "notify": ["KHẨN CẤP: phát hiện khói trong bếp!"],
+        "notify": ["KHẨN CẤP: phát hiện khói ở bếp!"],
     },
     {
         "name": "4c · Hết sự cố",
@@ -146,7 +146,7 @@ SCENES = [
             "light.apartment_lights": "off",  # cố ý không bật đèn khi có gas
             "input_select.home_mode": "away",
         },
-        "notify": ["KHẨN CẤP: phát hiện rò rỉ gas!"],
+        "notify": ["KHẨN CẤP: phát hiện rò rỉ gas ở bếp!"],
     },
     {
         "name": "4c · Hết sự cố",
@@ -224,7 +224,7 @@ SCENES = [
             "lock.front_door_lock": "unlocked",
             "input_select.home_mode": "away",
         },
-        "notify": ["KHẨN CẤP: phát hiện rò rỉ gas!"],
+        "notify": ["KHẨN CẤP: phát hiện rò rỉ gas ở bếp!"],
     },
     {
         "name": "4c · Hết sự cố",

@@ -1,0 +1,31 @@
+blueprint:
+  name: "TruongHA · Tắt còi khi tắt báo động"
+  description: Chủ nhà tắt báo động thì tắt còi, trừ khi vẫn còn khói hoặc gas.
+  domain: automation
+  input:
+    alarm:
+      name: Hệ thống an ninh
+      selector: {entity: {domain: alarm_control_panel}}
+    siren:
+      name: Còi báo động
+      selector: {entity: {multiple: true}}
+    hazards:
+      name: Cảm biến khói và gas
+      default: []
+      selector: {entity: {multiple: true, domain: binary_sensor}}
+
+triggers:
+  - trigger: state
+    entity_id: !input alarm
+    from: triggered
+
+variables:
+  siren: !input siren
+  hazards: !input hazards
+
+conditions:
+  - "{{ hazards | select('is_state', 'on') | list | count == 0 }}"
+
+actions:
+  - action: homeassistant.turn_off
+    target: {entity_id: "{{ siren }}"}

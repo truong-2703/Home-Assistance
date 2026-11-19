@@ -75,10 +75,12 @@ core/                       Cấu hình Home Assistant DÙNG CHUNG cho mọi nh�
   configuration.yaml        Cấu hình chính (tiếng Việt, VND, nạp mọi package; tên nhà điền khi build)
   packages/
     core/                   Dùng chung: thông báo, chế độ nhà, đồng hồ kịch bản, theme
-    apartment/              Automation thật của căn hộ: cảnh trong ngày, an ninh, khói/gas, năng lượng
+    apartment/              Chế độ nhà, hệ thống an ninh, năng lượng
     rental_room/            Đèn LED tự động phòng trọ (chạy với node thật hoặc giả lập)
     simulation/             Phần giả lập viết tay: phòng trọ, camera cửa chính, vật lý nhiệt độ (chỉ build demo)
     demo/                   Nút bấm chuyển cảnh và khôi phục cho người thuyết trình (chỉ build demo)
+  blueprints/               Automation/script mẫu: buổi sáng, đi vắng, về nhà, đi ngủ, khói/gas, đột nhập...
+                            (build sinh theo features: của hồ sơ nhà, xem sites/README.md)
   dashboards/
     truongha/               Các tab của dashboard khách hàng (tab Phòng, sơ đồ 2D sinh khi build)
     demo_control.yaml       Dashboard người thuyết trình (chỉ build demo)

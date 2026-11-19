@@ -1,0 +1,45 @@
+blueprint:
+  name: "TruongHA · Xem phim"
+  description: Tắt đèn chính, bật đèn trang trí, đóng rèm, bật TV. Build sinh script này từ features.movie.
+  domain: script
+  input:
+    lights_off:
+      name: Đèn tắt
+      default: []
+      selector: {entity: {multiple: true, domain: light}}
+    lights_on:
+      name: Đèn bật
+      default: []
+      selector: {entity: {multiple: true, domain: light}}
+    curtains:
+      name: Rèm đóng
+      default: []
+      selector: {entity: {multiple: true, domain: cover}}
+    tv:
+      name: TV bật
+      default: []
+      selector: {entity: {multiple: true, domain: media_player}}
+
+variables:
+  lights_off: !input lights_off
+  lights_on: !input lights_on
+  curtains: !input curtains
+  tv: !input tv
+
+sequence:
+  - if: "{{ lights_off | count > 0 }}"
+    then:
+      - action: light.turn_off
+        target: {entity_id: "{{ lights_off }}"}
+  - if: "{{ lights_on | count > 0 }}"
+    then:
+      - action: light.turn_on
+        target: {entity_id: "{{ lights_on }}"}
+  - if: "{{ curtains | count > 0 }}"
+    then:
+      - action: cover.close_cover
+        target: {entity_id: "{{ curtains }}"}
+  - if: "{{ tv | count > 0 }}"
+    then:
+      - action: media_player.turn_on
+        target: {entity_id: "{{ tv }}"}

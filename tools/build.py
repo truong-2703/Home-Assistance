@@ -30,8 +30,28 @@ HEADER = (
 DEMO_ONLY = ("packages/demo/", "packages/simulation/", "dashboards/demo_control.yaml")
 RENTAL_ROOM_ONLY = ("packages/rental_room/", "dashboards/truongha/rental_room.yaml",
                     "packages/simulation/sim_rental_room.yaml")
-FEATURES = {"rental_room"}
 SITE_FIELDS = {"name", "owner", "demo", "latitude", "longitude", "elevation"}
+# Tính năng của hồ sơ nhà và kiểu từng trường (dấu ? = không bắt buộc). None = tính năng bật bằng true.
+# entity / entities: entity_id phải có trong devices: của hồ sơ. Mô tả: sites/README.md.
+FEATURES = {
+    "rental_room": None,
+    "temp_code": None,
+    "security": {"lock": "entity", "door": "entity", "siren": "entity?", "flash_lights": "entities?",
+                 "camera_image": "text?"},
+    "safety": {"smoke": "entities?", "gas": "entities?"},
+    "water_heater": {"switch": "entity", "at": "time"},
+    "morning": {"at": "time", "lights": "entities?", "open_curtains": "bool?", "acs_off": "entities?",
+                "outdoor_temperature": "entity?"},
+    "leave_home": {"turn_off": "entities?", "ask_before_off": "entities?"},
+    "precool": {"ac": "entity", "temperature": "number", "distance_km": "number", "temperature_sensor": "entity?"},
+    "arrive_home": {"lights_when_dark": "entities?", "temperature_sensor": "entity?"},
+    "movie": {"lights_off": "entities?", "lights_on": "entities?", "curtains": "entities?", "tv": "entity?"},
+    "bedtime": {"acs_sleep": "entities?", "tv": "entity?"},
+    "night_path": {"motion": "entity", "lights": "entities", "off_after": "duration?"},
+}
+# Tính năng cần tính năng khác
+FEATURE_NEEDS = {"temp_code": "security", "arrive_home": "security"}
+ALARM = "alarm_control_panel.apartment_security"
 
 UID_PREFIX = {"binary_sensor": "binary", "media_player": "media"}
 TYPE_VI = {
@@ -68,9 +88,6 @@ def load_site(path):
     if unknown:
         sys.exit(f"{path}: trường lạ trong site: {', '.join(sorted(unknown))}")
     features = data.get("features") or {}
-    unknown = set(features) - FEATURES
-    if unknown:
-        sys.exit(f"{path}: tính năng chưa hỗ trợ: {', '.join(sorted(unknown))}")
     demo = site.get("demo") is True
     areas = data["areas"]
     devices = []
@@ -101,8 +118,63 @@ def load_site(path):
             simulated=simulated,
         )
         devices.append(dev)
+    features = check_features(path, features, {d["id"] for d in devices})
     return {"site": site, "demo": demo, "features": features, "settings": data.get("settings") or {},
             "areas": areas, "devices": devices}
+
+
+def check_features(path, features, device_ids):
+    """Kiểm tra features: theo FEATURES; trả về dict đã chuẩn hóa (true -> {} với tính năng có trường)."""
+    out = {}
+    for name, value in features.items():
+        if name not in FEATURES:
+            sys.exit(f"{path}: tính năng chưa hỗ trợ: {name} (xem sites/README.md)")
+        schema = FEATURES[name]
+        if value is False or value is None:
+            continue
+        if schema is None:
+            if value is not True:
+                sys.exit(f"{path}: features.{name} chỉ nhận true")
+            out[name] = True
+            continue
+        value = {} if value is True else value
+        if not isinstance(value, dict):
+            sys.exit(f"{path}: features.{name} phải là một mục có các trường {', '.join(schema)}")
+        unknown = set(value) - set(schema)
+        if unknown:
+            sys.exit(f"{path}: features.{name} có trường lạ: {', '.join(sorted(unknown))}")
+        for field, kind in schema.items():
+            optional = kind.endswith("?")
+            kind = kind.rstrip("?")
+            where = f"{path}: features.{name}.{field}"
+            if field not in value:
+                if not optional:
+                    sys.exit(f"{where}: bắt buộc")
+                continue
+            v = value[field]
+            if kind == "entity":
+                if not isinstance(v, str) or v not in device_ids:
+                    sys.exit(f"{where}: '{v}' không có trong devices: của hồ sơ")
+            elif kind == "entities":
+                if not isinstance(v, list) or not v or any(e not in device_ids for e in v):
+                    sys.exit(f"{where}: cần danh sách entity_id có trong devices: của hồ sơ")
+            elif kind == "time":
+                if not (isinstance(v, str) and len(v) == 5 and v[2] == ":"):
+                    sys.exit(f"{where}: cần giờ dạng \"HH:MM\" (có dấu ngoặc kép)")
+            elif kind == "duration":
+                if not (isinstance(v, str) and len(v) == 8 and v[2] == ":" and v[5] == ":"):
+                    sys.exit(f"{where}: cần thời lượng dạng \"HH:MM:SS\"")
+            elif kind == "number":
+                if not isinstance(v, (int, float)) or isinstance(v, bool):
+                    sys.exit(f"{where}: cần một số")
+            elif kind == "bool":
+                if not isinstance(v, bool):
+                    sys.exit(f"{where}: cần true hoặc false")
+        out[name] = value
+    for name, needed in FEATURE_NEEDS.items():
+        if name in out and needed not in out:
+            sys.exit(f"{path}: features.{name} cần bật cả features.{needed}")
+    return out
 
 
 # ---------------------------------------------------------------- YAML output
@@ -110,6 +182,10 @@ def load_site(path):
 class Dumper(yaml.SafeDumper):
     def increase_indent(self, flow=False, indentless=False):
         return super().increase_indent(flow, False)
+
+    def ignore_aliases(self, data):
+        # Danh sách dùng lại nhiều chỗ vẫn in đầy đủ, không thành &id001 / *id001
+        return True
 
 
 def _str(dumper, value):
@@ -267,21 +343,22 @@ def simulation_files(areas, devices):
 
 def groups_file(devices):
     ids = lambda domain: [d["id"] for d in devices if d["domain"] == domain]
-    package = {
-        "homeassistant": {"customize": {
-            "light.apartment_lights": {"friendly_name": "Căn hộ · Tất cả đèn"},
-            "cover.apartment_curtains": {"friendly_name": "Căn hộ · Tất cả rèm"},
-        }},
-        "light": [{
-            "platform": "group", "name": "Apartment Lights",
-            "unique_id": "truongha_light_apartment_lights", "entities": ids("light"),
-        }],
-        "cover": [{
-            "platform": "group", "name": "Apartment Curtains",
-            "unique_id": "truongha_cover_apartment_curtains", "entities": ids("cover"),
-        }],
-        "group": {"apartment_acs": {"name": "Căn hộ · Tất cả điều hòa", "entities": ids("climate")}},
-    }
+    package, customize = {}, {}
+    # Chỉ tạo nhóm khi nhà có thiết bị loại đó (nhóm rỗng là cấu hình lỗi)
+    if ids("light"):
+        customize["light.apartment_lights"] = {"friendly_name": "Căn hộ · Tất cả đèn"}
+        package["light"] = [{"platform": "group", "name": "Apartment Lights",
+                             "unique_id": "truongha_light_apartment_lights", "entities": ids("light")}]
+    if ids("cover"):
+        customize["cover.apartment_curtains"] = {"friendly_name": "Căn hộ · Tất cả rèm"}
+        package["cover"] = [{"platform": "group", "name": "Apartment Curtains",
+                             "unique_id": "truongha_cover_apartment_curtains", "entities": ids("cover")}]
+    if ids("climate"):
+        package["group"] = {"apartment_acs": {"name": "Căn hộ · Tất cả điều hòa", "entities": ids("climate")}}
+    if not package:
+        return {}
+    if customize:
+        package = {"homeassistant": {"customize": customize}, **package}
     note = 'Nhóm thiết bị của CĂN HỘ, dùng thay cho "entity_id: all" để lệnh toàn nhà không lan sang khu vực khác.'
     return {HA / "packages" / "apartment" / "generated" / "groups.yaml": dump(package, note)}
 
@@ -652,9 +729,206 @@ def device_names_file(devices):
     return {HA / "packages" / "core" / "generated" / "device_names.yaml": dump(package, note)}
 
 
-def dashboard_file(features):
-    views = ["truongha/overview.yaml", "truongha/generated/rooms.yaml", "truongha/security.yaml",
-             "truongha/energy.yaml"]
+# ---------------------------------------------------------------- tính năng -> automation / script từ blueprint
+
+def _one(value):
+    return [value] if value else []
+
+
+def features_file(features, devices):
+    ids = lambda domain: [d["id"] for d in devices if d["domain"] == domain]
+    lights, acs, covers = ids("light"), ids("climate"), ids("cover")
+    f = features
+    sec = f.get("security")
+    alarm = [ALARM] if sec else []
+    locks = _one(sec and sec["lock"])
+    siren = _one(sec and sec.get("siren"))
+    safety = f.get("safety")
+    hazards = (safety.get("smoke", []) + safety.get("gas", [])) if safety else []
+    automations, scripts = [], {}
+
+    def automation(auto_id, alias, description, blueprint, inputs):
+        automations.append({"id": auto_id, "alias": alias, "description": description,
+                            "use_blueprint": {"path": f"truongha/{blueprint}.yaml", "input": inputs}})
+
+    if sec:
+        automation("truongha_break_in", "TruongHA break in", "An ninh: cửa mở khi cả nhà đi vắng", "break_in", {
+            "door": [sec["door"]], "alarm": ALARM, "siren": siren, "flash_lights": sec.get("flash_lights", []),
+            "camera_image": sec.get("camera_image", "")})
+        if siren:
+            automation("truongha_alarm_disarmed", "TruongHA alarm disarmed",
+                       "An ninh: tắt còi khi chủ nhà tắt báo động", "alarm_disarmed",
+                       {"alarm": ALARM, "siren": siren, "hazards": hazards})
+        scripts["lock_front_door_remotely"] = {
+            "alias": "Khóa cửa từ xa", "icon": "mdi:lock",
+            "sequence": [
+                {"action": "lock.lock", "target": {"entity_id": sec["lock"]}},
+                {"action": "script.truongha_notify", "data": {
+                    "title": "Đã khóa cửa chính", "message": "Cửa chính đã được khóa từ xa. Chúc cả nhà ngủ ngon.",
+                    "level": "success"}},
+            ]}
+    if safety:
+        if safety.get("smoke"):
+            automation("truongha_smoke_alert", "TruongHA smoke alert", "An toàn: phát hiện khói", "smoke_alert", {
+                "smoke": safety["smoke"], "siren": siren, "lights": lights, "locks": locks, "acs": acs})
+        if safety.get("gas"):
+            automation("truongha_gas_alert", "TruongHA gas alert", "An toàn: phát hiện rò rỉ gas", "gas_alert", {
+                "gas": safety["gas"], "siren": siren, "locks": locks})
+        if hazards:
+            automation("truongha_hazard_cleared", "TruongHA hazard cleared", "An toàn: hết khói và gas thì tắt còi",
+                       "hazard_cleared", {"hazards": hazards, "siren": siren, "alarm": alarm})
+    if "water_heater" in f:
+        wh = f["water_heater"]
+        automation("truongha_water_heater_schedule", "TruongHA water heater schedule",
+                   f"Buổi sáng: bật bình nóng lạnh lúc {wh['at']}", "turn_on_at",
+                   {"at": wh["at"], "targets": [wh["switch"]]})
+    if "morning" in f:
+        m = f["morning"]
+        extra = ""
+        if "water_heater" in f:
+            extra = f"Bình nóng lạnh đã bật từ {f['water_heater']['at'].lstrip('0')}, nước nóng sẵn sàng."
+        automation("truongha_good_morning", "TruongHA good morning", f"Buổi sáng: chào buổi sáng lúc {m['at']}",
+                   "morning", {
+                       "at": m["at"], "alarm": alarm, "lights": m.get("lights", []),
+                       "curtains": covers if m.get("open_curtains") else [], "acs_off": m.get("acs_off", []),
+                       "outdoor_temperature": _one(m.get("outdoor_temperature")), "extra_message": extra})
+    if "leave_home" in f:
+        lh = f["leave_home"]
+        ask = lh.get("ask_before_off", [])
+        automation("truongha_leave_home", "TruongHA leave home", "Đi vắng: tắt hết, khóa cửa, bật an ninh",
+                   "leave_home", {
+                       "lights": lights, "acs": acs, "turn_off": lh.get("turn_off", []), "curtains": covers,
+                       "locks": locks, "alarm": alarm, "ask_before_off": ask})
+        scripts["turn_off_left_on_devices"] = {
+            "alias": "Tắt thiết bị còn bật", "icon": "mdi:power-plug-off",
+            "sequence": ([{"action": "homeassistant.turn_off", "target": {"entity_id": ask}}] if ask else []) + [
+                {"action": "script.truongha_notify", "data": {
+                    "title": "Đã tắt thiết bị còn bật", "message": "Các thiết bị còn bật đã được tắt từ xa.",
+                    "level": "success"}}]}
+    if "precool" in f:
+        p = f["precool"]
+        automation("truongha_precool_before_arrival", "TruongHA precool before arrival",
+                   "Về nhà: sắp về thì bật trước điều hòa", "precool", {
+                       "ac": [p["ac"]], "temperature": p["temperature"], "distance_km": p["distance_km"],
+                       "temperature_sensor": _one(p.get("temperature_sensor"))})
+    if "arrive_home" in f:
+        a = f["arrive_home"]
+        automation("truongha_arrive_home", "TruongHA arrive home",
+                   "Về nhà: mở khóa cửa thì tắt an ninh, trời tối thì bật đèn", "arrive_home", {
+                       "locks": locks, "alarm": alarm, "lights_when_dark": a.get("lights_when_dark", []),
+                       "hazards": hazards, "temperature_sensor": _one(a.get("temperature_sensor"))})
+    if "night_path" in f:
+        n = f["night_path"]
+        automation("truongha_night_path_light", "TruongHA night path light",
+                   "Ban đêm: có người đi lại thì bật đèn lối đi", "night_path", {
+                       "motion": [n["motion"]], "lights": n["lights"], "off_after": n.get("off_after", "00:02:00")})
+    if "movie" in f:
+        mv = f["movie"]
+        scripts["mode_movie"] = {"alias": "Xem phim", "icon": "mdi:movie-open", "use_blueprint": {
+            "path": "truongha/movie.yaml", "input": {
+                "lights_off": mv.get("lights_off", []), "lights_on": mv.get("lights_on", []),
+                "curtains": mv.get("curtains", []), "tv": _one(mv.get("tv"))}}}
+    if "bedtime" in f:
+        b = f["bedtime"]
+        sleep = b.get("acs_sleep", [])
+        scripts["mode_sleep"] = {"alias": "Đi ngủ", "icon": "mdi:bed", "use_blueprint": {
+            "path": "truongha/bedtime.yaml", "input": {
+                "lights": lights, "tv": _one(b.get("tv")), "curtains": covers, "acs_sleep": sleep,
+                "acs_off": [a for a in acs if a not in sleep], "alarm": alarm, "locks": locks}}}
+
+    # Nút bấm trên thông báo điện thoại
+    branches = []
+    if "leave_home" in f:
+        branches.append(("TURN_OFF_LEFT_ON", "script.turn_off_left_on_devices"))
+    if sec:
+        branches.append(("LOCK_FRONT_DOOR", "script.lock_front_door_remotely"))
+    if branches:
+        automations.append({
+            "id": "truongha_notification_actions", "alias": "TruongHA notification actions",
+            "description": "Điện thoại: xử lý nút bấm trên thông báo",
+            "triggers": [{"trigger": "event", "event_type": "mobile_app_notification_action",
+                          "event_data": {"action": action}, "id": action} for action, _ in branches],
+            "actions": [{"choose": [{"conditions": [{"condition": "trigger", "id": action}],
+                                     "sequence": [{"action": script}]} for action, script in branches]}],
+        })
+
+    # Cảm biến tổng hợp cho thẻ cảnh báo trên dashboard
+    sensors = []
+    if "leave_home" in f:
+        ask = f["leave_home"].get("ask_before_off", [])
+        sensors.append({"name": "Căn hộ · Còn thiết bị đang bật", "unique_id": "truongha_left_on_devices",
+                        "default_entity_id": "binary_sensor.left_on_devices", "icon": "mdi:power-plug",
+                        "state": f"{{{{ {ask!r} | select('is_state', 'on') | list | count > 0 }}}}"})
+    if sec:
+        sensors.append({"name": "Cửa chính · Chưa khóa", "unique_id": "truongha_front_door_unlocked",
+                        "default_entity_id": "binary_sensor.front_door_unlocked", "icon": "mdi:lock-open-alert",
+                        "state": f"{{{{ is_state('{sec['lock']}', 'unlocked') }}}}"})
+
+    package = {}
+    if automations:
+        package["automation"] = automations
+    if scripts:
+        package["script"] = scripts
+    if sensors:
+        package["template"] = [{"binary_sensor": sensors}]
+    if not package:
+        return {}
+    note = "Automation và script của căn hộ theo features: của hồ sơ (blueprint trong blueprints/*/truongha/)."
+    return {HA / "packages" / "apartment" / "generated" / "features.yaml": dump(package, note)}
+
+
+def security_view_file(demo, features, devices):
+    """Tab An ninh: chỉ những phần nhà có (báo động, cửa chính, mã tạm, khói/gas)."""
+    names = {d["id"]: d["display"] for d in devices}
+    sec, safety = features.get("security"), features.get("safety")
+    sections = []
+    if sec:
+        cards = [{"type": "heading", "heading": "Báo động", "icon": "mdi:shield-home"},
+                 {"type": "alarm-panel", "entity": ALARM, "name": "An ninh căn hộ",
+                  "states": ["arm_away", "arm_night"]}]
+        if sec.get("siren"):
+            cards.append({"type": "tile", "entity": sec["siren"], "name": "Còi báo động"})
+        sections.append({"type": "grid", "cards": cards})
+        cards = [{"type": "heading", "heading": "Cửa chính", "icon": "mdi:door-closed-lock"}]
+        if demo:
+            cards.append({"type": "picture-entity", "entity": "image.front_door_camera",
+                          "name": "Camera cửa chính", "show_state": False})
+        cards += [{"type": "tile", "entity": sec["lock"], "name": "Khóa cửa",
+                   "features": [{"type": "lock-commands"}]},
+                  {"type": "tile", "entity": sec["door"], "name": "Cảm biến cửa"}]
+        sections.append({"type": "grid", "cards": cards})
+    cards = []
+    if features.get("temp_code"):
+        cards += [
+            {"type": "heading", "heading": "Mã mở cửa tạm", "icon": "mdi:account-key"},
+            {"type": "markdown", "text_only": True,
+             "content": "Cấp mã riêng cho người giúp việc, chỉ mở được cửa trong khung giờ cho phép. "
+                        "Mỗi lần mở cửa, chủ nhà nhận thông báo ngay."},
+            {"type": "entities", "entities": [
+                {"entity": "input_text.housekeeper_name", "name": "Người được cấp mã"},
+                {"entity": "input_text.housekeeper_temp_code", "name": "Mã"},
+                {"entity": "input_datetime.temp_code_valid_from", "name": "Hiệu lực từ"},
+                {"entity": "input_datetime.temp_code_valid_to", "name": "Đến"}]},
+        ]
+    hazards = (safety.get("smoke", []) + safety.get("gas", [])) if safety else []
+    if hazards:
+        cards.append({"type": "heading", "heading": "Cảnh báo khói & gas", "icon": "mdi:fire-alert"})
+        cards += [{"type": "tile", "entity": e, "name": names[e]} for e in hazards]
+    if cards:
+        sections.append({"type": "grid", "cards": cards})
+    if not sections:
+        return {}
+    view = {"title": "An ninh", "path": "security", "icon": "mdi:shield-home", "type": "sections",
+            "max_columns": 3, "sections": sections}
+    note = "Tab An ninh, theo features.security / temp_code / safety của hồ sơ."
+    return {HA / "dashboards" / "truongha" / "generated" / "security.yaml": dump(view, note)}
+
+
+def dashboard_file(features, has_security_view):
+    views = ["truongha/overview.yaml", "truongha/generated/rooms.yaml"]
+    if has_security_view:
+        views.append("truongha/generated/security.yaml")
+    views.append("truongha/energy.yaml")
     if features.get("rental_room"):
         views.append("truongha/rental_room.yaml")
     text = "\n".join([
@@ -669,8 +943,37 @@ def dashboard_file(features):
     return {HA / "dashboards" / "truongha.yaml": text}
 
 
+def _keep_blocks(text, rel, demo, features):
+    """Giữ / bỏ các đoạn "# >>> demo" và "# >>> feature:<tên>" ... "# <<< ..." theo hồ sơ nhà."""
+    out, stack = [], []
+    for number, line in enumerate(text.splitlines(keepends=True), 1):
+        mark = line.strip()
+        if mark.startswith("# >>> "):
+            tag = mark[6:].split()[0]
+            if tag == "demo":
+                keep = demo
+            elif tag.startswith("feature:") and tag[8:] in FEATURES:
+                keep = tag[8:] in features
+            else:
+                sys.exit(f"core/{rel}:{number}: khối lạ '{tag}' (chỉ có demo hoặc feature:<tên>)")
+            stack.append((tag, keep))
+            continue
+        if mark.startswith("# <<< "):
+            tag = mark[6:].split()[0]
+            if not stack or stack[-1][0] != tag:
+                sys.exit(f"core/{rel}:{number}: '# <<< {tag}' không khớp với khối đang mở")
+            stack.pop()
+            continue
+        if all(keep for _, keep in stack):
+            out.append(line)
+    if stack:
+        sys.exit(f"core/{rel}: khối '{stack[-1][0]}' chưa đóng")
+    return "".join(out)
+
+
 def core_files(demo, features):
-    """Chép lõi: bỏ phần demo khi không phải nhà demo, bỏ phòng trọ khi không bật tính năng."""
+    """Chép lõi: bỏ phần demo khi không phải nhà demo, bỏ phòng trọ khi không bật tính năng, lọc các khối
+    demo / feature trong file YAML; file YAML chỉ còn chú thích thì bỏ hẳn."""
     files = {}
     for path in sorted(CORE.rglob("*")):
         if not path.is_file():
@@ -680,11 +983,10 @@ def core_files(demo, features):
             continue
         if not features.get("rental_room") and rel.startswith(RENTAL_ROOM_ONLY):
             continue
-        if rel == "configuration.yaml":
-            text = path.read_text(encoding="utf-8")
-            if not demo:
-                head, rest = text.split("    # >>> demo", 1)
-                text = head + rest.split("    # <<< demo\n", 1)[1]
+        if path.suffix == ".yaml":
+            text = _keep_blocks(path.read_text(encoding="utf-8"), rel, demo, features)
+            if not any(line.strip() and not line.lstrip().startswith("#") for line in text.splitlines()):
+                continue
             files[HA / rel] = text
         else:
             files[HA / rel] = path.read_bytes()
@@ -700,7 +1002,10 @@ def build(profile):
     files.update(homeassistant_file(site))
     files.update(site_info_file(site))
     files.update(device_names_file(devices))
-    files.update(dashboard_file(features))
+    files.update(features_file(features, devices))
+    security_view = security_view_file(demo, features, devices)
+    files.update(security_view)
+    files.update(dashboard_file(features, bool(security_view)))
     files.update(groups_file(devices))
     files.update(energy_file(settings, devices))
     files.update(twin_file(areas, devices))

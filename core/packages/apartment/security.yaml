@@ -1,5 +1,7 @@
-# An ninh: hệ thống báo động, mã mở cửa tạm cho người giúp việc, phát hiện đột nhập.
+# An ninh: hệ thống báo động (features.security) và mã mở cửa tạm cho người giúp việc (features.temp_code).
+# Đột nhập, tắt còi khi tắt báo động: blueprint trong core/blueprints/automation/truongha/.
 
+# >>> feature:security
 # Báo động lấy entity id từ "name" (tiếng Anh); tên hiển thị tiếng Việt đặt ở đây.
 homeassistant:
   customize:
@@ -15,7 +17,9 @@ alarm_control_panel:
     trigger_time: 600
     disarm_after_trigger: false
     code_arm_required: false
+# <<< feature:security
 
+# >>> feature:temp_code
 input_text:
   housekeeper_name:
     name: "Tên người giúp việc"
@@ -39,64 +43,4 @@ input_datetime:
     has_date: false
     has_time: true
     initial: "11:00"
-
-automation:
-  - id: truongha_break_in
-    alias: "TruongHA break in"
-    description: "An ninh: cửa mở khi cả nhà đi vắng"
-    triggers:
-      - trigger: state
-        entity_id: binary_sensor.front_door_contact
-        to: "on"
-    conditions:
-      - condition: state
-        entity_id: alarm_control_panel.apartment_security
-        state: armed_away
-    actions:
-      - action: alarm_control_panel.alarm_trigger
-        target:
-          entity_id: alarm_control_panel.apartment_security
-      - action: switch.turn_on
-        target:
-          entity_id: switch.apartment_siren
-      - action: script.truongha_notify
-        data:
-          title: "CẢNH BÁO: cửa chính bị mở!"
-          message: "Cửa chính bị mở lúc {{ states('sensor.home_clock') }} khi cả nhà đi vắng. Đã chụp ảnh camera, bật còi và nháy đèn."
-          level: critical
-          image: /local/camera/person_detected.png
-      - repeat:
-          count: 6
-          sequence:
-            - action: light.toggle
-              target:
-                entity_id:
-                  - light.living_room_main_light
-                  - light.hallway_light
-            - delay:
-                milliseconds: 700
-      - action: light.turn_on
-        target:
-          entity_id:
-            - light.living_room_main_light
-            - light.hallway_light
-
-  - id: truongha_alarm_disarmed
-    alias: "TruongHA alarm disarmed"
-    description: "An ninh: tắt còi khi chủ nhà tắt báo động"
-    triggers:
-      - trigger: state
-        entity_id: alarm_control_panel.apartment_security
-        from: triggered
-    actions:
-      - if:
-          - condition: state
-            entity_id: binary_sensor.kitchen_smoke
-            state: "off"
-          - condition: state
-            entity_id: binary_sensor.kitchen_gas
-            state: "off"
-        then:
-          - action: switch.turn_off
-            target:
-              entity_id: switch.apartment_siren
+# <<< feature:temp_code

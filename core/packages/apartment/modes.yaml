@@ -1,0 +1,30 @@
+# Chế độ nhà khách hàng bấm trên dashboard (Ở nhà / Đi vắng).
+# Phản ứng của căn hộ khi đổi chế độ, và các cảnh khác (buổi sáng, về nhà, xem phim, đi ngủ, đèn lối đi,
+# khói/gas, đột nhập) là blueprint trong core/blueprints/; build sinh automation/script theo features
+# của hồ sơ nhà vào packages/apartment/generated/features.yaml.
+
+script:
+  mode_away:
+    alias: "Đi vắng"
+    icon: mdi:home-export-outline
+    sequence:
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.home_mode
+        data:
+          option: away
+
+  mode_home:
+    alias: "Ở nhà"
+    icon: mdi:home-account
+    sequence:
+      # >>> feature:security
+      - action: alarm_control_panel.alarm_disarm
+        target:
+          entity_id: alarm_control_panel.apartment_security
+      # <<< feature:security
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.home_mode
+        data:
+          option: home

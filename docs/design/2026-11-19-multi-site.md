@@ -85,6 +85,31 @@ File build không commit. CI build mọi site trong `sites/`, chạy `check_conf
 4. **(Để sau) Triển khai lên Pi**: `tools/deploy.py --site <nhà> --host <pi>` build trên laptop, `check_config`,
    gửi qua SSH, giữ dữ liệu vận hành, khởi động lại; secrets theo nhà; sao lưu tự động.
 
+## Giai đoạn 2: tính năng
+
+Mỗi automation hoặc script của căn hộ là một blueprint trong `core/blueprints/{automation,script}/truongha/`.
+Build đọc `features:` của hồ sơ, kiểm tra mọi entity_id có trong `devices:`, rồi sinh
+`packages/apartment/generated/features.yaml` gồm các automation/script `use_blueprint` với đúng thiết bị của nhà.
+Nhà không khai báo tính năng thì không có automation đó. "Toàn nhà" (mọi đèn, điều hòa, rèm) lấy từ `devices:`.
+
+| Tính năng | Trường | Sinh ra |
+|---|---|---|
+| `security` | `lock`, `door`, `siren`?, `flash_lights`?, `camera_image`? | báo động `alarm_control_panel.apartment_security`, đột nhập, tắt còi khi tắt báo động, khóa cửa từ xa |
+| `temp_code` | `true` | helper mã mở cửa tạm, thẻ trên tab An ninh |
+| `safety` | `smoke`?, `gas`? (danh sách cảm biến) | cảnh báo khói (còi, bật đèn, mở khóa, tắt điều hòa), gas (còi, mở khóa, không đụng công tắc điện), hết sự cố |
+| `water_heater` | `switch`, `at` | bật bình nóng lạnh theo giờ |
+| `morning` | `at`, `lights`?, `open_curtains`?, `acs_off`?, `outdoor_temperature`? | chào buổi sáng |
+| `leave_home` | `turn_off`?, `ask_before_off`? | chế độ đi vắng; hỏi chủ nhà khi còn thiết bị trong `ask_before_off` đang bật |
+| `precool` | `ac`, `temperature`, `distance_km`, `temperature_sensor`? | bật trước điều hòa khi chủ nhà sắp về |
+| `arrive_home` | `lights_when_dark`?, `temperature_sensor`? | mở khóa khi về: tắt an ninh, trời tối thì bật đèn |
+| `movie` | `lights_off`?, `lights_on`?, `curtains`?, `tv`? | script Xem phim |
+| `bedtime` | `acs_sleep`?, `tv`? | script Đi ngủ, nhắc khóa cửa |
+| `night_path` | `motion`, `lights`, `off_after` | đèn lối đi ban đêm |
+| `rental_room` | `true` | phòng trọ |
+
+Core YAML có thể bọc một đoạn trong `# >>> feature:<tên>` … `# <<< feature:<tên>` (hoặc `# >>> demo`): build chỉ giữ
+đoạn đó khi nhà có tính năng (hoặc là demo). Tab An ninh sinh theo tính năng. Số liệu tiền điện minh họa chỉ có ở demo.
+
 ## Kiểm tra (giai đoạn 1)
 
 - `python tools/build.py --site demo` và `--site example` chạy được; `check_config` sạch trên cả hai.

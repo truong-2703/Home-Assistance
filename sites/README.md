@@ -29,11 +29,27 @@ rồi `docker compose restart homeassistant`. Build không đụng tới dữ li
 
 ## `features:` tính năng
 
-| Tính năng | Ý nghĩa |
-|---|---|
-| `rental_room: true` | Đèn LED tự động phòng trọ (node ESPHome `rentalroom-bed-led`) và tab Phòng trọ |
+Mỗi tính năng là một automation/script mẫu (blueprint trong `core/blueprints/`); build sinh nó với đúng thiết bị
+của nhà. Không khai báo thì nhà không có tính năng đó (và không có nút, thẻ dashboard tương ứng). Mọi entity_id
+phải có trong `devices:`; build báo lỗi nếu gõ sai. "Toàn nhà" (mọi đèn, điều hòa, rèm) lấy từ `devices:`.
+Gói Cơ bản / Nâng cao = danh sách tính năng khai báo. Trường có dấu `?` không bắt buộc.
 
-Giai đoạn tiếp theo thêm các tính năng buổi sáng, đi vắng, về nhà, đi ngủ… (xem `docs/design/2026-11-19-multi-site.md`).
+| Tính năng | Trường | Làm gì |
+|---|---|---|
+| `security` | `lock`, `door`, `siren?`, `flash_lights?`, `camera_image?` | Hệ thống an ninh (tab An ninh). Cửa mở khi đi vắng: báo động, còi, nháy đèn, thông báo khẩn. Tắt báo động thì tắt còi. Nút "Khóa cửa từ xa", thẻ "Cửa chính chưa khóa" ban đêm |
+| `temp_code: true` | | Mã mở cửa tạm cho người giúp việc (cần `security`) |
+| `safety` | `smoke?`, `gas?` (danh sách) | Khói: còi, bật toàn bộ đèn, mở khóa, tắt điều hòa. Gas: còi, mở khóa, không đụng công tắc điện. Hết sự cố thì tắt còi |
+| `water_heater` | `switch`, `at` | Bật bình nóng lạnh lúc `at` (`"06:00"`) |
+| `morning` | `at`, `lights?`, `open_curtains?`, `acs_off?`, `outdoor_temperature?` | Lúc `at`: tắt an ninh đêm, chế độ Ở nhà, bật đèn, mở mọi rèm, tắt điều hòa, lời chào buổi sáng |
+| `leave_home` | `turn_off?`, `ask_before_off?` | Chế độ Đi vắng: tắt mọi đèn, điều hòa và `turn_off`, đóng rèm, khóa cửa, bật an ninh. Thiết bị `ask_before_off` (nồi cơm hẹn giờ…) không tự tắt: hỏi chủ nhà |
+| `precool` | `ac`, `temperature`, `distance_km`, `temperature_sensor?` | Đang đi vắng, chủ nhà còn cách `distance_km`: bật trước điều hòa |
+| `arrive_home` | `lights_when_dark?`, `temperature_sensor?` | Chủ nhà mở khóa khi về: tắt an ninh, chế độ Ở nhà, trời tối thì bật đèn (cần `security`) |
+| `movie` | `lights_off?`, `lights_on?`, `curtains?`, `tv?` | Nút Xem phim |
+| `bedtime` | `acs_sleep?`, `tv?` | Nút Đi ngủ: chế độ Ban đêm, tắt đèn, TV, đóng rèm, điều hòa phòng ngủ chế độ ngủ, tắt điều hòa khác, an ninh đêm, nhắc khóa cửa |
+| `night_path` | `motion`, `lights`, `off_after?` | Ban đêm có người đi lại: bật đèn lối đi, tắt sau `off_after` (`"00:02:00"`) |
+| `rental_room: true` | | Đèn LED tự động phòng trọ (node ESPHome `rentalroom-bed-led`) và tab Phòng trọ |
+
+Ví dụ đầy đủ: `sites/demo/site.yaml`; gói cơ bản: `sites/example/site.yaml`.
 
 ## `settings:`
 

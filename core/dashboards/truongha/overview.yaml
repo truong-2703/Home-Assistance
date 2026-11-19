@@ -35,39 +35,38 @@ sections:
             {% set m = states('input_text.notification_level') %}
             {% set alert_type = {'critical': 'error', 'warning': 'warning', 'success': 'success'}.get(m, 'info') %}
             <ha-alert alert-type="{{ alert_type }}" title="{{ states('input_text.notification_title') }}">{{ states('input_text.notification_message') }}</ha-alert>
+      # >>> feature:leave_home
+      # Đi vắng mà còn thiết bị "hỏi trước khi tắt" đang bật (binary_sensor sinh khi build)
       - type: conditional
         grid_options:
           columns: full
         conditions:
-          - condition: or
-            conditions:
-              - condition: state
-                entity: switch.kitchen_kettle_plug
-                state: "on"
-              - condition: state
-                entity: switch.kitchen_rice_cooker_plug
-                state: "on"
+          - condition: state
+            entity: binary_sensor.left_on_devices
+            state: "on"
           - condition: state
             entity: input_select.home_mode
             state: away
         card:
           type: tile
-          entity: script.turn_off_kitchen_plugs
+          entity: script.turn_off_left_on_devices
           hide_state: true
-          name: "Ổ cắm bếp vẫn bật · bấm để tắt ngay"
+          name: "Còn thiết bị đang bật · bấm để tắt ngay"
           icon: mdi:power-plug-off
           color: amber
           vertical: false
           tap_action:
             action: perform-action
-            perform_action: script.turn_off_kitchen_plugs
+            perform_action: script.turn_off_left_on_devices
+      # <<< feature:leave_home
+      # >>> feature:security
       - type: conditional
         grid_options:
           columns: full
         conditions:
           - condition: state
-            entity: lock.front_door_lock
-            state: unlocked
+            entity: binary_sensor.front_door_unlocked
+            state: "on"
           - condition: state
             entity: input_select.home_mode
             state: night
@@ -81,6 +80,9 @@ sections:
           tap_action:
             action: perform-action
             perform_action: script.lock_front_door_remotely
+      # <<< feature:security
+      # >>> demo
+      # Camera giả lập của căn demo
       - type: conditional
         grid_options:
           columns: 6
@@ -93,6 +95,7 @@ sections:
           entity: image.front_door_camera
           name: Ảnh chụp lúc cửa bị mở
           show_state: false
+      # <<< demo
       - type: tile
         entity: script.mode_home
         hide_state: true
@@ -113,6 +116,7 @@ sections:
         tap_action:
           action: perform-action
           perform_action: script.mode_away
+      # >>> feature:movie
       - type: tile
         entity: script.mode_movie
         hide_state: true
@@ -123,6 +127,8 @@ sections:
         tap_action:
           action: perform-action
           perform_action: script.mode_movie
+      # <<< feature:movie
+      # >>> feature:bedtime
       - type: tile
         entity: script.mode_sleep
         hide_state: true
@@ -133,6 +139,7 @@ sections:
         tap_action:
           action: perform-action
           perform_action: script.mode_sleep
+      # <<< feature:bedtime
       - type: button
         name: Xem căn hộ 3D
         icon: mdi:cube-outline
@@ -143,5 +150,5 @@ sections:
         tap_action:
           action: navigate
           navigation_path: /digital-twin
-      # Sơ đồ 2D sinh từ registry (sàn = twin.rects của khu vực, icon = twin của thiết bị)
+      # Sơ đồ 2D sinh khi build (sàn = twin.rects của khu vực, icon = twin của thiết bị)
       - !include generated/floorplan.yaml

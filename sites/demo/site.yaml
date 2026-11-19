@@ -8,6 +8,49 @@ site:
   demo: true
 
 features:
+  security:
+    lock: lock.front_door_lock
+    door: binary_sensor.front_door_contact
+    siren: switch.apartment_siren
+    flash_lights: [light.living_room_main_light, light.hallway_light]
+    camera_image: /local/camera/person_detected.png
+  temp_code: true
+  safety:
+    smoke: [binary_sensor.kitchen_smoke]
+    gas: [binary_sensor.kitchen_gas]
+  water_heater:
+    switch: switch.bathroom_water_heater
+    at: "06:00"
+  morning:
+    at: "06:30"
+    lights: [light.master_bedroom_ceiling_light]
+    open_curtains: true
+    acs_off: [climate.master_bedroom_ac, climate.kids_room_ac]
+    outdoor_temperature: sensor.outdoor_temperature
+  leave_home:
+    turn_off: [media_player.living_room_tv, switch.bathroom_water_heater]
+    # Có thể đang nấu cơm hẹn giờ: không tự tắt, hỏi chủ nhà
+    ask_before_off: [switch.kitchen_kettle_plug, switch.kitchen_rice_cooker_plug]
+  precool:
+    ac: climate.living_room_ac
+    temperature: 25
+    distance_km: 2
+    temperature_sensor: sensor.living_room_temperature
+  arrive_home:
+    lights_when_dark: [light.hallway_light, light.living_room_main_light]
+    temperature_sensor: sensor.living_room_temperature
+  movie:
+    lights_off: [light.living_room_main_light]
+    lights_on: [light.living_room_accent_light]
+    curtains: [cover.living_room_curtain]
+    tv: media_player.living_room_tv
+  bedtime:
+    acs_sleep: [climate.master_bedroom_ac, climate.kids_room_ac]
+    tv: media_player.living_room_tv
+  night_path:
+    motion: binary_sensor.hallway_motion
+    lights: [light.hallway_light, light.bathroom_light]
+    off_after: "00:00:20"    # nhà thật nên để 2 phút; 20 giây cho demo nhanh
   rental_room: true
 
 settings:

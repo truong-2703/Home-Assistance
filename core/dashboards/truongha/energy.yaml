@@ -21,13 +21,14 @@ sections:
           red: 3500
       - type: entity
         entity: sensor.apartment_energy_demo
-        name: Điện năng từ đầu buổi demo
+        name: Điện năng tích lũy
       - type: history-graph
         title: Công suất trong 1 giờ qua
         hours_to_show: 1
         entities:
           - entity: sensor.apartment_power
             name: Công suất
+  # >>> demo
   - type: grid
     column_span: 2
     cards:
@@ -71,3 +72,4 @@ sections:
           - Giảm bớt điện ở các bậc giá cao nhất của biểu giá bậc thang
 
           <ha-alert alert-type="info">Số liệu minh họa cho một căn hộ 2 phòng ngủ. Mức tiết kiệm thực tế tùy thói quen sử dụng của mỗi gia đình.</ha-alert>
+  # <<< demo
