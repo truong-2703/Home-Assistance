@@ -1,0 +1,35 @@
+# TruongHA · cấu hình lõi dùng chung cho mọi nhà.
+# Không chạy Home Assistant trực tiếp trên thư mục này: python tools/build.py --site <nhà> chép lõi sang
+# build/<nhà>/, điền thông tin của nhà (homeassistant.yaml) và sinh các file từ hồ sơ sites/<nhà>/site.yaml.
+
+# Tên nhà, vị trí, múi giờ và danh sách package: sinh từ mục site: của hồ sơ
+homeassistant: !include homeassistant.yaml
+
+default_config:
+
+frontend:
+  themes: !include_dir_merge_named themes
+
+recorder:
+  purge_keep_days: 3
+
+lovelace:
+  mode: storage
+  dashboards:
+    truongha-home:
+      mode: yaml
+      title: TruongHA
+      icon: mdi:home-heart
+      show_in_sidebar: true
+      filename: dashboards/truongha.yaml
+    # >>> demo (build bỏ khối này khi hồ sơ không có demo: true)
+    truongha-demo:
+      mode: yaml
+      title: Điều khiển demo
+      icon: mdi:presentation-play
+      show_in_sidebar: true
+      require_admin: true
+      filename: dashboards/demo_control.yaml
+    # <<< demo
+
+# Căn hộ 3D (Digital Twin): panel_custom sinh vào packages/core/generated/digital_twin_panel.yaml.

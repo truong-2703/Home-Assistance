@@ -2,9 +2,8 @@ extends: relaxed
 ignore: |
   config/
   .playwright-mcp/
-  homeassistant/.storage/
-  homeassistant/blueprints/
-  homeassistant/www/
+  build/
+  core/www/
   esphome/.esphome/
 rules:
   line-length: disable

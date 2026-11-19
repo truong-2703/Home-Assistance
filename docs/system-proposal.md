@@ -126,7 +126,7 @@ esphome/
   templates/node-template.yaml  # mẫu khai báo node chuẩn
   rentalroom-bed-led.yaml   # một node = substitutions + danh sách package
   secrets.yaml.example
-homeassistant/
+core/
   packages/
     rental_room/auto_light.yaml
 docs/
@@ -139,4 +139,4 @@ cd esphome
 cp secrets.yaml.example secrets.yaml      # điền WiFi, tạo key bằng: openssl rand -base64 32
 esphome run rentalroom-bed-led.yaml      # lần đầu cắm USB, sau đó OTA qua WiFi
 ```
-Sau đó copy `homeassistant/packages/` vào thư mục config của HA và bật `packages` trong `configuration.yaml` (hướng dẫn trong đầu file package).
+Sau đó build cấu hình Home Assistant của nhà bằng `python tools/build.py --site <nhà>` (xem `sites/README.md`).

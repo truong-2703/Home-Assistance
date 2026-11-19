@@ -1,8 +1,0 @@
-# Dashboard khách hàng: TruongHA · Căn hộ nhà anh Minh
-title: TruongHA
-views:
-  - !include truongha/overview.yaml
-  - !include truongha/generated/rooms.yaml   # sinh từ registry (python tools/generate.py)
-  - !include truongha/security.yaml
-  - !include truongha/energy.yaml
-  - !include truongha/rental_room.yaml

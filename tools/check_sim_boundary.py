@@ -2,7 +2,7 @@
 import pathlib
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent / "homeassistant"
+ROOT = pathlib.Path(__file__).resolve().parent.parent / "core"
 SCAN = ("configuration.yaml", "packages", "dashboards", "www/digital-twin")
 ALLOWED = (
     "packages/simulation/",

@@ -5,27 +5,10 @@ secrets.yaml
 esphome/.esphome/
 .esphome/
 
-# Home Assistant runtime (thư mục homeassistant/ được mount làm /config)
-homeassistant/.storage/
-homeassistant/.cloud/
-homeassistant/deps/
-homeassistant/tts/
-homeassistant/backups/
-homeassistant/blueprints/
-homeassistant/*.db
-homeassistant/*.db-shm
-homeassistant/*.db-wal
-homeassistant/*.log*
-homeassistant/.HA_VERSION
-homeassistant/.ha_run.lock
-homeassistant/automations.yaml
-homeassistant/scripts.yaml
-homeassistant/scenes.yaml
+# Cấu hình đã build của từng nhà + dữ liệu vận hành của Home Assistant (build/<nhà>/ được mount làm /config)
+build/
 __pycache__/
 config/
 
 # Ảnh chụp và snapshot của công cụ kiểm thử trình duyệt
 .playwright-mcp/
-
-# Cache do Home Assistant tự tạo
-homeassistant/.cache/

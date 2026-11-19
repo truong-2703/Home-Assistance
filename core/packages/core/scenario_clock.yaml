@@ -1,0 +1,39 @@
+# Đồng hồ của căn hộ. Automation, thông báo, dashboard và căn hộ 3D đọc sensor.home_clock ("HH:MM"),
+# không đọc giờ trực tiếp:
+# - Demo: input_boolean.scenario_clock_enabled bật -> sensor.home_clock = giờ kịch bản, người thuyết trình
+#   "tua" tới 6:30, 14:00, 22:30... (nút đặt giờ của demo tự bật công tắc này).
+# - Lắp đặt thật: tắt công tắc (mặc định khi cài mới) -> sensor.home_clock = giờ thật, không phải sửa automation.
+
+input_boolean:
+  scenario_clock_enabled:
+    name: "Dùng giờ kịch bản (demo)"
+    icon: mdi:clock-fast
+
+input_datetime:
+  scenario_time:
+    name: "Giờ trong kịch bản"
+    icon: mdi:clock-outline
+    has_date: false
+    has_time: true
+    initial: "05:55"
+
+template:
+  - sensor:
+      - name: "Căn hộ · Giờ"
+        unique_id: truongha_home_clock
+        default_entity_id: sensor.home_clock
+        icon: mdi:clock-outline
+        state: >
+          {% if is_state('input_boolean.scenario_clock_enabled', 'on') %}
+            {{ states('input_datetime.scenario_time')[:5] }}
+          {% else %}
+            {{ now().strftime('%H:%M') }}
+          {% endif %}
+  - binary_sensor:
+      - name: "Ngoài trời · Trời tối"
+        unique_id: truongha_outdoor_is_dark
+        default_entity_id: binary_sensor.outdoor_is_dark
+        icon: mdi:weather-night
+        state: >
+          {% set h = states('sensor.home_clock')[:2] | int(12) %}
+          {{ h >= 18 or h < 6 }}

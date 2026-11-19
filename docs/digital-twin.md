@@ -19,27 +19,26 @@ Không cần tạo hay dán token: panel dùng luôn phiên đăng nhập của 
 
 | File | Vai trò |
 |---|---|
-| `homeassistant/packages/core/generated/digital_twin_panel.yaml` | Đăng ký panel `/digital-twin` ở thanh bên và truyền cấu hình cho nó; sinh bằng `python tools/generate.py`, không sửa tay |
-| `registry/apartment.yaml` | Sàn của từng khu (`twin: {floor, rects}` của khu vực) và vị trí thiết bị (`twin: {x, z, y, wall, w}`) |
-| `homeassistant/www/digital-twin/truongha-digital-twin.js` | Web component `truongha-digital-twin`: cột bên phải, cập nhật trạng thái, gọi dịch vụ |
-| `homeassistant/www/digital-twin/twin-scene.js` | Renderer, camera, ngày/đêm theo giờ kịch bản, chọn/rê chuột, nhãn phòng, camera lướt |
-| `homeassistant/www/digital-twin/twin-plan.js` | Mặt bằng minh họa: tường, cửa, cửa sổ, nội thất, ban công (viết tay) |
-| `homeassistant/www/digital-twin/twin-build.js` | Dựng sàn, tường, nội thất; texture sàn vẽ bằng canvas |
-| `homeassistant/www/digital-twin/twin-devices.js` | Hình và chuyển động của từng loại thiết bị |
-| `homeassistant/www/digital-twin/twin-text.js` | Dịch trạng thái sang tiếng Việt, icon, lệnh và nhãn nút theo loại thiết bị |
-| `homeassistant/www/digital-twin/twin-style.js` | CSS của panel |
-| `homeassistant/www/digital-twin/vendor/` | Three.js 0.170 đóng gói sẵn (giấy phép MIT), để chạy khi không có internet |
+| `build/<nhà>/packages/core/generated/digital_twin_panel.yaml` | Đăng ký panel `/digital-twin` ở thanh bên và truyền cấu hình cho nó; sinh bằng `python tools/build.py`, không sửa tay |
+| `sites/<nhà>/site.yaml` | Sàn của từng khu (`twin: {floor, rects}` của khu vực) và vị trí thiết bị (`twin: {x, z, y, wall, w}`) |
+| `core/www/digital-twin/truongha-digital-twin.js` | Web component `truongha-digital-twin`: cột bên phải, cập nhật trạng thái, gọi dịch vụ |
+| `core/www/digital-twin/twin-scene.js` | Renderer, camera, ngày/đêm theo giờ kịch bản, chọn/rê chuột, nhãn phòng, camera lướt |
+| `core/www/digital-twin/twin-plan.js` | Mặt bằng minh họa: tường, cửa, cửa sổ, nội thất, ban công (viết tay) |
+| `core/www/digital-twin/twin-build.js` | Dựng sàn, tường, nội thất; texture sàn vẽ bằng canvas |
+| `core/www/digital-twin/twin-devices.js` | Hình và chuyển động của từng loại thiết bị |
+| `core/www/digital-twin/twin-text.js` | Dịch trạng thái sang tiếng Việt, icon, lệnh và nhãn nút theo loại thiết bị |
+| `core/www/digital-twin/twin-style.js` | CSS của panel |
+| `core/www/digital-twin/vendor/` | Three.js 0.170 đóng gói sẵn (giấy phép MIT), để chạy khi không có internet |
 
-Mọi thiết bị trong registry đều có mặt ở cột bên phải. Muốn thiết bị có hình trong mô hình, thêm vị trí
-`twin: {x, z}` (thiết bị gắn tường thì thêm `wall` và `w`, xem đầu file registry), chạy
-`python tools/generate.py`, rồi khởi động lại Home Assistant. Hình được chọn theo loại thiết bị và icon:
+Mọi thiết bị trong hồ sơ nhà đều có mặt ở cột bên phải. Muốn thiết bị có hình trong mô hình, thêm vị trí
+`twin: {x, z}` (thiết bị gắn tường thì thêm `wall` và `w`, xem sites/README.md), chạy
+`python tools/build.py --site <nhà>`, rồi khởi động lại Home Assistant. Hình được chọn theo loại thiết bị và icon:
 đèn trần, đèn ngủ (`mdi:lamp`), dải LED (`mdi:led-strip-variant`), rèm, điều hòa, TV, cửa chính + khóa,
 ấm siêu tốc, nồi cơm, bình nóng lạnh, còi báo động, đầu báo khói, cảm biến gas, cảm biến chuyển động.
 Cảm biến cửa điều khiển cánh cửa của khóa cùng khu vực. Nhiệt độ, độ ẩm hiện trên nhãn phòng.
 
-Khi sửa bất kỳ file JS nào, chạy `python tools/generate.py` rồi khởi động lại Home Assistant: số `?v=` trong
+Khi sửa bất kỳ file JS nào, build lại (`python tools/build.py --site <nhà>`) rồi khởi động lại Home Assistant: số `?v=` trong
 `module_url` là mã băm nội dung các file JS, nên trình duyệt tải bản mới (các module con dùng cùng số đó).
-Quên chạy generator thì `generate.py --check` và CI báo lệch.
 
 ## Phạm vi
 

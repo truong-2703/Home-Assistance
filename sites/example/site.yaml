@@ -1,0 +1,52 @@
+# HỒ SƠ NHÀ MẪU cho một khách thật. Khi có khách mới: copy cả thư mục này thành sites/<mã-khách>/
+# (hoặc một thư mục trên ổ cứng), sửa theo nhà khách rồi build:
+#     python tools/build.py --site <mã-khách>
+# Mô tả mọi trường: sites/README.md. Nhà thật không có phần demo và không có thiết bị giả lập.
+
+site:
+  name: "Nhà mẫu"
+  owner: "anh chủ nhà"
+
+features: {}
+
+settings:
+  base_load_watts: 120
+
+areas:
+  living_room:
+    name: "Phòng khách"
+    en: "Living Room"
+    icon: mdi:sofa
+    twin: {floor: wood, rects: [[-4, -3, 0.5, 3]]}
+  bedroom:
+    name: "Phòng ngủ"
+    en: "Bedroom"
+    icon: mdi:bed
+    twin: {floor: wood_light, rects: [[0.5, -3, 4, 3]]}
+  front_door:
+    name: "Cửa chính"
+    en: "Front Door"
+    rooms_view: false
+
+devices:
+  - id: light.living_room_light
+    name: "Đèn"
+    icon: mdi:ceiling-light
+    watts: 18
+    twin: {x: -1.8, z: 0}
+  - id: sensor.living_room_temperature
+    name: "Nhiệt độ"
+    device_class: temperature
+    unit: "°C"
+  - id: light.bedroom_light
+    name: "Đèn"
+    icon: mdi:ceiling-light
+    watts: 12
+    twin: {x: 2.2, z: 0}
+  - id: lock.front_door_lock
+    name: "Khóa"
+    icon: mdi:lock
+    twin: {wall: s, x: -1.8, z: 3, w: 1}
+  - id: binary_sensor.front_door_contact
+    name: "Cảm biến cửa"
+    device_class: door
