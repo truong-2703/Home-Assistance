@@ -24,6 +24,9 @@ settings:
   # Tủ lạnh, router, thiết bị chờ... luôn khoảng 150 W
   base_load_watts: 150
 
+# Khu vực: name (tiếng Việt), en (tiếng Anh, dùng cho tên entity của node ESPHome), icon (tiêu đề trên tab
+# Phòng), rooms_view: false (không có section trên tab Phòng; dùng cho cửa chính, toàn căn hộ, ngoài trời vốn
+# đã có ở tab An ninh / Tổng quan).
 # Khu vực trong căn hộ 3D: twin.floor (wood | wood_light | tile | tile_small | stone) và twin.rects, các hình
 # chữ nhật [x1, z1, x2, z2] tạo nên sàn của khu (mét; mặt bằng minh họa 12 × 9 m, x từ -6 đến 6, z từ -4.5
 # đến 4.5, phía z âm là ban công). Tường, cửa, nội thất nằm ở homeassistant/www/digital-twin/twin-plan.js.
@@ -31,36 +34,45 @@ areas:
   living_room:
     name: "Phòng khách"
     en: "Living Room"
+    icon: mdi:sofa
     twin: {floor: wood, rects: [[-6, -4.5, -0.8, 0.8]]}
   master_bedroom:
     name: "Phòng ngủ master"
     en: "Master Bedroom"
+    icon: mdi:bed-king
     twin: {floor: wood, rects: [[-0.8, -4.5, 6, -0.4]]}
   kids_room:
     name: "Phòng bé"
     en: "Kids Room"
+    icon: mdi:teddy-bear
     twin: {floor: wood_light, rects: [[2.6, -0.4, 6, 4.5]]}
   kitchen:
     name: "Bếp"
     en: "Kitchen"
+    icon: mdi:stove
     twin: {floor: tile, rects: [[-6, 0.8, -2.4, 4.5]]}
   bathroom:
     name: "Nhà tắm"
     en: "Bathroom"
+    icon: mdi:shower
     twin: {floor: tile_small, rects: [[-0.8, 0.8, 2.6, 4.5]]}
   hallway:
     name: "Hành lang"
     en: "Hallway"
+    icon: mdi:door
     twin: {floor: stone, rects: [[-0.8, -0.4, 2.6, 0.8], [-2.4, 0.8, -0.8, 4.5]]}
   front_door:
     name: "Cửa chính"
     en: "Front Door"
+    rooms_view: false
   apartment:
     name: "Căn hộ"
     en: "Apartment"
+    rooms_view: false
   outdoor:
     name: "Ngoài trời"
     en: "Outdoor"
+    rooms_view: false
 
 devices:
   # ---------------- Phòng khách ----------------

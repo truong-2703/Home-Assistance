@@ -323,6 +323,43 @@ def twin_file(areas, devices):
     return {HA / "generated" / "digital_twin.yaml": dump(config, note)}
 
 
+# ---------------------------------------------------------------- dashboard: tab Phòng
+
+# Thứ tự thẻ trong một phòng: thiết bị điều khiển trước, cảm biến sau
+ROOM_CARD_ORDER = ["light", "switch", "media_player", "cover", "lock", "climate", "sensor", "binary_sensor"]
+
+
+def _room_card(dev):
+    card = {"type": "tile", "entity": dev["id"], "name": dev["name"]}
+    if dev["domain"] == "cover":
+        card["features"] = [{"type": "cover-open-close"}]
+    elif dev["domain"] == "climate":
+        card["grid_options"] = {"columns": "full"}
+        card["features"] = [
+            {"type": "climate-hvac-modes", "hvac_modes": ["off", "cool"]},
+            {"type": "target-temperature"},
+        ]
+    return card
+
+
+def rooms_view_file(areas, devices):
+    """Tab Phòng của dashboard TruongHA: mỗi khu vực một section, mỗi thiết bị một thẻ."""
+    sections = []
+    for area_id, info in areas.items():
+        area_devices = [d for d in devices if d["area"] == area_id]
+        if not area_devices or info.get("rooms_view", True) is False:
+            continue
+        area_devices.sort(key=lambda d: ROOM_CARD_ORDER.index(d["domain"]))
+        heading = {"type": "heading", "heading": info["name"]}
+        if "icon" in info:
+            heading["icon"] = info["icon"]
+        sections.append({"type": "grid", "cards": [heading] + [_room_card(d) for d in area_devices]})
+    view = {"title": "Phòng", "path": "rooms", "icon": "mdi:floor-plan", "type": "sections",
+            "max_columns": 3, "sections": sections}
+    note = "Tab Phòng, được dashboards/truongha.yaml include."
+    return {HA / "dashboards" / "truongha" / "generated" / "rooms.yaml": dump(view, note)}
+
+
 # ---------------------------------------------------------------- contract doc
 
 def _entity_name(dev, areas):
@@ -362,6 +399,7 @@ def build():
     files.update(energy_file(settings, devices))
     files.update(reset_file(devices))
     files.update(twin_file(areas, devices))
+    files.update(rooms_view_file(areas, devices))
     files.update(contract_doc(areas, devices))
     return files
 

@@ -7,7 +7,7 @@ Sau mỗi lần sửa registry, chạy:
 python tools/generate.py        # cần PyYAML: pip install pyyaml
 ```
 
-Script sinh lại thiết bị ảo, nhóm, bảng công suất, script reset, cấu hình căn hộ 3D và bảng trong
+Script sinh lại thiết bị ảo, nhóm, bảng công suất, script reset, cấu hình căn hộ 3D, tab Phòng của dashboard và bảng trong
 `docs/device-contract.md`. Không sửa tay các file trong thư mục `generated/`.
 
 ## Thêm một thiết bị giả lập
@@ -25,11 +25,12 @@ Ví dụ: thêm đèn bàn ăn trong bếp.
    ```
 
 2. Chạy `python tools/generate.py`, rồi `docker compose restart homeassistant`.
-3. Thêm thẻ của thiết bị vào dashboard (`homeassistant/dashboards/truongha/rooms.yaml`, và sơ đồ mặt
-   bằng trong `overview.yaml` nếu muốn). Đây là chỗ duy nhất còn phải sửa tay.
+3. Nếu muốn, thêm thiết bị vào sơ đồ mặt bằng ở tab Tổng quan (`homeassistant/dashboards/truongha/overview.yaml`).
+   Đây là chỗ duy nhất còn phải sửa tay.
 
 Đèn mới tự có mặt trong nhóm `light.apartment_lights` (nên "Đi ngủ", "Đi vắng" tắt nó), trong công
-suất ước tính, trong "Khôi phục từ đầu" và trong căn hộ 3D.
+suất ước tính, trong "Khôi phục từ đầu", trong căn hộ 3D và trên tab Phòng của dashboard (thẻ xếp theo
+loại: đèn, ổ cắm, TV, rèm, khóa, điều hòa, rồi cảm biến). Khu vực mới cần thêm `icon` cho tiêu đề trên tab Phòng.
 
 `id` phải bắt đầu bằng tên một khu vực trong mục `areas` (`kitchen_`, `living_room_`…). Các loại được
 hỗ trợ và trường riêng của từng loại ghi ở đầu file registry.

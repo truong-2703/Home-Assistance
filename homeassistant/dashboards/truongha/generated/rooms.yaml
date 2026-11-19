@@ -1,3 +1,7 @@
+# FILE SINH TỰ ĐỘNG từ registry/apartment.yaml — không sửa tay.
+# Sửa registry rồi chạy: python tools/generate.py
+# Tab Phòng, được dashboards/truongha.yaml include.
+
 title: Phòng
 path: rooms
 icon: mdi:floor-plan
@@ -30,7 +34,9 @@ sections:
           columns: full
         features:
           - type: climate-hvac-modes
-            hvac_modes: ["off", cool]
+            hvac_modes:
+              - 'off'
+              - cool
           - type: target-temperature
       - type: tile
         entity: sensor.living_room_temperature
@@ -55,17 +61,21 @@ sections:
         features:
           - type: cover-open-close
       - type: tile
-        entity: sensor.master_bedroom_temperature
-        name: Nhiệt độ
-      - type: tile
         entity: climate.master_bedroom_ac
         name: Điều hòa
         grid_options:
           columns: full
         features:
           - type: climate-hvac-modes
-            hvac_modes: ["off", cool]
+            hvac_modes:
+              - 'off'
+              - cool
           - type: target-temperature
+      - type: tile
+        entity: sensor.master_bedroom_temperature
+        name: Nhiệt độ
+  - type: grid
+    cards:
       - type: heading
         heading: Phòng bé
         icon: mdi:teddy-bear
@@ -73,17 +83,19 @@ sections:
         entity: light.kids_room_light
         name: Đèn
       - type: tile
-        entity: sensor.kids_room_temperature
-        name: Nhiệt độ
-      - type: tile
         entity: climate.kids_room_ac
         name: Điều hòa
         grid_options:
           columns: full
         features:
           - type: climate-hvac-modes
-            hvac_modes: ["off", cool]
+            hvac_modes:
+              - 'off'
+              - cool
           - type: target-temperature
+      - type: tile
+        entity: sensor.kids_room_temperature
+        name: Nhiệt độ
   - type: grid
     cards:
       - type: heading
@@ -91,31 +103,38 @@ sections:
         icon: mdi:stove
       - type: tile
         entity: light.kitchen_light
-        name: Đèn bếp
+        name: Đèn
       - type: tile
         entity: switch.kitchen_kettle_plug
-        name: Ấm siêu tốc
+        name: Ổ cắm ấm siêu tốc
       - type: tile
         entity: switch.kitchen_rice_cooker_plug
-        name: Nồi cơm
+        name: Ổ cắm nồi cơm
       - type: tile
         entity: binary_sensor.kitchen_smoke
         name: Khói
       - type: tile
         entity: binary_sensor.kitchen_gas
         name: Gas
+  - type: grid
+    cards:
       - type: heading
-        heading: Hành lang & nhà tắm
-        icon: mdi:door
-      - type: tile
-        entity: light.hallway_light
-        name: Đèn hành lang
-      - type: tile
-        entity: binary_sensor.hallway_motion
-        name: Chuyển động
+        heading: Nhà tắm
+        icon: mdi:shower
       - type: tile
         entity: light.bathroom_light
-        name: Đèn nhà tắm
+        name: Đèn
       - type: tile
         entity: switch.bathroom_water_heater
         name: Bình nóng lạnh
+  - type: grid
+    cards:
+      - type: heading
+        heading: Hành lang
+        icon: mdi:door
+      - type: tile
+        entity: light.hallway_light
+        name: Đèn
+      - type: tile
+        entity: binary_sensor.hallway_motion
+        name: Chuyển động

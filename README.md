@@ -79,14 +79,14 @@ homeassistant/              Thư mục cấu hình Home Assistant DUY NHẤT c�
     */generated/            FILE SINH TỰ ĐỘNG từ registry (thiết bị ảo, nhóm, công suất, reset) - không sửa tay
   generated/                Cấu hình căn hộ 3D, cũng sinh từ registry
   dashboards/
-    truongha.yaml           Dashboard khách hàng; mỗi tab là một file trong truongha/
+    truongha.yaml           Dashboard khách hàng; mỗi tab là một file trong truongha/ (tab Phòng sinh từ registry)
     demo_control.yaml       Dashboard người thuyết trình
   themes/truongha.yaml      Màu thương hiệu TruongHA
   www/                      Sơ đồ căn hộ, ảnh camera giả lập
   www/digital-twin/         Panel Căn hộ 3D (Three.js đóng gói sẵn trong vendor/)
 esphome/templates/          Mẫu khai báo node phần cứng chuẩn
 tools/generate.py           Sinh cấu hình từ registry (cần: pip install pyyaml)
-tools/                      Script kiểm tra: ranh giới giả lập, danh sách định danh
+tools/                      Script kiểm tra: ranh giới giả lập, danh sách định danh, test chạy cả kịch bản demo
 docs/demo-script.md         Kịch bản demo đã chốt
 docs/device-contract.md     Bảng entity_id chuẩn của từng thiết bị (bảng sinh từ registry)
 docs/hardware-onboarding.md Cách thêm thiết bị và nối phần cứng thật
@@ -105,8 +105,8 @@ python tools/generate.py        # sau mỗi lần sửa registry
 docker compose restart homeassistant
 ```
 
-Thiết bị mới tự có mặt trong thiết bị ảo, nhóm toàn nhà, công suất ước tính, "Khôi phục từ đầu", căn hộ 3D
-và bảng hợp đồng. Chỗ duy nhất còn sửa tay là thẻ trên dashboard. Khi thiết bị có phần cứng thật, thêm
+Thiết bị mới tự có mặt trong thiết bị ảo, nhóm toàn nhà, công suất ước tính, "Khôi phục từ đầu", căn hộ 3D,
+tab Phòng của dashboard và bảng hợp đồng. Chỗ duy nhất còn sửa tay là sơ đồ mặt bằng ở tab Tổng quan (nếu muốn). Khi thiết bị có phần cứng thật, thêm
 `simulated: false` vào mục của nó rồi chạy lại generator. Chi tiết: [docs/hardware-onboarding.md](docs/hardware-onboarding.md).
 
 Sau khi sửa cấu hình, kiểm tra trước khi commit:
