@@ -106,7 +106,7 @@ docker compose restart homeassistant
 ```
 
 Thiết bị mới tự có mặt trong thiết bị ảo, nhóm toàn nhà, công suất ước tính, "Khôi phục từ đầu", căn hộ 3D,
-tab Phòng của dashboard và bảng hợp đồng. Chỗ duy nhất còn sửa tay là sơ đồ mặt bằng ở tab Tổng quan (nếu muốn). Khi thiết bị có phần cứng thật, thêm
+tab Phòng và sơ đồ 2D của dashboard, và bảng hợp đồng; không còn file nào phải sửa tay. Khi thiết bị có phần cứng thật, thêm
 `simulated: false` vào mục của nó rồi chạy lại generator. Chi tiết: [docs/hardware-onboarding.md](docs/hardware-onboarding.md).
 
 Sau khi sửa cấu hình, kiểm tra trước khi commit:

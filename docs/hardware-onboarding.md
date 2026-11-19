@@ -21,16 +21,16 @@ Ví dụ: thêm đèn bàn ăn trong bếp.
      name: "Đèn bàn ăn"
      icon: mdi:ceiling-light
      watts: 10
-     twin: {x: -4, z: 2.3}          # vị trí trong căn hộ 3D (mét), xem đầu file registry
+     twin: {x: -4, z: 2.3}          # vị trí (mét) trên căn hộ 3D và sơ đồ 2D, xem đầu file registry
    ```
 
-2. Chạy `python tools/generate.py`, rồi `docker compose restart homeassistant`.
-3. Nếu muốn, thêm thiết bị vào sơ đồ mặt bằng ở tab Tổng quan (`homeassistant/dashboards/truongha/overview.yaml`).
-   Đây là chỗ duy nhất còn phải sửa tay.
+2. Chạy `python tools/generate.py`, rồi `docker compose restart homeassistant`. Không còn file nào phải sửa tay.
 
 Đèn mới tự có mặt trong nhóm `light.apartment_lights` (nên "Đi ngủ", "Đi vắng" tắt nó), trong công
-suất ước tính, trong "Khôi phục từ đầu", trong căn hộ 3D và trên tab Phòng của dashboard (thẻ xếp theo
-loại: đèn, ổ cắm, TV, rèm, khóa, điều hòa, rồi cảm biến). Khu vực mới cần thêm `icon` cho tiêu đề trên tab Phòng.
+suất ước tính, trong "Khôi phục từ đầu", trong căn hộ 3D, trên tab Phòng của dashboard (thẻ xếp theo
+loại: đèn, ổ cắm, TV, rèm, khóa, điều hòa, rồi cảm biến) và trên sơ đồ 2D ở tab Tổng quan (icon bấm được,
+đèn bật thì phòng sáng lên). Thiết bị không có `twin` thì không có icon trên hai sơ đồ.
+Khu vực mới cần `icon` (tiêu đề tab Phòng) và `twin: {floor, rects}` (sàn trên cả hai sơ đồ).
 
 `id` phải bắt đầu bằng tên một khu vực trong mục `areas` (`kitchen_`, `living_room_`…). Các loại được
 hỗ trợ và trường riêng của từng loại ghi ở đầu file registry.

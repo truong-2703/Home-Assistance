@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1008 768">
+  <!-- FILE SINH TỰ ĐỘNG từ registry/apartment.yaml — vùng sáng của light.kitchen_light -->
+  <defs><radialGradient id="g"><stop offset="0" stop-color="#FFD54A" stop-opacity="0.7"/><stop offset="0.55" stop-color="#FFC107" stop-opacity="0.3"/><stop offset="1" stop-color="#FFC107" stop-opacity="0"/></radialGradient><clipPath id="room"><rect x="24" y="448" width="288" height="296"/></clipPath></defs>
+  <circle cx="168" cy="584" r="208" fill="url(#g)" clip-path="url(#room)"/>
+</svg>

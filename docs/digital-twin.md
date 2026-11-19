@@ -44,7 +44,8 @@ các module con được nạp với cùng số đó.
 ## Phạm vi
 
 - Mặt bằng **minh họa** 2 phòng ngủ khoảng 12 × 9 m: phòng khách liền bếp, ban công, phòng master, phòng bé,
-  nhà tắm, hành lang, cửa chính. Đây không phải bản vẽ kiến trúc và chưa khớp với sơ đồ 2D trên dashboard.
+  nhà tắm, hành lang, cửa chính. Đây không phải bản vẽ kiến trúc. Sơ đồ 2D ở tab Tổng quan sinh từ cùng sàn
+  (`twin.rects`) và vị trí thiết bị, nên hai sơ đồ luôn khớp nhau.
 - Trời, nắng, ánh sáng chung đổi theo `input_datetime.scenario_time`, nên khi bấm các cảnh demo khách thấy
   ngày và đêm trôi qua trên mô hình.
 - Cảnh báo khói, gas, còi báo động: viền đỏ nhấp nháy quanh mô hình và dòng cảnh báo ở góc trên.
@@ -63,6 +64,5 @@ các module con được nạp với cùng số đó.
 
 ## Bước tiếp theo
 
-1. Vẽ lại sơ đồ 2D trên dashboard theo cùng mặt bằng với căn hộ 3D.
-2. Lớp màu nhiệt độ theo phòng.
-3. Test tự động với Home Assistant giả lập.
+1. Lớp màu nhiệt độ theo phòng.
+2. Kiểm tra căn hộ 3D trong `tools/test_scenes.py` (hiện test chỉ kiểm tra trạng thái và thông báo).

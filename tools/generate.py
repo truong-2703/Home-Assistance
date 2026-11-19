@@ -6,6 +6,7 @@
 Cần PyYAML (pip install pyyaml). Mô tả các trường của registry nằm ở đầu file registry.
 """
 import argparse
+import hashlib
 import pathlib
 import sys
 
@@ -360,6 +361,179 @@ def rooms_view_file(areas, devices):
     return {HA / "dashboards" / "truongha" / "generated" / "rooms.yaml": dump(view, note)}
 
 
+# ---------------------------------------------------------------- dashboard: sơ đồ 2D ở tab Tổng quan
+
+PLAN_SCALE = 80    # px / mét
+PLAN_MARGIN = 24   # px quanh mặt bằng
+FLOOR_COLORS = {"wood": "#F3E6D3", "wood_light": "#F8EEDF", "tile": "#EAF0F3", "tile_small": "#E3EEF4",
+                "stone": "#EFECE6"}
+WALL_COLOR = "#3C4A47"
+TOGGLE_DOMAINS = {"light", "switch", "media_player", "cover", "lock"}
+# Điểm "wall" của thiết bị nằm trên đường tim tường; đẩy icon vào trong phòng một đoạn
+WALL_INWARD = {"n": (0, 1), "s": (0, -1), "e": (-1, 0), "w": (1, 0)}
+ICON_STYLE = {"background": "rgba(255, 255, 255, 0.9)", "border-radius": "50%",
+              "box-shadow": "0 1px 4px rgba(0, 0, 0, 0.25)", "--mdc-icon-size": "18px"}
+
+
+def _plan_geometry(areas):
+    rects = [r for info in areas.values() for r in info.get("twin", {}).get("rects", [])]
+    if not rects:
+        return None
+    x0, z0 = min(r[0] for r in rects), min(r[1] for r in rects)
+    x1, z1 = max(r[2] for r in rects), max(r[3] for r in rects)
+    width = round((x1 - x0) * PLAN_SCALE + 2 * PLAN_MARGIN)
+    height = round((z1 - z0) * PLAN_SCALE + 2 * PLAN_MARGIN)
+    px = lambda x: PLAN_MARGIN + (x - x0) * PLAN_SCALE
+    pz = lambda z: PLAN_MARGIN + (z - z0) * PLAN_SCALE
+    pct = lambda x, z: (f"{px(x) / width * 100:.1f}%", f"{pz(z) / height * 100:.1f}%")
+    return {"bounds": (x0, z0, x1, z1), "width": width, "height": height, "px": px, "pz": pz, "pct": pct}
+
+
+def _plan_svg(areas, geo):
+    px, pz = geo["px"], geo["pz"]
+    x0, z0, x1, z1 = geo["bounds"]
+    w, h = geo["width"], geo["height"]
+    lines = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" '
+        'font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">',
+        "  <!-- FILE SINH TỰ ĐỘNG từ registry/apartment.yaml (python tools/generate.py) — không sửa tay -->",
+        f'  <rect width="{w}" height="{h}" fill="#E9EEEC"/>',
+    ]
+    walls, labels = [], []
+    for info in areas.values():
+        twin = info.get("twin", {})
+        color = FLOOR_COLORS.get(twin.get("floor"), "#F4F4F2")
+        for x_a, z_a, x_b, z_b in twin.get("rects", []):
+            box = (f'x="{px(x_a):.0f}" y="{pz(z_a):.0f}" width="{(x_b - x_a) * PLAN_SCALE:.0f}" '
+                   f'height="{(z_b - z_a) * PLAN_SCALE:.0f}"')
+            lines.append(f'  <rect {box} fill="{color}"/>')
+            walls.append(f'  <rect {box} fill="none" stroke="{WALL_COLOR}" stroke-width="5"/>')
+        if twin.get("rects"):
+            x_a, z_a = twin["rects"][0][:2]
+            labels.append(f'  <text x="{px(x_a) + 14:.0f}" y="{pz(z_a) + 32:.0f}" font-size="22" '
+                          f'font-weight="600" fill="{WALL_COLOR}">{info["name"]}</text>')
+    lines += walls
+    lines.append(f'  <rect x="{px(x0):.0f}" y="{pz(z0):.0f}" width="{(x1 - x0) * PLAN_SCALE:.0f}" '
+                 f'height="{(z1 - z0) * PLAN_SCALE:.0f}" fill="none" stroke="{WALL_COLOR}" stroke-width="10"/>')
+    lines += labels
+    lines.append("</svg>")
+    return "\n".join(lines) + "\n"
+
+
+def _label_box(info):
+    """Vùng tên phòng + nhiệt độ ở góc trên trái của khu (mét), để icon không đè lên chữ."""
+    x_a, z_a = info["twin"]["rects"][0][:2]
+    return (x_a, z_a, x_a + 0.35 + 0.17 * len(info["name"]), z_a + 1.0)
+
+
+def _icon_position(dev, rects, placed, label_boxes):
+    twin = dev["twin"]
+    x, z = twin["x"], twin["z"]
+    wall = twin.get("wall")
+    if wall:
+        dx, dz = WALL_INWARD[wall]
+        x, z = x + dx * 0.4, z + dz * 0.4
+    # Không để icon dính vào tường: giữ cách mép sàn của phòng ít nhất 0.3 m
+    home = next((r for r in rects if r[0] <= x <= r[2] and r[1] <= z <= r[3]), rects[0] if rects else None)
+    if home:
+        x = min(max(x, home[0] + 0.3), home[2] - 0.3)
+        z = min(max(z, home[1] + 0.3), home[3] - 0.3)
+    # Hai thiết bị cùng chỗ (TV và dải LED trên cùng bức tường) hoặc icon đè tên phòng:
+    # dịch icon dọc theo tường (hoặc sang phải) tới chỗ trống
+    step = (0, 0.5) if wall in ("e", "w") else (0.5, 0)
+
+    def blocked(x, z):
+        return (any(abs(x - px) < 0.45 and abs(z - pz) < 0.45 for px, pz in placed)
+                or any(b[0] - 0.25 <= x <= b[2] + 0.25 and b[1] <= z <= b[3] + 0.25 for b in label_boxes))
+
+    for _ in range(20):
+        if not blocked(x, z):
+            break
+        x, z = x + step[0], z + step[1]
+    placed.append((x, z))
+    return x, z
+
+
+def _glow_svg(dev, rects, geo):
+    """Vùng sáng của một đèn: cùng khung với cả mặt bằng nên tự khớp vị trí, cắt theo sàn của phòng."""
+    px, pz, twin = geo["px"], geo["pz"], dev["twin"]
+    # Đèn trần sáng rộng; đèn ngủ, dải LED sáng hẹp
+    radius = (2.6 if dev.get("icon") in (None, "mdi:ceiling-light", "mdi:light-recessed") else 1.5) * PLAN_SCALE
+    clip = "".join(
+        f'<rect x="{px(a):.0f}" y="{pz(b):.0f}" width="{(c - a) * PLAN_SCALE:.0f}" '
+        f'height="{(d - b) * PLAN_SCALE:.0f}"/>'
+        for a, b, c, d in rects)
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {geo["width"]} {geo["height"]}">\n'
+        f"  <!-- FILE SINH TỰ ĐỘNG từ registry/apartment.yaml — vùng sáng của {dev['id']} -->\n"
+        '  <defs><radialGradient id="g">'
+        '<stop offset="0" stop-color="#FFD54A" stop-opacity="0.7"/>'
+        '<stop offset="0.55" stop-color="#FFC107" stop-opacity="0.3"/>'
+        '<stop offset="1" stop-color="#FFC107" stop-opacity="0"/></radialGradient>'
+        f'<clipPath id="room">{clip}</clipPath></defs>\n'
+        f'  <circle cx="{px(twin["x"]):.0f}" cy="{pz(twin["z"]):.0f}" r="{radius:.0f}" fill="url(#g)" '
+        'clip-path="url(#room)"/>\n</svg>\n'
+    )
+
+
+def floorplan_files(areas, devices):
+    """Sơ đồ 2D: ảnh SVG mặt bằng + thẻ picture-elements đặt icon thiết bị theo vị trí twin."""
+    geo = _plan_geometry(areas)
+    if geo is None:
+        return {}
+    out_dir = HA / "www" / "floorplan" / "generated"
+    files = {out_dir / "apartment.svg": _plan_svg(areas, geo)}
+
+    def url(path):
+        return f"/local/floorplan/generated/{path.name}?v={hashlib.sha1(files[path].encode()).hexdigest()[:8]}"
+
+    pct = geo["pct"]
+    glows, icons, labels = [], [], []
+    placed = []
+    label_boxes = [_label_box(info) for info in areas.values() if info.get("twin", {}).get("rects")]
+    # Ảnh vùng sáng phủ cả mặt bằng; không nhận chạm để icon bên dưới vẫn bấm được
+    overlay = {"left": "50%", "top": "50%", "width": "100%", "pointer-events": "none"}
+    for dev in devices:
+        twin = dev.get("twin")
+        if not twin or "x" not in twin:
+            continue
+        rects = areas[dev["area"]].get("twin", {}).get("rects")
+        if dev["domain"] == "light" and rects:
+            glow = out_dir / f"glow_{dev['obj']}.svg"
+            files[glow] = _glow_svg(dev, rects, geo)
+            glows.append({
+                "type": "image", "entity": dev["id"], "image": "/local/floorplan/transparent.svg",
+                "state_image": {"on": url(glow), "off": "/local/floorplan/transparent.svg"},
+                "style": overlay,
+            })
+        left, top = pct(*_icon_position(dev, rects or [], placed, label_boxes))
+        toggle = dev["domain"] in TOGGLE_DOMAINS and not twin.get("readonly")
+        icons.append({
+            "type": "state-icon", "entity": dev["id"],
+            "tap_action": {"action": "toggle" if toggle else "more-info"},
+            "hold_action": {"action": "more-info"},
+            "style": {"left": left, "top": top, **ICON_STYLE},
+        })
+    for area_id, info in areas.items():
+        rects = info.get("twin", {}).get("rects")
+        temps = [d for d in devices if d["area"] == area_id and d.get("device_class") == "temperature"]
+        if not rects or not temps:
+            continue
+        x_a, z_a = rects[0][:2]
+        left, top = pct(x_a + 0.2, z_a + 0.75)
+        labels.append({
+            "type": "state-label", "entity": temps[0]["id"],
+            "style": {"left": left, "top": top, "transform": "translate(0, -50%)", "color": "#0E7C66",
+                      "font-size": "15px", "font-weight": "600", "background": "rgba(255, 255, 255, 0.85)",
+                      "padding": "0 6px", "border-radius": "8px"},
+        })
+    card = {"type": "picture-elements", "grid_options": {"columns": "full"},
+            "image": url(out_dir / "apartment.svg"), "elements": glows + icons + labels}
+    note = "Sơ đồ 2D ở tab Tổng quan (overview.yaml include); vị trí icon lấy từ mục twin của thiết bị."
+    files[HA / "dashboards" / "truongha" / "generated" / "floorplan.yaml"] = dump(card, note)
+    return files
+
+
 # ---------------------------------------------------------------- contract doc
 
 def _entity_name(dev, areas):
@@ -400,6 +574,7 @@ def build():
     files.update(reset_file(devices))
     files.update(twin_file(areas, devices))
     files.update(rooms_view_file(areas, devices))
+    files.update(floorplan_files(areas, devices))
     files.update(contract_doc(areas, devices))
     return files
 
@@ -412,7 +587,8 @@ def main():
 
     files = build()
     generated_dirs = sorted({p.parent for p in files if p.parent.name == "generated"})
-    stale = [p for d in generated_dirs for p in sorted(d.glob("*.yaml")) if p not in files]
+    stale = [p for d in generated_dirs for pattern in ("*.yaml", "*.svg")
+             for p in sorted(d.glob(pattern)) if p not in files]
     changed = [
         p for p, text in files.items()
         if not p.exists() or p.read_text(encoding="utf-8").replace("\r\n", "\n") != text
