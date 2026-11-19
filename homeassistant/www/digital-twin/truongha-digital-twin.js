@@ -1,9 +1,9 @@
-// TruongHA · Digital Twin 3D — custom panel của Home Assistant (khai báo ở panel_custom trong configuration.yaml).
+// TruongHA · Digital Twin 3D — custom panel của Home Assistant (panel_custom sinh bởi tools/generate.py).
 // Home Assistant truyền sẵn `hass` (trạng thái + phiên đăng nhập, không cần token) và `panel.config`:
-// khu vực và thiết bị sinh từ registry/apartment.yaml (homeassistant/generated/digital_twin.yaml).
+// khu vực và thiết bị sinh từ registry/apartment.yaml (packages/core/generated/digital_twin_panel.yaml).
 //
-// Các module con được nạp với cùng tham số ?v= của file này, nên chỉ cần tăng ?v= ở configuration.yaml
-// là trình duyệt tải lại toàn bộ.
+// Các module con được nạp với cùng tham số ?v= của file này. ?v= là mã băm các file JS, do
+// tools/generate.py tính: sửa JS xong chạy generator là trình duyệt tải lại toàn bộ.
 const version = new URL(import.meta.url).search;
 const [{ STYLE }, text, { buildScene }] = await Promise.all([
   import(`./twin-style.js${version}`),

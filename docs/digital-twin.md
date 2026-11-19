@@ -19,9 +19,8 @@ Không cần tạo hay dán token: panel dùng luôn phiên đăng nhập của 
 
 | File | Vai trò |
 |---|---|
-| `homeassistant/configuration.yaml` (mục `panel_custom`) | Đăng ký panel `/digital-twin` ở thanh bên và truyền cấu hình cho nó |
+| `homeassistant/packages/core/generated/digital_twin_panel.yaml` | Đăng ký panel `/digital-twin` ở thanh bên và truyền cấu hình cho nó; sinh bằng `python tools/generate.py`, không sửa tay |
 | `registry/apartment.yaml` | Sàn của từng khu (`twin: {floor, rects}` của khu vực) và vị trí thiết bị (`twin: {x, z, y, wall, w}`) |
-| `homeassistant/generated/digital_twin.yaml` | Cấu hình sinh từ registry bằng `python tools/generate.py`; không sửa tay |
 | `homeassistant/www/digital-twin/truongha-digital-twin.js` | Web component `truongha-digital-twin`: cột bên phải, cập nhật trạng thái, gọi dịch vụ |
 | `homeassistant/www/digital-twin/twin-scene.js` | Renderer, camera, ngày/đêm theo giờ kịch bản, chọn/rê chuột, nhãn phòng, camera lướt |
 | `homeassistant/www/digital-twin/twin-plan.js` | Mặt bằng minh họa: tường, cửa, cửa sổ, nội thất, ban công (viết tay) |
@@ -38,8 +37,9 @@ Mọi thiết bị trong registry đều có mặt ở cột bên phải. Muốn
 ấm siêu tốc, nồi cơm, bình nóng lạnh, còi báo động, đầu báo khói, cảm biến gas, cảm biến chuyển động.
 Cảm biến cửa điều khiển cánh cửa của khóa cùng khu vực. Nhiệt độ, độ ẩm hiện trên nhãn phòng.
 
-Khi sửa bất kỳ file JS nào, tăng số `?v=` trong `module_url` để trình duyệt không dùng bản cũ trong bộ nhớ đệm;
-các module con được nạp với cùng số đó.
+Khi sửa bất kỳ file JS nào, chạy `python tools/generate.py` rồi khởi động lại Home Assistant: số `?v=` trong
+`module_url` là mã băm nội dung các file JS, nên trình duyệt tải bản mới (các module con dùng cùng số đó).
+Quên chạy generator thì `generate.py --check` và CI báo lệch.
 
 ## Phạm vi
 

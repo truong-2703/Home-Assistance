@@ -77,7 +77,6 @@ homeassistant/              Thư mục cấu hình Home Assistant DUY NHẤT c�
     simulation/             Phần giả lập viết tay: phòng trọ, camera cửa chính, vật lý nhiệt độ
     demo/                   Nút bấm chuyển cảnh và khôi phục cho người thuyết trình
     */generated/            FILE SINH TỰ ĐỘNG từ registry (thiết bị ảo, nhóm, công suất, reset) - không sửa tay
-  generated/                Cấu hình căn hộ 3D, cũng sinh từ registry
   dashboards/
     truongha.yaml           Dashboard khách hàng; mỗi tab là một file trong truongha/ (tab Phòng sinh từ registry)
     demo_control.yaml       Dashboard người thuyết trình

@@ -320,8 +320,20 @@ def twin_file(areas, devices):
             sys.exit(f"registry: {dev['id']} có trường twin lạ: {', '.join(sorted(unknown))}")
         item.update(twin)
         config["devices"].append(item)
-    note = "Cấu hình căn hộ 3D, nạp qua panel_custom: config: trong configuration.yaml."
-    return {HA / "generated" / "digital_twin.yaml": dump(config, note)}
+    # ?v= là mã băm của các module JS: sửa JS mà quên chạy generator thì --check (và CI) báo lệch,
+    # trình duyệt không bao giờ dùng bản cũ trong bộ nhớ đệm.
+    digest = hashlib.sha1()
+    for js in sorted((HA / "www" / "digital-twin").glob("*.js")):
+        digest.update(js.name.encode() + js.read_bytes().replace(b"\r\n", b"\n"))
+    package = {"panel_custom": [{
+        "name": "truongha-digital-twin", "url_path": "digital-twin",
+        "sidebar_title": "Căn hộ 3D", "sidebar_icon": "mdi:cube-outline",
+        "module_url": f"/local/digital-twin/truongha-digital-twin.js?v={digest.hexdigest()[:8]}",
+        "config": config,
+    }]}
+    note = ("Panel Căn hộ 3D (web component trong www/digital-twin, dùng phiên đăng nhập của Home Assistant). "
+            "?v= đổi theo nội dung file JS.")
+    return {HA / "packages" / "core" / "generated" / "digital_twin_panel.yaml": dump(package, note)}
 
 
 # ---------------------------------------------------------------- dashboard: tab Phòng
