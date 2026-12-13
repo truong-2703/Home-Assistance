@@ -1,0 +1,29 @@
+# Quy trình điều phối đa agent
+
+## Nguồn sự thật
+GitHub issues, PRs, commits và các tài liệu đã được duyệt là lịch sử chung. Không phụ thuộc vào bộ nhớ của một model. Mỗi agent đọc AGENTS.md và đúng định nghĩa vai trò trước khi bắt đầu.
+
+## Task contract (CTO giao việc)
+- ID/Issue, mục tiêu, bối cảnh, priority, acceptance criteria.
+- Repo, base=develop, base SHA, feature branch, role, allowed paths, files shared with other agents.
+- Dependencies, non-goals, required tests, security/hardware risk, rollback, human approval if needed.
+
+## Handoff (agent trả kết quả)
+- Task ID, role, branch, commit SHA/PR URL (nếu có).
+- Summary, changed files, interface changes, test command + result (PASS/FAIL/NOT RUN/BLOCKED).
+- Findings, unresolved risks, rollback steps, next owner, question for human.
+- Status: PLANNED -> READY -> IN_PROGRESS -> REVIEW -> OWNER_APPROVAL -> DONE; BLOCKED when needed. DONE only after agreed acceptance and owner-approved merge. Never fabricate status.
+
+## Scheduling
+CTO first verifies actual develop and plans dependency order. Parallelize only disjoint scopes and use separate worktrees/branches. Core owns registry and generator; IoT owns firmware; Twin owns UI; DevSecOps owns CI/deploy; QA owns independent review/tests. Coordinate shared files via task contracts. QA reviews the actual PR diff and evidence; CTO resolves priorities and sends approval request to owner. If runtime lacks subagent dispatch, use explicit prompts, not simulated agent results.
+
+## Initial backlog (proposed, not completed)
+- P0 CTO/QA: baseline develop, inventory, generator/config checks, CI evidence.
+- P0 DevSecOps: demo vs production credentials, secure provisioning and branch rules proposal.
+- P0 Core/IoT: verify entity contracts and first LED node on a bench with human approval.
+- P1 Core: plan integration of existing multi-site feature through its own reviewed PR, no incidental merge.
+- P1 Twin: verify state sync, unavailable states and mobile interactions.
+- P1 DevSecOps/QA: Pi deployment design, backup/restore/rollback and pilot acceptance.
+
+## Execution gates
+Before dispatch, record worktree path, task branch, base SHA, mode (read-only or write), and approved tool/credential scope. Read-only review works against a pinned PR SHA without writable credentials. The worker returns its diff and tests; an authorized publisher verifies the branch, allowed paths and diff before pushing only the task feature branch and creating a PR. QA testing and QA review must be distinct sessions; no self-review. A host that cannot guarantee isolation or permissions may only be used for planning with supplied read-only data. See OPERATIONS.md.

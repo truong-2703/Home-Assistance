@@ -6,6 +6,31 @@ on:
   pull_request:
 
 jobs:
+  agent-policy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - run: python tools/validate_agents.py
+      - name: Check PR branch policy
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+        run: |
+          case "$BASE" in
+            develop) [[ "$HEAD" == feature/?* ]] ;;
+            main) [[ "$HEAD" == develop ]] ;;
+            *) echo "Not an integration/release PR" ;;
+          esac
+
   lint:
     runs-on: ubuntu-latest
     steps:
