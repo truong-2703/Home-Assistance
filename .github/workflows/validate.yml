@@ -5,6 +5,9 @@ on:
     branches: [develop, main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   agent-policy:
     runs-on: ubuntu-latest
@@ -19,6 +22,7 @@ jobs:
           python-version: "3.12"
       - run: pip install pyyaml
       - run: python tools/validate_agents.py
+      - run: python -m unittest discover -s agent-runner -p 'test_*.py' -v
       - name: Check PR branch policy
         if: github.event_name == 'pull_request'
         env:
@@ -35,6 +39,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -48,6 +54,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: check_config
         run: |
           docker run --rm -v "$PWD/homeassistant:/config" \
@@ -59,6 +67,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
