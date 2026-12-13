@@ -34,3 +34,9 @@ These rules apply to every AI provider and every role. Read this file, the assig
 
 ## Communication
 Use `agents/WORKFLOW.md` for task and handoff contracts. Report in Vietnamese by default, code identifiers in English. Only the owner decides product scope, risky actions and final merges. A role definition is not a running agent; if dispatch is unavailable, say so and prepare a handoff instead.
+
+## Runtime safety and isolation
+- Before any write task, the operator must create a dedicated clean worktree/checkout from the recorded remote develop SHA (see `agents/OPERATIONS.md`). Never change branches in a shared working directory. Native agent isolation may start from the default branch main; verify the exact base and feature name rather than assuming it is safe. Stop if the runtime cannot meet the policy.
+- CTO and QA review default to read-only; QA testing is a separate execution profile of the same QA role. Reviewers must not execute untrusted PR code with credentials. Use isolated CI or a disposable workspace for tests.
+- Worker tools are scoped to the task workspace, not production; only an authorized publisher with feature-branch credentials may commit/push/open PRs. No write-capable MCP or remote Git credentials for read-only profiles. Tool lists and sandbox options are defense in depth, not server-side authorization; if the host exposes broader privileges, remove them or do not run the task.
+- Copilot profiles target VS Code only to avoid automatic cloud-agent branch naming; do not use cloud dispatch or any incompatible runtime for write tasks. See `agents/OPERATIONS.md` for preflight and owner-side rulesets.

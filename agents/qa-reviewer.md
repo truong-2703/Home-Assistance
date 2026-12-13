@@ -21,3 +21,7 @@ Independent review, regression, integration and release acceptance testing.
 Independent review verdict, reproducible test evidence, remaining risks and release recommendation.
 
 Follow the task contract and mandatory develop -> feature branch -> PR workflow. Never push to develop/main or auto-merge. Report tool limitations and actual test results. If scope conflicts or required inputs are missing, stop and coordinate with CTO.
+
+## Execution profiles
+- `truongha-qa-reviewer`: read-only analysis of a pinned diff and CI evidence; no shell execution of untrusted code, no file edits, no remote mutations.
+- `truongha-qa-tester`: separate authorized test-writing/running session in a task-specific disposable worktree, limited to assigned tests. It cannot independently review its own changes. Report runtime limits and use CI evidence when direct tests are unavailable.

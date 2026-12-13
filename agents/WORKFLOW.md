@@ -24,3 +24,6 @@ CTO first verifies actual develop and plans dependency order. Parallelize only d
 - P1 Core: plan integration of existing multi-site feature through its own reviewed PR, no incidental merge.
 - P1 Twin: verify state sync, unavailable states and mobile interactions.
 - P1 DevSecOps/QA: Pi deployment design, backup/restore/rollback and pilot acceptance.
+
+## Execution gates
+Before dispatch, record worktree path, task branch, base SHA, mode (read-only or write), and approved tool/credential scope. Read-only review works against a pinned PR SHA without writable credentials. The worker returns its diff and tests; an authorized publisher verifies the branch, allowed paths and diff before pushing only the task feature branch and creating a PR. QA testing and QA review must be distinct sessions; no self-review. A host that cannot guarantee isolation or permissions may only be used for planning with supplied read-only data. See OPERATIONS.md.
