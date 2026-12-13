@@ -226,7 +226,7 @@ def smoke(provider, role, base_sha):
 def flush_reports(api, db):
     # A lost POST response may produce a duplicate report, never a duplicate AI run.
     for ident, provider, role, status in db.execute(
-            "SELECT id,provider,role,status FROM jobs WHERE reported=0 AND status!='RUNNING'"):
+            "SELECT id,provider,role,status FROM jobs WHERE reported=0 AND status!='RUNNING' AND role!='draft'"):
         marker = f"<!-- truongha-runner-result:{ident} -->"
         if not any(marker in (c.get("body") or "") and
                    (c.get("user") or {}).get("id") == OWNER_ID for c in api.comments()):

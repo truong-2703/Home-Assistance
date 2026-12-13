@@ -1,0 +1,15 @@
+{
+  "tasks": {
+    "4": {
+      "role": "orchestrator",
+      "write": [
+        "docs/product/roadmap.md"
+      ],
+      "context": [
+        "docs/system-proposal.md",
+        "docs/device-contract.md"
+      ],
+      "depends_on": []
+    }
+  }
+}

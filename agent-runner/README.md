@@ -47,3 +47,6 @@ Offline tests exercise authorization, replay defense, dry-run, fake provider dis
 Next PRs: structured task authorization, dependency gates and worktree manager; isolated writer and QA executions; separate restricted publisher with diff/path/secret checks and feature-only push/PR; reporting and bounded repair loops. These are deliberately disabled in v0, not promised as existing capabilities.
 
 References: https://code.claude.com/docs/en/cli-reference and https://developers.openai.com/codex/cli/reference and https://docs.github.com/en/rest/issues/comments
+
+## Experimental draft pipeline
+See [PIPELINE.md](PIPELINE.md) for the next slice: two separate model invocations and a separate trusted publisher, exact owner-approved scope, draft feature PR, CI and no merge. Default policy enables the roadmap documentation pilot only. The v0 smoke path above is unchanged; real execution and host preflight remain required.
