@@ -60,3 +60,7 @@ Area first, function second. **All technical identifiers in English** (entity id
 - Entities whose id derives from their name (ESPHome nodes, climate, media_player, alarm) get an English name and a Vietnamese `friendly_name` via `homeassistant: customize:` in the package.
 
 Branding: product name is TruongHA, "based on Home Assistant" — never use the Home Assistant name/logo as the product brand.
+
+## Shared AI team and Git policy
+
+Before any task, read `AGENTS.md` and `agents/WORKFLOW.md`; use the appropriate canonical role in `agents/`. Project subagent profiles live in `.claude/agents/`. The owner's mandatory rule is to branch from current remote `develop`, push only to a `feature/` branch, and open a PR to `develop`; never push directly to `develop` or `main`, and never auto-merge.
