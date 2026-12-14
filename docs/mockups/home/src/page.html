@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#211b19">
+  <title>TruongHA · Nhà</title>
+  <style>/* styles */</style>
+</head>
+<body>
+  <div class="wordmark"><i data-icon="brand"></i>TruongHA</div>
+  <div class="tools">
+    <button id="test" aria-label="Thử tình huống" title="Thử tình huống" aria-haspopup="dialog"><i data-icon="alert"></i><span>Thử tình huống</span></button>
+    <div class="views" role="group" aria-label="Giao diện">
+      <button data-view="web">Web</button>
+      <button data-view="phone">Điện thoại</button>
+    </div>
+    <div class="palettes" role="group" aria-label="Bảng màu">
+      <button data-theme="warm">Ấm</button>
+      <button data-theme="brand">TruongHA</button>
+    </div>
+  </div>
+  <main>
+    <div class="aura" aria-hidden="true"></div>
+    <header>
+      <button class="circle" id="back" data-icon="back" aria-label="Quay lại"></button>
+      <div class="room">
+        <h1 tabindex="-1"><span></span><button id="switcher" aria-expanded="false" aria-controls="rooms"></button></h1>
+        <div id="rooms" role="group" aria-label="Chọn phòng" hidden></div>
+        <div class="weather"></div>
+      </div>
+      <button id="tv" class="glass"><i data-icon="tv"></i>TV<i class="switch"></i></button>
+      <button class="circle" id="off" aria-label="Tắt hết thiết bị" title="Tắt hết thiết bị" data-icon="power"></button>
+    </header>
+    <section class="hero" aria-label="Mô hình Phòng khách">
+      <canvas aria-label="Mô hình 3D. Kéo để xoay góc nhìn."></canvas>
+      <div class="fallback" hidden>Trình duyệt không hỗ trợ WebGL 2. Bạn vẫn có thể điều khiển thiết bị.
+        <button id="tvFallback">TV</button>
+      </div>
+      <div id="pins"></div>
+      <button class="circle" id="theme" data-icon="palette" aria-label="Đổi bảng màu"></button>
+    </section>
+    <div class="hint" aria-hidden="true"><i data-icon="orbit"></i>Kéo để xoay</div>
+    <aside id="dashboard" aria-label="Tổng quan căn hộ">
+      <div class="summary">
+        <h1 tabindex="-1"></h1><span id="mode"></span>
+        <div id="stats" class="glass"></div>
+      </div>
+      <div id="notice" role="status" hidden></div>
+      <div id="actions" aria-label="Ngữ cảnh cả nhà" role="group"></div>
+      <div id="list" class="glass"></div>
+      <div id="separate" class="glass"></div>
+    </aside>
+    <div id="tabs" class="glass" role="tablist" aria-label="Điều khiển phòng"></div>
+    <div class="panels">
+      <h2 id="sceneTitle">Ngữ cảnh</h2>
+      <section id="scenes" role="tabpanel" hidden></section>
+      <h2 id="deviceTitle">Thiết bị</h2>
+      <section id="lights" role="tabpanel"></section>
+      <h2 id="plugTitle">Ổ cắm</h2>
+      <section id="plugs" hidden></section>
+      <h2 data-title="heat">Nước nóng</h2>
+      <section id="heat" hidden></section>
+      <h2 data-title="entry">Cửa chính</h2>
+      <section id="entry" hidden>
+        <button class="glass" id="bolt"><i class="disc"></i><span><strong></strong><small></small></span><b></b></button>
+        <div class="glass entry-status"><i data-icon="siren"></i><span>Còi báo động</span><strong id="alarmStatus"></strong></div>
+      </section>
+      <h2 data-title="color">Màu ánh sáng</h2>
+      <section id="color" class="glass" hidden>
+        <div id="swatches" role="group" aria-label="Màu ánh sáng"></div>
+        <input id="hue" type="range" min="0" max="359" aria-label="Sắc độ">
+      </section>
+      <h2 data-title="auto">Tự động hóa</h2>
+      <section id="auto" class="glass" hidden>
+        <button id="automatic"><i data-icon="auto"></i>Đèn tự động<i class="switch"></i></button>
+        <label for="threshold">Bật khi dưới <b></b></label>
+        <input id="threshold" type="range" min="0" max="200" step="5" aria-label="Ngưỡng sáng">
+      </section>
+      <h2 id="sensorTitle">Cảm biến</h2>
+      <section id="sensors" aria-live="polite" hidden></section>
+      <section id="curtain" role="tabpanel" hidden>
+        <div class="window" role="slider" tabindex="0" aria-label="Độ mở rèm" aria-valuemin="0" aria-valuemax="100">
+          <div class="outside"></div>
+          <div class="drape"></div><div class="drape right"></div>
+          <span class="handle"><i data-icon="left"></i><span>Rèm</span><b></b><i data-icon="right"></i></span>
+        </div>
+        <div class="choices">
+          <button class="glass" data-open="100">Mở</button>
+          <button class="glass" data-open="50">Một nửa</button>
+          <button class="glass" data-open="0">Đóng</button>
+        </div>
+      </section>
+      <section id="ac" role="tabpanel" class="glass" hidden>
+        <button id="acPower" aria-label="Điều hòa">
+          <i data-icon="snow"></i><span></span><i class="switch"></i>
+        </button>
+        <div class="degrees">
+          <button class="circle" data-step="-1" data-icon="minus" aria-label="Giảm một độ"></button>
+          <output aria-label="Nhiệt độ đặt"></output>
+          <button class="circle" data-step="1" data-icon="plus" aria-label="Tăng một độ"></button>
+        </div>
+      </section>
+    </div>
+    <section id="page" aria-labelledby="pageTitle" hidden>
+      <button id="warning" hidden><i data-icon="alert"></i><span aria-live="polite"></span><i data-icon="right"></i></button>
+      <div id="scroll"><div id="content">
+        <h1 id="pageTitle" tabindex="-1"></h1>
+        <div id="sheet"></div>
+      </div></div>
+    </section>
+    <nav aria-label="Điều hướng chính"></nav>
+    <div class="toast" role="status"></div>
+  </main>
+  <dialog aria-labelledby="question" aria-describedby="detail">
+    <h2 id="question"></h2>
+    <div id="snapshot" hidden role="img" aria-label="Ảnh giả lập có người ở cửa chính">
+      <svg viewBox="0 0 260 94" aria-hidden="true">
+        <path fill="#594c45" d="M0 0H260V94H0Z"/>
+        <path fill="#928276" d="M0 0H260L187 24H65ZM0 94L65 71H187L260 94Z"/>
+        <path fill="#322e30" d="M65 24H187V71H65Z"/>
+        <path fill="#d9b58a" d="M76 27H97V71H76ZM111 27H132V71H111Z"/>
+        <path fill="#2d2422" d="M19 16L48 24V78L19 89ZM201 23L236 14V88L201 78Z"/>
+        <circle fill="#18171b" cx="161" cy="40" r="14"/>
+        <path fill="#18171b" d="M127 94Q128 51 161 51T195 94Z"/>
+      </svg>
+      <small>Cửa chính · Ảnh giả lập</small>
+    </div>
+    <p id="detail"></p>
+    <div id="options"></div>
+    <button id="cancel">Đóng</button>
+  </dialog>
+  <script>/* app */</script>
+</body>
+</html>
