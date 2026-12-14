@@ -1,5 +1,32 @@
 {
   "name": "Căn hộ nhà anh Minh",
+  "owner": "anh Minh",
+  "tiers": [
+    [
+      50,
+      1984
+    ],
+    [
+      50,
+      2050
+    ],
+    [
+      100,
+      2380
+    ],
+    [
+      100,
+      2998
+    ],
+    [
+      100,
+      3350
+    ],
+    [
+      100000,
+      3460
+    ]
+  ],
   "base": 150,
   "areas": {
     "living_room": {
@@ -118,8 +145,7 @@
       "flash_lights": [
         "light.living_room_main_light",
         "light.hallway_light"
-      ],
-      "camera_image": "/local/camera/person_detected.png"
+      ]
     },
     "night_path": {
       "motion": "binary_sensor.hallway_motion",
@@ -128,6 +154,44 @@
         "light.bathroom_light"
       ],
       "off_after": "00:00:20"
+    },
+    "water_heater": {
+      "switch": "switch.bathroom_water_heater",
+      "at": "06:00"
+    },
+    "morning": {
+      "at": "06:30",
+      "lights": [
+        "light.master_bedroom_ceiling_light"
+      ],
+      "open_curtains": true,
+      "acs_off": [
+        "climate.master_bedroom_ac",
+        "climate.kids_room_ac"
+      ],
+      "outdoor_temperature": "sensor.outdoor_temperature"
+    },
+    "precool": {
+      "ac": "climate.living_room_ac",
+      "temperature": 25,
+      "distance_km": 2,
+      "temperature_sensor": "sensor.living_room_temperature"
+    },
+    "arrive_home": {
+      "lights_when_dark": [
+        "light.hallway_light",
+        "light.living_room_main_light"
+      ],
+      "temperature_sensor": "sensor.living_room_temperature"
+    },
+    "temp_code": true,
+    "safety": {
+      "smoke": [
+        "binary_sensor.kitchen_smoke"
+      ],
+      "gas": [
+        "binary_sensor.kitchen_gas"
+      ]
     }
   },
   "devices": {

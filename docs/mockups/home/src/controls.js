@@ -32,14 +32,18 @@ function gesture(el,move,finish=()=>{}) {
     skip=false;
   },true);
 }
-function keyboardSlider(el,key) {
+function keyboardSlider(el,key,id) {
   el.onkeydown=e=>{
     if(key==='curtain'&&current()!==living)return;
-    const value=local()[key];
+    const value=id?state[id]:local()[key];
     const n={ArrowLeft:value-1,ArrowRight:value+1,ArrowDown:value-1,ArrowUp:value+1,
       PageDown:value-10,PageUp:value+10,Home:0,End:100}[e.key];
-    if(n!==undefined){e.preventDefault();setLocal({[key]:n})}
-    else if(e.key===' '||e.key==='Enter'){e.preventDefault();toggle(key)}
+    const next=e.key===' '||e.key==='Enter'?!value:n;
+    if(next===undefined)return;
+    e.preventDefault();
+    if(id)setState({[id]:next});
+    else if(typeof next==='boolean')toggle(key);
+    else setLocal({[key]:next});
   };
 }
 
@@ -110,14 +114,17 @@ function sceneButtons(labels,group){
     `<button class="glass" data-${group}="${key}"><i class="disc">${icon(key==='off'?'power':key)}</i>
      <strong>${label}</strong><i class="check">${icon('check')}</i></button>`).join('');
 }
+function dimmerControl(name){
+  return `<div class="dimmer" role="slider" aria-label="Độ sáng ${name}" tabindex="0"
+    aria-valuemin="0" aria-valuemax="100"><i class="track"><i></i></i><b></b></div>`;
+}
 function tile(room,key){
   const name=deviceName(room,key),dimmer=room.lamps.includes(key);
   const label=room.plugs?.includes(key)?name.replace('Ổ cắm ấm','Ấm').replace('Ổ cắm nồi','Nồi'):name;
   return `<div class="tile glass ${dimmer?'':'binary'}" id="${key}">
     <button aria-label="${name}"><i class="disc">${icon(key)}</i><i class="switch"></i>
     <strong>${label}</strong>${dimmer?'':'<small></small>'}</button>
-    ${dimmer?`<div class="dimmer" role="slider" aria-label="Độ sáng ${name}" tabindex="0"
-      aria-valuemin="0" aria-valuemax="100"><i class="track"><i></i></i><b></b></div>`:''}</div>`;
+    ${dimmer?dimmerControl(name):''}</div>`;
 }
 function bindTile(key){
   const el=$('#'+key);
@@ -307,8 +314,9 @@ function updateDashboard(){
   const notice=$('#notice');
   notice.hidden=!(alert||intruder||away||unlocked);
   notice.classList.toggle('danger',alert||intruder);
-  const message=alert?icon('alert')+'Bếp · Cảnh báo '+hazardLabel().toLowerCase()+(state[lockId]?' · Đã khóa':' · Đã mở khóa'):
-    intruder?'<button>Cửa chính · Tắt báo động'+icon('right')+'</button>':
+  const kitchenAlert=alert?'Bếp · Cảnh báo '+hazardLabel().toLowerCase()+(state[lockId]?' · Đã khóa':' · Đã mở khóa'):'';
+  const message=intruder?'<button>'+(alert?kitchenAlert+' · ':'')+'Cửa chính · Tắt báo động an ninh'+icon('right')+'</button>':
+    alert?icon('alert')+kitchenAlert:
     away||unlocked?'<button>'+(away?'Ổ cắm bếp vẫn bật':'Cửa chính chưa khóa')+icon('right')+'</button>':'';
   // Keep keyboard focus on the action during flash and sensor updates.
   if(notice.dataset.message!==message){

@@ -30,7 +30,7 @@ Thông phòng khách phía Bắc, cửa sổ Tây 1,4. Quầy chữ L, chậu r�
 
 ## Nhà tắm · 3,4 × 3,7
 Cửa Bắc 0,8 và cửa sổ Nam 0,7. Lavabo, bồn cầu, vách tắm, máy giặt, thảm.
-- `light.bathroom_light` Đèn 9 W, `switch.bathroom_water_heater` Bình nóng lạnh bật/tắt 2.500 W, lịch bật 06:00 trong demo gốc. Đèn báo màu cam cho biết bình đang có điện. Mẫu không chạy lịch.
+- `light.bathroom_light` Đèn 9 W, `switch.bathroom_water_heater` Bình nóng lạnh bật/tắt 2.500 W, lịch bật 06:00 trong demo gốc. Đèn báo màu cam cho biết bình đang có điện. Mẫu chỉ chạy lịch khi bấm thử.
 
 ## Hành lang và sảnh · 3,4 × 1,2 và 1,6 × 3,7
 Hai dải sàn đá chỉ chạm nhau ở góc. Bản cắt giữ 1,2 × 1,6 m sàn gỗ phòng khách để thấy đoạn nối. Thông hai phòng ngủ và nhà tắm. Cửa chính Nam 1. Tủ giày, thảm và cây.
@@ -46,6 +46,19 @@ Demo không có mặt bằng phòng trọ. Bố trí 3,94 × 3,08 m do người 
 - `input_boolean.rental_room_auto_light` Đèn tự động và `input_number.rental_room_lux_threshold` Ngưỡng lux (30). Khoảng 0–200 lx, bước 5 lx. Khởi đầu buổi tối, tự động bật, phòng có người, 8 lx, LED sáng 80%.
 - Vào phòng đặt 8 lx. Chỉ bật LED đang tắt khi có người, bật tự động và dưới ngưỡng hoặc mất số đo. Từ 22:30 đến trước 06:00 theo giờ máy, LED tăng dần lên 10% RGB (255,120,30) trong 2 giây. Các giờ khác tăng lên 80% RGB (255,200,140) trong 1 giây.
 - Thử tối dần tắt LED, đặt 250 lx và có người, 2 giây sau giảm còn 15 lx. Cần dưới ngưỡng 1 phút. Khi vắng liên tục 3 phút và tự động còn bật, LED tắt dần trong 3 giây. Đổi ngưỡng hay công tắc tự động không tự kích hoạt đèn.
+
+## Bốn tab chính
+
+| Tab | Hệ thống hiện có | Riêng bản mẫu |
+| --- | --- | --- |
+| Thiết bị | Điều khiển theo phòng, an ninh và đèn tự động phòng trọ | Gom 35 mục ở 7 khu vực, gồm camera, an ninh và hai cài đặt phòng trọ. Lọc theo loại, kéo chỉnh sáng đèn căn hộ. |
+| Năng lượng | Ước tính công suất, lịch sử một giờ và hóa đơn minh họa trong demo | Biểu đồ 24 giờ cố định, tính theo tải và thời lượng dùng giả định trong ngày demo. Tắt từng tải ngay trên danh sách. |
+| Lịch | Tự chạy theo giờ và điều kiện của hồ sơ. Phòng trọ có công tắc tự động. | Chủ nhà sửa giờ, bật/tắt lịch và chạy thử trong ứng dụng. Thử bình nóng lạnh có thêm thông báo. |
+| Tôi | Demo có một người dùng mã tạm, kiểm tra khung giờ và gửi thông báo. | Sửa mã 4–8 số, thử vào và ra, lưu 30 thông báo trong phiên. Chưa cấp quyền riêng cho nhiều người hoặc ghi mã vào khóa thật. |
+
+Mã tạm tính cả phút đầu và phút cuối, không kích hoạt Về nhà. Bản mẫu mở cửa ngay và đóng sau 3 giây. Khi khách ra về, cửa khóa lại và an ninh theo chế độ nhà hiện tại. Chọn lại chế độ nhà kết thúc lượt khách đang mô phỏng.
+
+Chủ nhà mở khóa khi Đi vắng, điện thoại cách nhà dưới 0,5 km và không có cảnh báo mới kích hoạt Về nhà. Từ 18:00 đến trước 06:00 bật thêm đèn hành lang và đèn chính phòng khách. Bản mẫu ưu tiên cảnh báo đang hoạt động, kể cả khi thử mã tạm hoặc Chào buổi sáng. Đây là quy tắc riêng của bản mẫu, các luồng YAML tương ứng vẫn có bước tắt an ninh.
 
 ## Phạm vi và điểm dễ nhầm
 - `input_select.home_mode` Chế độ nhà, `alarm_control_panel.apartment_security` An ninh, `sensor.outdoor_temperature` Nhiệt độ ngoài trời 27 °C. `sensor.apartment_power` Công suất ước tính từ 150 W nền cộng tải bật, điều hòa nghỉ máy nén tính quạt 40 W. Phòng trọ không cộng vào căn hộ.

@@ -10,7 +10,7 @@ let pins={},renderer,frame={},raf=0,lastTime=0,dragging=false,toastTimer;
 let airStart=0,airUntil=0,flowing=false;
 const lastTab={};
 
-function toast(message='Chưa có trong bản mẫu',duration=2100){
+function toast(message,duration=2100){
   const el=$('.toast');
   el.textContent=message;
   el.classList.add('show');
@@ -126,8 +126,8 @@ function syncLayout(){
   }
   const target=web?$('.tools'):$('.hero');
   if($('#test').parentElement!==target)target.prepend($('#test'));
-  $('#tabs').hidden=web||home;
-  if(home)return;
+  $('#tabs').hidden=web||home||ui.page!=='nha';
+  if(home||ui.page!=='nha')return;
   for(const [key,label] of Object.entries(tabLabels)){
     const panel=$('#'+key),btn=$('#tab-'+key),active=ui.tab===key;
     panel.hidden=!btn||(!web&&!active);
@@ -151,11 +151,16 @@ function syncUI(){
   $('meta[name="theme-color"]').content=ui.theme==='brand'?'#102420':'#211b19';
   for(const el of all('.palettes button'))pressed(el,ui.theme===el.dataset.theme);
   $('#theme').setAttribute('aria-label',ui.theme==='brand'?'Đổi sang bảng màu Ấm':'Đổi sang bảng màu TruongHA');
-  const alert=hazards().length>0||state[securityId]==='triggered',label=hazardLabel()||'Cửa chính';
+  const alert=alertActive(),label=hazardLabel()||'Cửa chính';
   $('#test').classList.toggle('danger',alert);
   $('#test span').textContent=alert?'Cảnh báo · '+label:'Thử tình huống';
   $('#test').title=$('#test span').textContent;
   $('#test').setAttribute('aria-label',$('#test').title+(alert?' · Thử tình huống':''));
+  updateBadge();
+  if(ui.page!=='nha'){
+    updatePage();
+    return;
+  }
   if(room===overview)updateDashboard();
   else updateControls(room);
   const v=local();
@@ -165,11 +170,11 @@ function syncUI(){
   schedule();
 }
 function schedule(){
-  if(!raf&&!document.hidden)raf=requestAnimationFrame(draw);
+  if(ui.page==='nha'&&!raf&&!document.hidden)raf=requestAnimationFrame(draw);
 }
 function draw(time){
   raf=0;
-  if(document.hidden)return;
+  if(document.hidden||ui.page!=='nha')return;
   let busy=false;
   const dt=lastTime?clamp(time-lastTime,1,54):16;
   lastTime=time;
@@ -235,7 +240,8 @@ function setState(patch={}){
   patchEntities(patch);
   if(Object.hasOwn(presets,patch.scene))livingScene(patch.scene);
   if(patch.scene===null)ui.scene=null;
-  const action=Object.hasOwn(homeScenes,patch.homeScene)?patch.homeScene:null;
+  const action=Object.hasOwn(homeScenes,patch.homeScene)&&!alertActive()?patch.homeScene:null;
+  if(patch.homeScene&&alertActive())toast(alertMessage);
   if(action)homeScene(action);
   if(['warm','brand'].includes(patch.theme))ui.theme=patch.theme;
   if(['phone','web'].includes(patch.view))ui.view=patch.view;
@@ -258,17 +264,39 @@ function toggle(key){
   const value=local()[key];
   setLocal({[key]:!value});
 }
-function mount(room,initial=false){
-  if(!initial&&room===current())return;
+function mount(room,initial=false,page='nha'){
+  if(!initial&&room===current()&&ui.page===page)return;
   if(current().groups)lastTab[ui.room]=ui.tab;
+  ui.page=page;
   ui.room=room.id;ui.tab=lastTab[room.id]||'lights';
   showRooms(false);
   if($('dialog').open)$('dialog').close();
   $('.toast').classList.remove('show');
   frame={};flowing=false;dragging=false;
   Object.assign(motion,{turn:0,tilt:0,x:0,y:0});
-  setupControls(room);syncLayout();syncUI();
-  if(!initial){
+  const model=page==='nha';
+  clearTimeout(clockTimer);
+  refreshPage=null;
+  $('#sheet').replaceChildren();
+  $('#page').hidden=model;
+  $('.hero').hidden=$('.hint').hidden=!model;
+  document.body.dataset.page=page;
+  selectNav(page);
+  if(model){
+    setupControls(room);
+    if(renderer===undefined)enableRenderer();
+  }else{
+    if(raf)cancelAnimationFrame(raf);
+    raf=lastTime=0;
+    delete document.body.dataset.room;
+    $('header').hidden=$('.panels').hidden=$('#dashboard').hidden=true;
+    setupPage(page);
+  }
+  syncLayout();syncUI();
+  if(!model){
+    $('#scroll').scrollTop=0;
+    $('#pageTitle').focus({preventScroll:true});
+  }else if(!initial){
     const title=room===overview?$('#dashboard h1'):document.body.classList.contains('web')?$('#switcher'):$('header h1');
     title.focus({preventScroll:true});
     if(!reduced.matches&&$('.hero').animate)
@@ -281,25 +309,27 @@ function resolveRoom(id){
     (key==='phong-master'||key==='master'?master:overview);
 }
 function openRoom(id){
-  const room=resolveRoom(id);
-  if(room===current()){
-    if(room===overview)$('#dashboard').scrollTop=0;
+  const {room,page}=destination(id);
+  if(room===current()&&page===ui.page){
+    if(page!=='nha')$('#scroll').scrollTop=0;
+    else if(room===overview)$('#dashboard').scrollTop=0;
     return;
   }
-  location.hash=room.id;
-  mount(room);
+  location.hash=page==='nha'?room.id:page;
+  mount(room,false,page);
 }
 function route(initial=false){
-  const room=resolveRoom(location.hash);
-  mount(room,initial);
+  const {room,page}=destination(location.hash);
+  mount(room,initial,page);
 }
 
 for(const el of all('[data-icon]'))el.innerHTML=icon(el.dataset.icon);
-for(const [key,label] of Object.entries({home:'Nhà',devices:'Thiết bị',energy:'Năng lượng',calendar:'Lịch',me:'Tôi'})){
+for(const [page,{key,label}] of Object.entries(navigation)){
   $('nav').insertAdjacentHTML('beforeend',`<button id="${key}" aria-label="${label}">${icon(key)}${label}</button>`);
+  $('#'+key).onclick=()=>openRoom(page);
 }
-$('#home').setAttribute('aria-current','page');
-for(const el of all('nav button'))el.onclick=()=>el.id==='home'?openRoom('nha'):toast();
+$('#me').insertAdjacentHTML('beforeend','<b id="badge" hidden></b>');
+$('#warning').onclick=()=>openRoom('nha');
 $('#switcher').onclick=()=>showRooms($('#rooms').hidden);
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!$('#rooms').hidden){showRooms(false);$('#switcher').focus()}
@@ -341,10 +371,16 @@ canvas.onclick=e=>{
   }
 };
 canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();unavailable('WebGL')});
-canvas.addEventListener('webglcontextrestored',enableRenderer);
+canvas.addEventListener('webglcontextrestored',()=>{
+  renderer=undefined;
+  if(ui.page==='nha')enableRenderer();
+});
 window.addEventListener('hashchange',()=>route());
 window.addEventListener('resize',schedule);
-document.addEventListener('visibilitychange',schedule);
+document.addEventListener('visibilitychange',()=>{
+  if(ui.page==='nha')schedule();
+  else if(!document.hidden)syncUI();
+});
 for(const media of [tablet,wide,sideways])media.addEventListener('change',()=>{syncLayout();schedule()});
 quietMotion=reduced.matches;
 reduced.addEventListener('change',()=>{quietMotion=reduced.matches;schedule()});
@@ -352,6 +388,5 @@ new ResizeObserver(schedule).observe($('.hero'));
 startEvening();
 setupDashboard();
 route(true);
-enableRenderer();
 window.__home={getState,setState,open:openRoom,
-  renderInfo:()=>({...renderer?.info()||{webgl:false,frames:0},room:ui.room,idle:!raf,reducedMotion:reduced.matches})};
+  renderInfo:()=>({...renderer?.info()||{webgl:false,frames:0},room:ui.room,page:ui.page,idle:!raf,reducedMotion:reduced.matches})};

@@ -895,6 +895,211 @@ body[data-theme] .pin.dimmable.faint span { color:#fffaf2 }
 #snapshot { position:relative; margin:12px auto; overflow:hidden; border-radius:14px }
 #snapshot svg { display:block; width:100%; height:auto; stroke:none }
 #snapshot small { position:absolute; left:8px; bottom:6px; border-radius:8px; font-size:11px; background:#161313cf; padding:4px 8px }
+
+/* The scrollport is independent of both the rail and the warning. */
+body:not(.web):not(.sideways)[data-page]:not([data-page=nha]) main {
+  grid-template-rows:minmax(0,1fr) 74px;
+}
+body.web[data-page]:not([data-page=nha]) main {
+  grid-template:"nav page" minmax(0,1fr) / var(--rail) minmax(0,1fr);
+}
+body.sideways[data-page]:not([data-page=nha]) main {
+  grid-template:"nav page" minmax(0,1fr) / 48px minmax(0,1fr);
+}
+body[data-page]:not([data-page=nha]) .aura::before { opacity:.54 }
+body[data-page]:not([data-page=nha]) .aura::after { opacity:0 }
+:is(.web,.sideways) #page { grid-area:page }
+#page {
+  display:flex; flex-direction:column; min-width:0; min-height:0;
+  font-size:14px; line-height:1.45; overflow-wrap:anywhere;
+}
+#scroll {
+  container-type:inline-size; min-height:0; overflow:auto; overscroll-behavior:contain;
+  scrollbar-width:thin; scrollbar-color:var(--border) transparent; overflow-anchor:none;
+}
+body:not(.web) #scroll,#page .filters { scrollbar-width:none }
+body:not(.web) #scroll::-webkit-scrollbar,#page .filters::-webkit-scrollbar { display:none }
+body:not(.web) #scroll { mask-image:linear-gradient(black calc(100% - 16px),transparent) }
+.web #scroll::-webkit-scrollbar { width:5px }
+.web #scroll::-webkit-scrollbar-thumb { background:var(--border); border-radius:5px }
+#content,#warning { width:100%; max-width:1190px; margin-inline:auto }
+#content {
+  --pad:15px; --space-y:13px;
+  padding:19px 1px 24px;
+}
+.web #content { padding:3px 10px 20px }
+.sideways #content { padding:6px 12px 16px }
+#warning {
+  flex:none; margin-block:5px; background:#782c28; border:1px solid #ffa08988;
+  color:#fff2ed; font-weight:620; padding:6px 12px;
+}
+#warning span { flex:1 }
+#warning svg { width:19px }
+#me { position:relative }
+#badge {
+  position:absolute; left:54%; top:1px; min-width:19px; padding:1px 5px;
+  font-size:11px; line-height:16px; color:var(--ink); background:var(--primary);
+  border-radius:20px; box-shadow:0 0 0 2px var(--top);
+}
+body:not(.web) #badge { left:calc(50% + 12px); top:0; min-width:16px; padding:0 3px; font-size:10px }
+body.sideways #badge { left:auto; right:-3px; top:-3px }
+body.sideways #me:has(#badge:not([hidden])) svg { transform:translate(-3px,4px) }
+:is(h1,h2)[tabindex="-1"]:focus { outline:none }
+#pageTitle { margin:0 0 13px; width:fit-content; border-radius:8px }
+#page h2,#page h3 { display:block; margin:0; font-weight:640; line-height:1.28; letter-spacing:-.4px }
+#page h2 { font-size:19px }
+#page h3 { font-size:16px }
+#page small,#page p,#page ul { font-size:13px; color:var(--dim); line-height:1.52 }
+#page p { margin:8px 0 0 }
+#page ul { margin:9px 0 0; padding-left:19px }
+#page li+li { margin-top:5px }
+#page button { font-size:14px; font-weight:580 }
+#page .action,#colors button[aria-pressed=true],#page .filters [aria-pressed=true] {
+  background:rgba(var(--rgb),.13); box-shadow:inset 0 0 0 1px rgba(var(--rgb),.24);
+  color:var(--primary);
+}
+#page .action { padding:6px 13px }
+#page [aria-disabled=true] { color:var(--dim); background:var(--line); box-shadow:none }
+#page .between,#page .actions { display:flex; gap:9px; align-items:center; justify-content:space-between }
+#page .between :is(h2,h3) { flex:1 }
+#page .between small { font-size:12px; flex:none }
+#page .actions>* { flex:1; min-width:0 }
+#page .stack,#page .columns,#groups,.rules,#timeline { display:grid; align-items:start; gap:var(--space-y); grid-template-columns:minmax(0,1fr) }
+#page .card { padding:var(--pad); margin:0; min-width:0 }
+#page .featured {
+  border-color:rgba(var(--rgb),.35);
+  background:radial-gradient(ellipse at 0 0,rgba(var(--rgb),.24),transparent 81%),
+    repeating-radial-gradient(circle at 104% -72%,transparent 0 22px,rgba(var(--rgb),.065) 23px,transparent 24px 32px),var(--glass);
+}
+#page .disc { width:36px; height:36px; flex:none }
+#page .disc svg { width:21px; height:21px }
+#page .featured .disc,#page .rules .disc { background:rgba(var(--rgb),.14); color:var(--primary) }
+#page .featured .disc { background:var(--primary); color:var(--ink); width:44px; height:44px }
+#page .featured strong { display:block; margin-top:7px }
+#page .filters {
+  display:flex; gap:7px; overflow-x:auto; padding:2px 0; margin:11px 0 16px;
+  padding-right:20px; scroll-padding-right:20px;
+  mask-image:linear-gradient(to right,black calc(100% - 20px),transparent);
+}
+#page .filters button { flex:none; padding:0 14px; font-size:13px; white-space:nowrap }
+#page .filters button:focus-visible { outline-offset:-4px }
+#count { color:var(--dim); font-size:13px; font-weight:540 }
+#page #groups h2 button { width:100%; justify-content:flex-start; font-size:17px; padding:10px var(--pad); gap:8px }
+#groups h2 svg:first-child { color:var(--primary) }
+#groups h2 svg:last-child { margin-left:auto; width:17px; color:var(--dim) }
+#groups section { padding:4px 0 7px; min-width:0 }
+#groups section:last-child { border-style:dashed }
+#page .row { display:flex; align-items:center; padding:10px var(--pad); gap:10px; min-height:60px }
+#page .device { flex-wrap:wrap; row-gap:0; padding-block:7px }
+#page .row strong { font-size:15px }
+#page .row span { min-width:0 }
+#page .row small { font-size:12.5px }
+#page .row.danger small { color:inherit }
+#page .device:first-of-type { border-top:1px solid var(--line); border-radius:0 }
+#page .device .adjust { display:flex; align-items:center; flex:none }
+#page .adjust>button:not(.toggle) { background:var(--line); margin-right:2px }
+#page .device .adjust .action { white-space:nowrap }
+#page .adjust svg { width:17px }
+#page .device .dimmer {
+  position:static; flex:0 0 100%; padding:0 4px 0 46px; touch-action:pan-y;
+}
+#page input { accent-color:var(--primary); min-width:0; min-height:44px; font:inherit; margin:0 }
+#page input[type=range] { width:100px }
+#page form { display:grid; gap:10px; margin-top:10px }
+#page label { display:grid; gap:5px; color:var(--dim); font-size:13px }
+#page form input {
+  width:100%; padding:8px; background:#100e113d; color:#fff; font-size:16px;
+  border:1px solid var(--border); border-radius:12px; user-select:text; -webkit-user-select:text;
+}
+#page [role=alert] { color:#ffb5a6 }
+#page [role=alert]:empty { display:none }
+#now { font-size:42px; font-weight:640; line-height:1.12; letter-spacing:-1.7px }
+#loads { display:flex; flex-direction:column; margin-top:10px; gap:10px }
+.load { display:grid; grid-template-columns:minmax(0,1fr) auto 48px; gap:3px 9px; align-items:center; font-size:13px; min-height:44px }
+.load b { white-space:nowrap; font-weight:620 }
+#page .load button { padding:0; font-size:13px }
+.load>div { grid-area:2/1/3/-1; background:var(--line); border-radius:6px }
+.load i { display:block; height:7px; min-width:2px; border-radius:6px; background:var(--primary) }
+.plot { margin-top:41px; display:grid; grid-template-columns:auto minmax(0,1fr); gap:5px 9px; color:var(--dim); font-size:12px }
+.scale,.ticks { display:flex; justify-content:space-between }
+.scale { flex-direction:column; text-align:right; margin-block:-8px }
+.ticks { grid-column:2 }
+#hours {
+  position:relative; display:grid; align-items:end; grid-template-columns:repeat(24,minmax(0,1fr));
+  height:136px; gap:2px; border-bottom:1px solid var(--border);
+  background:linear-gradient(var(--line) 1px,transparent 1px) 0 0 / 100% 50%;
+  cursor:crosshair; touch-action:pan-y;
+}
+#hours i { background:var(--primary); border-radius:4px 4px 0 0; opacity:.77; width:100% }
+#hours i.selected { opacity:1; outline:1px solid white }
+#hours:has(.selected) i:not(.selected) { opacity:.46 }
+#page #tip {
+  position:absolute; top:-33px; width:134px; margin-left:-67px; padding:4px;
+  background:var(--base); border:1px solid var(--border); color:#fff; text-align:center; border-radius:10px; pointer-events:none;
+}
+#page summary { min-height:44px; cursor:pointer; padding:12px 0 8px; font-weight:580 }
+#page table { width:100%; border-collapse:collapse; text-align:left }
+#page th,#page td { padding:6px; border-bottom:1px solid var(--line); font-weight:500 }
+#page tr>*:last-child { text-align:right }
+.bill,.saving { display:flex; gap:10px; align-items:center; padding-block:11px; font-size:13px }
+.bill { border-bottom:1px solid var(--line) }
+.bill span { flex:1 }
+.bill b { font-weight:590; white-space:nowrap }
+.bill b:last-child { min-width:83px; text-align:right }
+.saving { justify-content:space-between; flex-wrap:wrap; color:var(--primary) }
+#page small+h3 { margin-top:14px }
+#page .calendar { margin-top:17px }
+#page .calendar section>h2 { margin:0 0 12px 2px }
+#timeline,#log { list-style:none; padding:0; margin:0 }
+#timeline { position:relative }
+#timeline::before { content:""; position:absolute; left:7px; top:11px; bottom:0; width:1px; background:var(--border) }
+#timeline li { position:relative; padding-left:23px }
+.when { display:flex; align-items:center; gap:10px; margin-bottom:7px; font-size:16px; font-weight:630 }
+.when::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--dim); position:absolute; left:3px }
+.when b { font-size:12px; font-weight:600 }
+.upcoming .when { color:var(--primary) }
+.upcoming .when::before { background:var(--primary); box-shadow:0 0 0 5px rgba(var(--rgb),.17) }
+.upcoming .card { border-color:rgba(var(--rgb),.48) }
+#page .calendar .actions,#page .calendar p+button,#pass .actions,#colors,#depart { margin-top:12px }
+#page .rules .between { min-height:44px }
+#page .rules p { margin-top:5px }
+#pass { margin-top:10px }
+#pass .between { margin-top:5px }
+#window { flex:none; color:var(--dim) }
+#digits { font-size:22px; letter-spacing:2px }
+#colors { background:#100e1133; padding:4px; border-radius:20px }
+#colors button::before { content:""; width:10px; height:10px; background:#ffbf7b; border-radius:50% }
+#colors button+button::before { background:#2bb596 }
+#page #log .row { padding-inline:0; align-items:flex-start; padding-block:15px }
+#log .critical .disc,#log .warning .disc { color:#ffb5a6; background:#fe7e6929 }
+#log .success .disc { color:#94e2bd; background:#5cc09420 }
+#page .muted { border-top:1px solid var(--line); padding-top:14px; margin-top:17px }
+@container (min-width:550px) {
+  #content { --pad:17px; --space-y:16px }
+  .rules { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #page .rules article { height:100% }
+  #page .device .dimmer { flex:0 0 36%; padding:0 6px; order:1 }
+  #page .device:has(.dimmer) .adjust { order:2 }
+}
+@container (min-width:660px) {
+  #page .columns { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #groups { display:block; column-count:2; column-gap:var(--space-y) }
+  #groups section { break-inside:avoid; margin-bottom:var(--space-y) }
+  #page .device .dimmer { flex:0 0 100%; padding:0 4px 0 46px; order:3 }
+  .rules { grid-template-columns:minmax(0,1fr) }
+  #page .calendar { grid-template-columns:minmax(0,.94fr) minmax(0,1fr) }
+  #page .filters { flex-wrap:wrap; padding-right:0; mask-image:none }
+}
+@container (min-width:960px) {
+  #content { --pad:20px; --space-y:20px }
+  #page .calendar { grid-template-columns:minmax(0,2fr) minmax(0,3fr) }
+  .rules { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #page .device .dimmer { flex:0 0 32%; padding:0 5px; order:1 }
+  #page .row strong { font-size:16px }
+  #page .row small,#page p,#page ul,.load,.bill { font-size:14px }
+  #page h2 { font-size:21px }
+  #now { font-size:54px }
+}
 </style>
 </head>
 <body>
@@ -992,6 +1197,13 @@ body[data-theme] .pin.dimmable.faint span { color:#fffaf2 }
         </div>
       </section>
     </div>
+    <section id="page" aria-labelledby="pageTitle" hidden>
+      <button id="warning" hidden><i data-icon="alert"></i><span aria-live="polite"></span><i data-icon="right"></i></button>
+      <div id="scroll"><div id="content">
+        <h1 id="pageTitle" tabindex="-1"></h1>
+        <div id="sheet"></div>
+      </div></div>
+    </section>
     <nav aria-label="Điều hướng chính"></nav>
     <div class="toast" role="status"></div>
   </main>
@@ -2788,8 +3000,10 @@ const BUILDERS = {
 // ---------------------------------------------------------------- tường
 
 return {BUILDERS, MAT};})();
-const MODEL = {"name": "Căn hộ nhà anh Minh", "base": 150, "areas": {"living_room": {"name": "Phòng khách", "floor": "wood", "rects": [[-6, -4.5, -0.8, 0.8]]}, "master_bedroom": {"name": "Phòng ngủ master", "floor": "wood", "rects": [[-0.8, -4.5, 6, -0.4]]}, "kids_room": {"name": "Phòng bé", "floor": "wood_light", "rects": [[2.6, -0.4, 6, 4.5]]}, "kitchen": {"name": "Bếp", "floor": "tile", "rects": [[-6, 0.8, -2.4, 4.5]]}, "bathroom": {"name": "Nhà tắm", "floor": "tile_small", "rects": [[-0.8, 0.8, 2.6, 4.5]]}, "hallway": {"name": "Hành lang", "floor": "stone", "rects": [[-0.8, -0.4, 2.6, 0.8], [-2.4, 0.8, -0.8, 4.5]]}}, "features": {"movie": {"lights_off": ["light.living_room_main_light"], "lights_on": ["light.living_room_accent_light"], "curtains": ["cover.living_room_curtain"], "tv": "media_player.living_room_tv"}, "leave_home": {"turn_off": ["media_player.living_room_tv", "switch.bathroom_water_heater"], "ask_before_off": ["switch.kitchen_kettle_plug", "switch.kitchen_rice_cooker_plug"]}, "bedtime": {"acs_sleep": ["climate.master_bedroom_ac", "climate.kids_room_ac"], "tv": "media_player.living_room_tv"}, "security": {"lock": "lock.front_door_lock", "door": "binary_sensor.front_door_contact", "siren": "switch.apartment_siren", "flash_lights": ["light.living_room_main_light", "light.hallway_light"], "camera_image": "/local/camera/person_detected.png"}, "night_path": {"motion": "binary_sensor.hallway_motion", "lights": ["light.hallway_light", "light.bathroom_light"], "off_after": "00:00:20"}}, "devices": {"light.living_room_main_light": {"name": "Đèn chính", "watts": 18, "twin": {"x": -3.4, "z": -2}}, "light.living_room_accent_light": {"name": "Đèn trang trí", "watts": 12, "twin": {"wall": "e", "x": -0.8, "z": -2, "w": 2.4}}, "cover.living_room_curtain": {"name": "Rèm", "twin": {"wall": "n", "x": -3.4, "z": -4.5, "w": 3}}, "sensor.living_room_temperature": {"name": "Nhiệt độ", "initial": 29}, "sensor.living_room_humidity": {"name": "Độ ẩm", "initial": 68}, "climate.living_room_ac": {"name": "Điều hòa", "watts": 1100, "fan_watts": 40, "temperature_sensor": "sensor.living_room_temperature", "target_temp": 25, "twin": {"wall": "w", "x": -6, "z": -2.4}}, "media_player.living_room_tv": {"name": "TV", "watts": 120, "twin": {"wall": "e", "x": -0.8, "z": -2, "w": 1.4}}, "light.master_bedroom_ceiling_light": {"name": "Đèn trần", "watts": 15, "twin": {"x": 2.4, "z": -2.5}}, "light.master_bedroom_night_light": {"name": "Đèn ngủ", "watts": 6, "twin": {"x": 5.65, "z": -3.75}}, "cover.master_bedroom_curtain": {"name": "Rèm", "twin": {"wall": "n", "x": 2.6, "z": -4.5, "w": 2.4}}, "sensor.master_bedroom_temperature": {"name": "Nhiệt độ", "initial": 26.5}, "climate.master_bedroom_ac": {"name": "Điều hòa", "watts": 800, "fan_watts": 40, "temperature_sensor": "sensor.master_bedroom_temperature", "target_temp": 26, "twin": {"wall": "n", "x": 5, "z": -4.5}}, "light.kids_room_light": {"name": "Đèn", "watts": 15, "twin": {"x": 4.3, "z": 2.1}}, "sensor.kids_room_temperature": {"name": "Nhiệt độ", "initial": 26.5}, "climate.kids_room_ac": {"name": "Điều hòa", "watts": 800, "fan_watts": 40, "temperature_sensor": "sensor.kids_room_temperature", "target_temp": 26, "twin": {"wall": "n", "x": 4, "z": -0.4}}, "light.kitchen_light": {"name": "Đèn", "watts": 12, "twin": {"x": -4.2, "z": 2.5}}, "switch.kitchen_kettle_plug": {"name": "Ổ cắm ấm siêu tốc", "watts": 1800, "twin": {"x": -4.3, "z": 4.12, "y": 0.9}}, "switch.kitchen_rice_cooker_plug": {"name": "Ổ cắm nồi cơm", "watts": 650, "twin": {"x": -3.6, "z": 4.12, "y": 0.9}}, "binary_sensor.kitchen_smoke": {"name": "Khói", "sim_initial": false, "twin": {"x": -4.2, "z": 1.4}}, "binary_sensor.kitchen_gas": {"name": "Gas", "sim_initial": false, "twin": {"x": -5.8, "z": 4.25, "y": 0.3}}, "light.bathroom_light": {"name": "Đèn", "watts": 9, "twin": {"x": 0.9, "z": 2.7}}, "switch.bathroom_water_heater": {"name": "Bình nóng lạnh", "watts": 2500, "twin": {"wall": "e", "x": 2.6, "z": 3.7}}, "light.hallway_light": {"name": "Đèn", "watts": 9, "twin": {"x": 0.9, "z": 0.2}}, "binary_sensor.hallway_motion": {"name": "Chuyển động", "sim_initial": false, "twin": {"x": 1.9, "z": 0.2}}, "lock.front_door_lock": {"name": "Khóa", "sim_initial": true, "twin": {"wall": "s", "x": -1.6, "z": 4.5, "w": 1}}, "binary_sensor.front_door_contact": {"name": "Cảm biến cửa", "sim_initial": false}, "switch.apartment_siren": {"name": "Còi báo động", "twin": {"wall": "e", "x": -0.8, "z": 3.4, "readonly": true}}, "sensor.outdoor_temperature": {"name": "Nhiệt độ", "initial": 27}}};
+const MODEL = {"name": "Căn hộ nhà anh Minh", "owner": "anh Minh", "tiers": [[50, 1984], [50, 2050], [100, 2380], [100, 2998], [100, 3350], [100000, 3460]], "base": 150, "areas": {"living_room": {"name": "Phòng khách", "floor": "wood", "rects": [[-6, -4.5, -0.8, 0.8]]}, "master_bedroom": {"name": "Phòng ngủ master", "floor": "wood", "rects": [[-0.8, -4.5, 6, -0.4]]}, "kids_room": {"name": "Phòng bé", "floor": "wood_light", "rects": [[2.6, -0.4, 6, 4.5]]}, "kitchen": {"name": "Bếp", "floor": "tile", "rects": [[-6, 0.8, -2.4, 4.5]]}, "bathroom": {"name": "Nhà tắm", "floor": "tile_small", "rects": [[-0.8, 0.8, 2.6, 4.5]]}, "hallway": {"name": "Hành lang", "floor": "stone", "rects": [[-0.8, -0.4, 2.6, 0.8], [-2.4, 0.8, -0.8, 4.5]]}}, "features": {"movie": {"lights_off": ["light.living_room_main_light"], "lights_on": ["light.living_room_accent_light"], "curtains": ["cover.living_room_curtain"], "tv": "media_player.living_room_tv"}, "leave_home": {"turn_off": ["media_player.living_room_tv", "switch.bathroom_water_heater"], "ask_before_off": ["switch.kitchen_kettle_plug", "switch.kitchen_rice_cooker_plug"]}, "bedtime": {"acs_sleep": ["climate.master_bedroom_ac", "climate.kids_room_ac"], "tv": "media_player.living_room_tv"}, "security": {"lock": "lock.front_door_lock", "door": "binary_sensor.front_door_contact", "siren": "switch.apartment_siren", "flash_lights": ["light.living_room_main_light", "light.hallway_light"]}, "night_path": {"motion": "binary_sensor.hallway_motion", "lights": ["light.hallway_light", "light.bathroom_light"], "off_after": "00:00:20"}, "water_heater": {"switch": "switch.bathroom_water_heater", "at": "06:00"}, "morning": {"at": "06:30", "lights": ["light.master_bedroom_ceiling_light"], "open_curtains": true, "acs_off": ["climate.master_bedroom_ac", "climate.kids_room_ac"], "outdoor_temperature": "sensor.outdoor_temperature"}, "precool": {"ac": "climate.living_room_ac", "temperature": 25, "distance_km": 2, "temperature_sensor": "sensor.living_room_temperature"}, "arrive_home": {"lights_when_dark": ["light.hallway_light", "light.living_room_main_light"], "temperature_sensor": "sensor.living_room_temperature"}, "temp_code": true, "safety": {"smoke": ["binary_sensor.kitchen_smoke"], "gas": ["binary_sensor.kitchen_gas"]}}, "devices": {"light.living_room_main_light": {"name": "Đèn chính", "watts": 18, "twin": {"x": -3.4, "z": -2}}, "light.living_room_accent_light": {"name": "Đèn trang trí", "watts": 12, "twin": {"wall": "e", "x": -0.8, "z": -2, "w": 2.4}}, "cover.living_room_curtain": {"name": "Rèm", "twin": {"wall": "n", "x": -3.4, "z": -4.5, "w": 3}}, "sensor.living_room_temperature": {"name": "Nhiệt độ", "initial": 29}, "sensor.living_room_humidity": {"name": "Độ ẩm", "initial": 68}, "climate.living_room_ac": {"name": "Điều hòa", "watts": 1100, "fan_watts": 40, "temperature_sensor": "sensor.living_room_temperature", "target_temp": 25, "twin": {"wall": "w", "x": -6, "z": -2.4}}, "media_player.living_room_tv": {"name": "TV", "watts": 120, "twin": {"wall": "e", "x": -0.8, "z": -2, "w": 1.4}}, "light.master_bedroom_ceiling_light": {"name": "Đèn trần", "watts": 15, "twin": {"x": 2.4, "z": -2.5}}, "light.master_bedroom_night_light": {"name": "Đèn ngủ", "watts": 6, "twin": {"x": 5.65, "z": -3.75}}, "cover.master_bedroom_curtain": {"name": "Rèm", "twin": {"wall": "n", "x": 2.6, "z": -4.5, "w": 2.4}}, "sensor.master_bedroom_temperature": {"name": "Nhiệt độ", "initial": 26.5}, "climate.master_bedroom_ac": {"name": "Điều hòa", "watts": 800, "fan_watts": 40, "temperature_sensor": "sensor.master_bedroom_temperature", "target_temp": 26, "twin": {"wall": "n", "x": 5, "z": -4.5}}, "light.kids_room_light": {"name": "Đèn", "watts": 15, "twin": {"x": 4.3, "z": 2.1}}, "sensor.kids_room_temperature": {"name": "Nhiệt độ", "initial": 26.5}, "climate.kids_room_ac": {"name": "Điều hòa", "watts": 800, "fan_watts": 40, "temperature_sensor": "sensor.kids_room_temperature", "target_temp": 26, "twin": {"wall": "n", "x": 4, "z": -0.4}}, "light.kitchen_light": {"name": "Đèn", "watts": 12, "twin": {"x": -4.2, "z": 2.5}}, "switch.kitchen_kettle_plug": {"name": "Ổ cắm ấm siêu tốc", "watts": 1800, "twin": {"x": -4.3, "z": 4.12, "y": 0.9}}, "switch.kitchen_rice_cooker_plug": {"name": "Ổ cắm nồi cơm", "watts": 650, "twin": {"x": -3.6, "z": 4.12, "y": 0.9}}, "binary_sensor.kitchen_smoke": {"name": "Khói", "sim_initial": false, "twin": {"x": -4.2, "z": 1.4}}, "binary_sensor.kitchen_gas": {"name": "Gas", "sim_initial": false, "twin": {"x": -5.8, "z": 4.25, "y": 0.3}}, "light.bathroom_light": {"name": "Đèn", "watts": 9, "twin": {"x": 0.9, "z": 2.7}}, "switch.bathroom_water_heater": {"name": "Bình nóng lạnh", "watts": 2500, "twin": {"wall": "e", "x": 2.6, "z": 3.7}}, "light.hallway_light": {"name": "Đèn", "watts": 9, "twin": {"x": 0.9, "z": 0.2}}, "binary_sensor.hallway_motion": {"name": "Chuyển động", "sim_initial": false, "twin": {"x": 1.9, "z": 0.2}}, "lock.front_door_lock": {"name": "Khóa", "sim_initial": true, "twin": {"wall": "s", "x": -1.6, "z": 4.5, "w": 1}}, "binary_sensor.front_door_contact": {"name": "Cảm biến cửa", "sim_initial": false}, "switch.apartment_siren": {"name": "Còi báo động", "twin": {"wall": "e", "x": -0.8, "z": 3.4, "readonly": true}}, "sensor.outdoor_temperature": {"name": "Nhiệt độ", "initial": 27}}};
 const paths = {
+  camera:'M3 7h4l2-3h6l2 3h4v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+  info:'M12 11v6m0-10v.3M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0',
   led:'M3 8h18v8H3zM7 12h.1M12 12h.1M17 12h.1M6 5l-1-2m13 2 1-2M6 19l-1 2m13-2 1 2',
   siren:'M3 20h18M6 17v-6a6 6 0 0 1 12 0v6ZM12 2v1M3 5l2 2m16-2-2 2M9 12q0-3 3-3',
   lock:'M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3',
@@ -2849,7 +3063,8 @@ const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 const {devices,areas,features}=MODEL;
 const modeId='input_select.home_mode', securityId='alarm_control_panel.apartment_security';
 const lockId='lock.front_door_lock', sirenId='switch.apartment_siren';
-const smokeId='binary_sensor.kitchen_smoke', gasId='binary_sensor.kitchen_gas';
+const [smokeId]=features.safety.smoke, [gasId]=features.safety.gas;
+const distanceId='input_number.distance_to_home',cameraId='image.front_door_camera';
 const powerId='sensor.apartment_power', outdoorId='sensor.outdoor_temperature';
 const livingId='phong-khach', masterId='phong-ngu-master';
 const presets={
@@ -2869,28 +3084,28 @@ const pathMotion=features.night_path.motion,flashLights=features.security.flash_
 const rentalNames={[ledId]:'Đèn LED',[presenceId]:'Hiện diện',[luxId]:'Độ sáng phòng',[autoId]:'Đèn tự động',[thresholdId]:'Ngưỡng sáng'};
 Object.assign(tabLabels,{heat:'Bình nóng lạnh',entry:'Cửa chính',color:'Màu sắc',auto:'Tự động'});
 const state={
-  [modeId]:'home',[securityId]:'disarmed',
+  [modeId]:'home',[securityId]:'disarmed',[distanceId]:0,
   [ledId]:80,[presenceId]:true,[luxId]:8,[autoId]:true,[thresholdId]:30,ledColor:[255,200,140]
 };
-const ui={room:'nha',tab:'lights',theme:'warm',view:'web',scene:'evening'};
+const ui={page:'nha',room:'nha',tab:'lights',theme:'warm',view:'web',scene:'evening'};
 const remembered={[ledId]:80};
 const domain=type=>Object.keys(devices).filter(id=>id.startsWith(type+'.'));
 const lights=domain('light'), acs=domain('climate'), covers=domain('cover');
 for(const [id,d] of Object.entries(devices)){
   state[id]=lights.includes(id)?0:d.target_temp?{on:false,target:d.target_temp,sleep:false}:d.initial??d.sim_initial??false;
 }
+function watts(id){
+  const d=devices[id],v=state[id];
+  if(!d.watts)return 0;
+  if(!d.temperature_sensor)return v?d.watts:0;
+  return !v.on?0:state[d.temperature_sensor]>v.target?d.watts:d.fan_watts;
+}
 function estimate(){
-  return Object.entries(devices).reduce((sum,[id,d])=>{
-    if(!d.watts)return sum;
-    const v=state[id];
-    if(d.temperature_sensor){
-      const cooling=state[d.temperature_sensor]>v.target;
-      return sum+(v.on?(cooling?d.watts:d.fan_watts):0);
-    }
-    return sum+(v?d.watts:0);
-  },MODEL.base);
+  return Object.keys(devices).reduce((sum,id)=>sum+watts(id),MODEL.base);
 }
 const hazards=()=>[smokeId,gasId].filter(id=>state[id]);
+const alertActive=()=>hazards().length>0||state[securityId]==='triggered';
+const alertMessage='Đang có cảnh báo. Hãy kiểm tra mục Nhà trước khi thử.';
 const leftOn=()=>features.leave_home.ask_before_off.filter(id=>state[id]);
 function roomData(area,id,bindings,config={}){
   const info=areas[area];
@@ -2912,9 +3127,17 @@ function local(room=current()){
   return out;
 }
 function assign(id,value,flashing=false){
-  if(!Object.hasOwn(state,id))return;
+  if(!Object.hasOwn(state,id)||(!id.includes('.')&&id!=='ledColor'))return;
+  if(id===distanceId){
+    if(Number.isFinite(value)&&value>=0)state[id]=value;
+    return;
+  }
   if(id===modeId){
     if(Object.hasOwn(modes,value)){
+      if(state.guest){
+        state.guest=null;
+        if(events.delete('guestDoor'))state[contactId]=false;
+      }
       state[id]=value;
       if(value!=='night'){
         pathLights.clear();cancelEvent('path');
@@ -2926,7 +3149,8 @@ function assign(id,value,flashing=false){
   if(id===securityId){
     if(Object.hasOwn(security,value)){
       state[id]=value;
-      if(value!=='triggered'){
+      if(value==='triggered')state[sirenId]=true;
+      else{
         cancelEvent('alarm');
         cancelEvent('flash');
         flashingLights.clear();
@@ -2967,6 +3191,7 @@ function assign(id,value,flashing=false){
 function applyLocal(room,patch){
   for(const [key,value] of Object.entries(patch)){
     if(key==='target')assign(room.bindings.ac,{target:value});
+    else if(key==='lock')patchEntities({[lockId]:value});
     else if(room.bindings[key])assign(room.bindings[key],value);
   }
   if(room===living)ui.scene=null;
@@ -2985,6 +3210,7 @@ function startEvening(){
 }
 const bulk=(ids,value)=>ids.forEach(id=>assign(id,value));
 function homeScene(name){
+  const previous=state[modeId];
   const movie=features.movie,bed=features.bedtime;
   if(name!=='movie')assign(securityId,{home:'disarmed',away:'armed_away',sleep:'armed_night'}[name]);
   if(name==='home'){
@@ -3004,13 +3230,16 @@ function homeScene(name){
   bulk(acs,false);
   if(name==='away'){
     assign(modeId,'away');
+    state[distanceId]=8;
     bulk(features.leave_home.turn_off,false);
     state[lockId]=true;
+    if(previous!=='away')notifyDeparture();
   }else{
     assign(modeId,'night');
     if(events.delete('walk'))state[pathMotion]=false;
     assign(bed.tv,false);
     bulk(bed.acs_sleep,{on:true,sleep:true,target:26});
+    if(previous!=='night')notifyBedtime();
   }
 }
 // Queue simulation events independently of animation frames. A time jump
@@ -3047,9 +3276,9 @@ function autoLed(date=new Date()){
   assign(ledId,night?10:80);
   ledRate=state[ledId]/100/(night?2000:1000);
 }
-function intrusion(){
+function intrusion(time){
   assign(securityId,'triggered');
-  state[sirenId]=true;
+  notify('Cảnh báo cửa chính bị mở!', 'Cửa chính bị mở lúc '+time+' khi cả nhà đi vắng. Đã bật còi và cảnh báo bằng đèn. Có ảnh camera giả lập.', 'critical');
   ui.scene=null;
   later('alarm',600000,'Trở lại an ninh Đi vắng',()=>assign(securityId,'armed_away'));
   for(const id of flashLights)flashingLights.add(id);
@@ -3060,20 +3289,23 @@ function intrusion(){
   }
   flash(0);
 }
-function patchEntities(patch){
+function patchEntities(patch,source='owner'){
+  const locked=state[lockId],distance=state[distanceId];
   const opened=state[contactId],moving=state[pathMotion],occupied=state[presenceId],low=state[luxId]!==null&&dark();
   const smokeBefore=state[smokeId],gasBefore=state[gasId];
   if(Object.hasOwn(patch,luxId))cancelEvent('dusk');
   if(Object.hasOwn(patch,pathMotion))cancelEvent('walk');
-  if(Object.hasOwn(patch,contactId))cancelEvent('door');
+  if(Object.hasOwn(patch,contactId)){cancelEvent('door');cancelEvent('guestDoor')}
   for(const [id,value] of Object.entries(patch)){
     if(Object.values(living.bindings).includes(id)&&state[id]!==value)ui.scene=null;
     assign(id,value);
   }
-  if(!opened&&state[contactId]&&state[securityId]==='armed_away')intrusion();
+  if(distance>features.precool.distance_km&&state[distanceId]<=features.precool.distance_km)precool();
+  if(locked&&!state[lockId]&&source==='owner')arriveHome();
+  if(!opened&&state[contactId]&&state[securityId]==='armed_away')intrusion(source==='door'?'14:00':localTime());
   if(moving!==state[pathMotion]){
     cancelEvent('path');
-    if(state[pathMotion]&&state[modeId]==='night'){
+    if(state[pathMotion]&&state[modeId]==='night'&&state.schedules.night_path.enabled&&!alertActive()){
       bulk(features.night_path.lights,35);
       for(const id of features.night_path.lights)pathLights.add(id);
     }else if(!state[pathMotion]&&pathLights.size){
@@ -3102,20 +3334,25 @@ function patchEntities(patch){
       bulk(lights,100);
       bulk(acs,false);
       ui.scene=null;
+      notify('Khẩn cấp · Có khói ở bếp!', 'Đã bật còi và toàn bộ đèn, mở khóa cửa và tắt điều hòa.', 'critical');
     }
+    if(!gasBefore&&state[gasId])notify('Khẩn cấp · Rò rỉ gas ở bếp!', 'Đã bật còi và mở khóa cửa. Hệ thống giữ nguyên trạng thái đèn.', 'critical');
   }else if((smokeBefore||gasBefore)&&!hazards().length&&state[securityId]!=='triggered'){
     state[sirenId]=false;
+    notify('Đã hết sự cố','Cảm biến khói và gas đã trở lại bình thường. Còi báo động đã tắt.','success');
   }
 }
 function simulate(name){
   if(name==='door'){
     if(state[securityId]!=='armed_away')return 'Chọn Đi vắng để bật an ninh trước khi thử';
     if(state[contactId])return 'Cửa chính đang mở';
-    patchEntities({[outdoorId]:34,[contactId]:true});
+    patchEntities({[outdoorId]:34,[contactId]:true},'door');
     later('door',4000,'Đóng cửa',()=>patchEntities({[contactId]:false}));
     return '14:00 · Cửa bị mở 4 giây · Báo động 10 phút hoặc đến khi tắt';
   }
   if(name==='walk'){
+    if(alertActive())return alertMessage;
+    if(!state.schedules.night_path.enabled)return 'Đang tắt chế độ tự bật đèn lối đi. Bạn có thể bật lại trong Lịch.';
     if(state[modeId]!=='night')return 'Chọn Đi ngủ để bật chế độ Ban đêm trước khi thử';
     patchEntities({[pathMotion]:true});
     later('walk',4000,'Hết chuyển động',()=>patchEntities({[pathMotion]:false}));
@@ -3140,7 +3377,8 @@ function simulate(name){
 }
 function getState(){
   return JSON.parse(JSON.stringify({...state,[powerId]:estimate(),...ui,
-    'image.front_door_camera':state[securityId]==='triggered'?'person_detected':'hallway_empty'}));
+    tempCode:{...state.tempCode,code:maskedCode()},
+    [cameraId]:state[securityId]==='triggered'?'person_detected':'hallway_empty'}));
 }
 // Convert the active room to animation targets, leaving device values intact.
 function levels(){
@@ -5170,14 +5408,18 @@ function gesture(el,move,finish=()=>{}) {
     skip=false;
   },true);
 }
-function keyboardSlider(el,key) {
+function keyboardSlider(el,key,id) {
   el.onkeydown=e=>{
     if(key==='curtain'&&current()!==living)return;
-    const value=local()[key];
+    const value=id?state[id]:local()[key];
     const n={ArrowLeft:value-1,ArrowRight:value+1,ArrowDown:value-1,ArrowUp:value+1,
       PageDown:value-10,PageUp:value+10,Home:0,End:100}[e.key];
-    if(n!==undefined){e.preventDefault();setLocal({[key]:n})}
-    else if(e.key===' '||e.key==='Enter'){e.preventDefault();toggle(key)}
+    const next=e.key===' '||e.key==='Enter'?!value:n;
+    if(next===undefined)return;
+    e.preventDefault();
+    if(id)setState({[id]:next});
+    else if(typeof next==='boolean')toggle(key);
+    else setLocal({[key]:next});
   };
 }
 
@@ -5248,14 +5490,17 @@ function sceneButtons(labels,group){
     `<button class="glass" data-${group}="${key}"><i class="disc">${icon(key==='off'?'power':key)}</i>
      <strong>${label}</strong><i class="check">${icon('check')}</i></button>`).join('');
 }
+function dimmerControl(name){
+  return `<div class="dimmer" role="slider" aria-label="Độ sáng ${name}" tabindex="0"
+    aria-valuemin="0" aria-valuemax="100"><i class="track"><i></i></i><b></b></div>`;
+}
 function tile(room,key){
   const name=deviceName(room,key),dimmer=room.lamps.includes(key);
   const label=room.plugs?.includes(key)?name.replace('Ổ cắm ấm','Ấm').replace('Ổ cắm nồi','Nồi'):name;
   return `<div class="tile glass ${dimmer?'':'binary'}" id="${key}">
     <button aria-label="${name}"><i class="disc">${icon(key)}</i><i class="switch"></i>
     <strong>${label}</strong>${dimmer?'':'<small></small>'}</button>
-    ${dimmer?`<div class="dimmer" role="slider" aria-label="Độ sáng ${name}" tabindex="0"
-      aria-valuemin="0" aria-valuemax="100"><i class="track"><i></i></i><b></b></div>`:''}</div>`;
+    ${dimmer?dimmerControl(name):''}</div>`;
 }
 function bindTile(key){
   const el=$('#'+key);
@@ -5445,8 +5690,9 @@ function updateDashboard(){
   const notice=$('#notice');
   notice.hidden=!(alert||intruder||away||unlocked);
   notice.classList.toggle('danger',alert||intruder);
-  const message=alert?icon('alert')+'Bếp · Cảnh báo '+hazardLabel().toLowerCase()+(state[lockId]?' · Đã khóa':' · Đã mở khóa'):
-    intruder?'<button>Cửa chính · Tắt báo động'+icon('right')+'</button>':
+  const kitchenAlert=alert?'Bếp · Cảnh báo '+hazardLabel().toLowerCase()+(state[lockId]?' · Đã khóa':' · Đã mở khóa'):'';
+  const message=intruder?'<button>'+(alert?kitchenAlert+' · ':'')+'Cửa chính · Tắt báo động an ninh'+icon('right')+'</button>':
+    alert?icon('alert')+kitchenAlert:
     away||unlocked?'<button>'+(away?'Ổ cắm bếp vẫn bật':'Cửa chính chưa khóa')+icon('right')+'</button>':'';
   // Keep keyboard focus on the action during flash and sensor updates.
   if(notice.dataset.message!==message){
@@ -5478,6 +5724,666 @@ function updateDashboard(){
   for(const btn of all('[data-action]'))pressed(btn,selected===btn.dataset.action);
 }
 
+const numberVi=n=>n.toLocaleString('vi-VN',{maximumFractionDigits:2});
+function loads(){
+  const rows=inventory.filter(({id})=>devices[id]?.watts).map(({id,name,room})=>
+    ({id,name:name+' · '+room.name,watts:watts(id)})).filter(row=>row.watts);
+  rows.push({id:'base',name:'Tủ lạnh, router và thiết bị chờ',watts:MODEL.base});
+  return rows.sort((a,b)=>b.watts-a.watts);
+}
+function bill(kwh){
+  let total=0;
+  for(const [size,rate] of MODEL.tiers){
+    const used=Math.min(size,kwh);
+    total+=used*rate;
+    kwh-=used;
+    if(!kwh)break;
+  }
+  return total;
+}
+function monthCard(){
+  const before=412,after=348,amount=bill(before),saving=amount-bill(after);
+  const line=(label,kwh)=>`<div class="bill"><span>${label}</span><b>${kwh} kWh</b><b>${numberVi(bill(kwh))} đ</b></div>`;
+  return `<section class="glass card">
+    <h2>Một tháng</h2><small>Số liệu minh họa · Tiền điện chưa VAT</small>
+    ${line('Chưa có TruongHA',before)}${line('Có TruongHA',after)}
+    <div class="saving">Tiết kiệm ${before-after} kWh
+      <strong>${numberVi(saving)} đ · ${numberVi(Math.round(1000*saving/amount)/10)}%</strong></div>
+    <small>Biểu giá điện sinh hoạt áp dụng từ 10/05/2025.</small>
+    <h3>Tiết kiệm từ đâu?</h3>
+    <ul><li>Tắt điều hòa, đèn và bình nóng lạnh khi đi vắng.</li>
+    <li>Đặt điều hòa phòng ngủ ở 26°C thay vì 22–23°C cả đêm.</li>
+    <li>Bật bình nóng lạnh theo lịch lúc 06:00 thay vì bật cả ngày.</li>
+    <li>Dùng ít điện hơn ở các bậc giá cao nhất.</li></ul></section>`;
+}
+// Demo day, in Wh. Fractional hours illustrate compressor and appliance runtimes.
+function demoDay(){
+  const day=Array(24).fill(MODEL.base);
+  function use(id,start,durations){
+    durations.forEach((fraction,i)=>day[start+i]+=devices[id].watts*fraction);
+  }
+  for(const id of features.morning.acs_off){
+    use(id,0,[.31,.28,.25,.22,.20,.18,.09]);
+    use(id,22,[.32,.40]);
+  }
+  use(features.water_heater.switch,6,[.37]);
+  use(kitchen.bindings.kettle,6,[.08,.06]);
+  use(kitchen.bindings.rice,7,[.4]);
+  use(features.precool.ac,18,[.69,.55,.45,.35,.17]);
+  use(living.bindings.tv,20,[1,1,.5]);
+  for(const id of lights)use(id,18,[.7,1,.25,.25,.1]);
+  return day.map(wh=>Math.round(wh/10)/100);
+}
+const hourly=demoDay();
+const hourLabel=i=>String(i).padStart(2,'0')+':00';
+function dayChart(){
+  const max=Math.ceil(Math.max(...hourly));
+  return `<figure class="glass card">
+    <figcaption><h2>Hôm nay · ${numberVi(hourly.reduce((sum,v)=>sum+v,0))} kWh</h2><small>Số liệu minh họa · kWh theo giờ</small></figcaption>
+    <div class="plot">
+      <div class="scale" aria-hidden="true"><span>${max}</span><span>${numberVi(max/2)}</span><span>0</span></div>
+      <div id="hours" role="slider" tabindex="0" aria-label="Điện năng theo giờ" aria-valuemin="0" aria-valuemax="23">
+        ${hourly.map(v=>`<i style="height:${100*v/max}%"></i>`).join('')}
+        <span id="tip" hidden></span>
+      </div>
+      <div class="ticks" aria-hidden="true"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>23h</span></div>
+    </div>
+    <details><summary>Xem dạng bảng</summary>
+      <table aria-label="Điện năng minh họa theo giờ"><thead><tr><th>Giờ</th><th>Điện năng (kWh)</th></tr></thead>
+      <tbody>${hourly.map((v,i)=>`<tr><th scope="row">${hourLabel(i)}</th><td>${numberVi(v)}</td></tr>`).join('')}</tbody></table>
+    </details></figure>`;
+}
+function bindChart(){
+  const plot=$('#hours'),tip=$('#tip'),bars=all('#hours i');
+  let hour=new Date().getHours();
+  function select(i,show=true){
+    bars[hour].classList.remove('selected');
+    hour=clamp(i,0,23);
+    const text=hourLabel(hour)+' · '+numberVi(hourly[hour])+' kWh';
+    plot.setAttribute('aria-valuenow',hour);
+    plot.setAttribute('aria-valuetext',text);
+    tip.textContent=text;
+    tip.hidden=!show;
+    tip.style.left='clamp(67px,'+100*(hour+.5)/24+'%,100% - 67px)';
+    bars[hour].classList.toggle('selected',show);
+  }
+  select(hour,false);
+  function point(e){
+    const rect=plot.getBoundingClientRect();
+    select(Math.floor((e.clientX-rect.left)/rect.width*24));
+  }
+  plot.onpointermove=point;
+  plot.onclick=e=>{plot.focus({preventScroll:true});point(e)};
+  plot.onpointerleave=()=>{if(document.activeElement!==plot)select(hour,false)};
+  plot.onfocus=()=>select(hour);
+  plot.onblur=()=>select(hour,false);
+  plot.onkeydown=e=>{
+    const next={Home:0,End:23,ArrowLeft:hour-1,ArrowRight:hour+1,ArrowDown:hour-1,ArrowUp:hour+1,
+      PageUp:hour+6,PageDown:hour-6,Escape:hour}[e.key];
+    if(next!==undefined){e.preventDefault();select(next,e.key!=='Escape')}
+  };
+}
+function setupEnergy(sheet){
+  sheet.innerHTML=`<div class="columns"><div class="stack">
+    <section class="glass card featured"><div class="between"><h2>Ước tính</h2>${disc('energy')}</div>
+      <strong id="now"></strong><p id="aboveBase"></p><small>Không tính điện phòng trọ.</small></section>
+    <section class="glass card"><h2 tabindex="-1">Đang dùng điện</h2><div id="loads"></div></section>
+    </div><div class="stack">${dayChart()}${monthCard()}</div></div>`;
+  bindChart();
+  const list=$('#loads'),rows=new Map();
+  return ()=>{
+    const total=estimate(),extra=total-MODEL.base;
+    $('#now').textContent=numberVi(total)+' W';
+    $('#aboveBase').textContent=extra?'Cao hơn mức nền '+numberVi(extra)+' W.':'Chỉ còn mức tiêu thụ nền.';
+    const active=loads();
+    for(const [id,el] of rows)el.hidden=!active.some(row=>row.id===id);
+    active.forEach(({id,name,watts},i)=>{
+      if(!rows.has(id)){
+        const el=document.createElement('div');
+        el.className='load';
+        el.innerHTML=`<span>${name}</span><b></b>${id==='base'?'':actionButton('Tắt','stop','Tắt '+name)}
+          <div><i></i></div>`;
+        if(id!=='base')el.querySelector('button').onclick=()=>{
+          const stop=()=>{
+            setState({[id]:false});
+            (list.querySelector('.load:not([hidden]) button')||list.previousElementSibling).focus();
+          };
+          if(features.leave_home.ask_before_off.includes(id))
+            ask('Tắt '+devices[id].name.toLowerCase()+'?', 'Thiết bị có thể đang nấu.',[['Tắt ngay',stop]],'Giữ nguyên');
+          else stop();
+        };
+        list.append(el);
+        rows.set(id,el);
+      }
+      const el=rows.get(id);
+      el.hidden=false;
+      el.style.order=i;
+      el.querySelector('b').textContent=numberVi(watts)+' W';
+      el.querySelector('i').style.width=100*watts/active[0].watts+'%';
+    });
+  };
+}
+
+const localTime=(date=new Date())=>[date.getHours(),date.getMinutes()].map(n=>String(n).padStart(2,'0')).join(':');
+const validTime=value=>typeof value==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+state.schedules={
+  water_heater:{at:features.water_heater.at,enabled:true},
+  morning:{at:features.morning.at,enabled:true},
+  precool:{enabled:true},arrive_home:{enabled:true},night_path:{enabled:true}
+};
+function editTime(key,at){
+  if(!validTime(at)||!state.schedules[key]?.at)return false;
+  state.schedules[key].at=at;
+  return true;
+}
+function timeline(now=localTime()){
+  const items=['water_heater','morning'].map(key=>({key,...state.schedules[key]}));
+  if(features.temp_code)items.push({key:'temp_code',at:state.tempCode.from,enabled:true});
+  items.push({key:'rental',at:'22:30',enabled:state[autoId]});
+  items.sort((a,b)=>a.at.localeCompare(b.at));
+  const next=items.find(item=>item.enabled&&item.at>now)||items.find(item=>item.enabled);
+  if(next)next.next=next.at>now?'Tiếp theo':'Ngày mai';
+  return items;
+}
+function precool(){
+  const f=features.precool,km=state[distanceId];
+  if(alertActive()||!state.schedules.precool.enabled||state[modeId]!=='away'||km<=.4||km>f.distance_km)return;
+  assign(f.ac,{on:true,target:f.temperature});
+  ui.scene=null;
+  notify(MODEL.owner[0].toUpperCase()+MODEL.owner.slice(1)+' sắp về tới nhà',
+    `Còn khoảng ${numberVi(km)} km. Đã bật trước điều hòa phòng khách ${degrees(f.temperature)} (trong nhà đang ${degrees(state[f.temperature_sensor])}).`);
+}
+function arriveHome(hour=new Date().getHours()){
+  if(!state.schedules.arrive_home.enabled||state[modeId]!=='away'||state[lockId]||state[distanceId]>=.5||alertActive())return;
+  const dark=hour>=18||hour<6,f=features.arrive_home;
+  homeScene('home');
+  if(dark){bulk(f.lights_when_dark,true);ui.scene=null}
+  notify('Chào mừng về nhà!','An ninh đã tắt'+(dark?', đèn hành lang và phòng khách đã bật':'')+
+    '. Phòng khách đang '+degrees(state[f.temperature_sensor])+'.','success');
+}
+function runSchedule(key){
+  if(!state.schedules[key].enabled)return 'Đang tắt. Hãy bật lại để chạy thử.';
+  if(alertActive())return alertMessage;
+  if(key==='water_heater'){
+    assign(features.water_heater.switch,true);
+    notify('Bật bình nóng lạnh','Đã bật bình nóng lạnh trong nhà tắm khi chạy thử.','success');
+  }else if(key==='morning'){
+    const f=features.morning;
+    homeScene('home');
+    bulk(f.lights,true);
+    if(f.open_curtains)bulk(covers,true);
+    bulk(f.acs_off,false);
+    ui.scene=null;
+    notify('Chào buổi sáng nhà '+MODEL.owner+'!',
+      `Ngoài trời ${degrees(state[f.outdoor_temperature])}. Đã bật đèn trần, mở rèm và tắt điều hòa hai phòng ngủ.`+
+      (state[features.water_heater.switch]?' Bình nóng lạnh đang bật.':''));
+  }else{
+    if(state[modeId]!=='away')return 'Cần chuyển sang Đi vắng trước.';
+    if(key==='precool'){
+      // Replay the crossing, including on a second explicit test.
+      assign(distanceId,8);
+      patchEntities({[distanceId]:features.precool.distance_km});
+    }else if(key==='arrive_home'){
+      if(!state[lockId])return 'Cửa đã mở khóa. Hãy khóa cửa trước khi thử.';
+      patchEntities({[distanceId]:0,[lockId]:false});
+    }
+  }
+  return state.notifications[0].title;
+}
+function trySchedule(key){
+  const run=()=>{const message=runSchedule(key);syncUI();toast(message)};
+  if(alertActive()){toast(alertMessage);return}
+  if(['precool','arrive_home'].includes(key)&&state[modeId]!=='away'&&state.schedules[key].enabled){
+    ask('Chuyển sang Đi vắng?', 'Cần chế độ Đi vắng để chạy thử. Nhà sẽ tắt thiết bị, đóng rèm, khóa cửa và bật an ninh.',
+      [['Đi vắng và chạy thử',()=>{
+        if(alertActive()||!state.schedules[key].enabled){run();return}
+        homeScene('away');run();promptPending();
+      }]],'Hủy');
+  }else run();
+}
+const daily={
+  water_heater:['Bật bình nóng lạnh','Bật bình trong nhà tắm.'],
+  morning:['Chào buổi sáng','Tắt an ninh ban đêm, chuyển sang Ở nhà. Bật đèn trần phòng ngủ master, mở rèm và tắt điều hòa hai phòng ngủ.'],
+  temp_code:['Mã cửa tạm',''],
+  rental:['Đèn LED phòng trọ','Từ 22:30 đến trước 06:00, nếu có người và đủ tối, lần tự bật tiếp theo dùng mức 10%, màu cam dịu.']
+};
+const reactions=[
+  ['precool','ac','Sắp về nhà',`Khi đi vắng và còn cách nhà tối đa ${features.precool.distance_km} km nhưng chưa tới cửa, bật điều hòa phòng khách ${degrees(features.precool.temperature)}.`],
+  ['arrive_home','unlock','Về nhà','Khi '+MODEL.owner+' mở khóa lúc đi vắng và điện thoại đã ở nhà, tắt an ninh, chuyển sang Ở nhà. Từ 18:00 đến trước 06:00, bật thêm đèn hành lang và đèn chính phòng khách.'],
+  ['away','away','Ra khỏi nhà','Chọn Đi vắng để tắt đèn, điều hòa, TV và bình nóng lạnh, đóng rèm, khóa cửa và bật an ninh. Hỏi trước khi tắt ổ cắm bếp.'],
+  ['sleep','sleep','Đi ngủ','Chọn Đi ngủ để tắt đèn, TV và điều hòa phòng khách, đóng rèm, đặt hai phòng ngủ ở 26°C, bật an ninh ban đêm và nhắc nếu cửa chưa khóa.'],
+  ['night_path','motion','Đi lại ban đêm',`Ở chế độ Ban đêm, có chuyển động thì bật đèn hành lang và nhà tắm. Tắt sau ${pathSeconds} giây không có chuyển động.`],
+  ['auto','presence','Phòng trọ có người','Có người vào khi phòng tối hoặc trời tối dần trong một phút thì bật LED. Vắng ba phút thì tắt.'],
+  ['smoke','smoke','Có khói','Khi bếp có khói, bật còi, mở khóa, bật hết đèn và tắt điều hòa.'],
+  ['gas','gas','Rò rỉ gas','Khi bếp có gas, bật còi và mở khóa. Giữ nguyên đèn và thiết bị điện.'],
+  ['door','siren','Cửa bị mở khi đi vắng','Nếu cửa mở khi an ninh Đi vắng đang bật, hú còi, nháy đèn và gửi cảnh báo.']
+];
+function dailyCard({key}){
+  const [name,detail]=daily[key],editable=!!state.schedules[key];
+  return `<li data-rule="${key}">
+    <div class="when"><time></time><b hidden></b></div>
+    <article class="glass card"><div class="between"><h3>${name}</h3>${editable?switchButton(name):''}</div>
+    ${editable?`<small>Hằng ngày</small><p>${detail}</p>
+      <div class="actions">${actionButton('Sửa giờ','edit','Sửa giờ · '+name)}${actionButton('Chạy thử','run','Chạy thử · '+name)}</div>
+      <form hidden novalidate><label>Giờ chạy<input type="time" required></label>
+        <small role="alert"></small><div class="actions"><button class="action">Lưu</button><button type="button">Hủy</button></div></form>`:
+      key==='temp_code'?'<p></p>'+actionButton('Xem trong mục Tôi','me','Xem mã cửa tạm trong mục Tôi'):'<p>'+detail+'</p>'}
+    </article></li>`;
+}
+function reactionCard([key,symbol,name,detail]){
+  const toggle=state.schedules[key]||key==='auto',test=['precool','arrive_home'].includes(key);
+  return `<article class="glass card" data-rule="${key}"><div class="between">${disc(symbol)}
+    <h3>${name}</h3>${toggle?switchButton(name):'<small>'+(['away','sleep'].includes(key)?'Theo chế độ':'Luôn bật')+'</small>'}</div>
+    <p>${detail}</p>${test?actionButton('Chạy thử','run','Chạy thử · '+name):''}</article>`;
+}
+function bindRule(el){
+  const key=el.dataset.rule,rule=state.schedules[key];
+  const toggle=el.querySelector('.toggle'),run=el.querySelector('[data-do="run"]'),form=el.querySelector('form');
+  if(toggle)toggle.onclick=()=>{
+    if(key==='auto')setState({[autoId]:!state[autoId]});
+    else{
+      rule.enabled=!rule.enabled;
+      if(key==='night_path'&&!rule.enabled){cancelEvent('path');pathLights.clear()}
+      syncUI();
+    }
+  };
+  if(run)run.onclick=()=>{if(rule.enabled)trySchedule(key)};
+  if(form){
+    const input=form.querySelector('input'),buttons=el.querySelector('.actions'),edit=buttons.firstElementChild;
+    const error=form.querySelector('small');
+    edit.onclick=()=>{
+      buttons.hidden=true;form.hidden=false;
+      input.value=rule.at;error.textContent='';input.focus();
+    };
+    function close(){
+      form.hidden=true;buttons.hidden=false;
+      edit.focus({preventScroll:true});
+    }
+    form.querySelector('[type="button"]').onclick=close;
+    form.onkeydown=e=>{if(e.key==='Escape')close()};
+    form.onsubmit=e=>{
+      e.preventDefault();
+      if(!editTime(key,input.value)){error.textContent='Chọn giờ và phút hợp lệ.';input.focus();return}
+      close();syncUI();edit.focus({preventScroll:true});edit.scrollIntoView({block:'nearest'});
+    };
+  }
+  return ()=>{
+    const enabled=key==='auto'?state[autoId]:rule?.enabled;
+    if(toggle)pressed(toggle,enabled);
+    if(run)run.setAttribute('aria-disabled',String(!enabled));
+  };
+}
+function setupSchedule(sheet){
+  sheet.innerHTML=`<p>Bản mẫu chỉ chạy lịch khi bạn bấm “Chạy thử”.</p><div class="columns calendar">
+    <section><h2>Trong ngày</h2><ol id="timeline">${timeline().map(dailyCard).join('')}</ol></section>
+    <section><h2>Khi có việc xảy ra</h2><div class="rules">${reactions.map(reactionCard).join('')}</div></section></div>`;
+  const updates=all('[data-rule]').map(bindRule);
+  $('[data-do="me"]').onclick=()=>openRoom('toi');
+  const list=$('#timeline');
+  return ()=>{
+    updates.forEach(fn=>fn());
+    $('[data-rule="water_heater"] small').textContent='Hằng ngày · Bình đang '+(state[features.water_heater.switch]?'bật':'tắt');
+    timeline().forEach(({key,at,next},i)=>{
+      const item=$('[data-rule="'+key+'"]');
+      if(list.children[i]!==item)list.insertBefore(item,list.children[i]);
+      item.querySelector('time').textContent=at;
+      const badge=item.querySelector('b');
+      badge.hidden=!next;badge.textContent=next||'';
+      item.classList.toggle('upcoming',!!next);
+      if(key==='temp_code')item.querySelector('p').textContent=state.tempCode.name+' · '+at+'–'+state.tempCode.to;
+    });
+    clearTimeout(clockTimer);
+    clockTimer=setTimeout(()=>{if(ui.page==='lich')updatePage()},60000-Date.now()%60000);
+  };
+}
+
+state.notifications=[];
+state.unread=0;
+state.tempCode={name:'Chị Lan',code:'4826',from:'09:00',to:'11:00'};
+state.guest=null;
+const maskedCode=()=>'•'.repeat(state.tempCode.code.length);
+function notify(title,message,level='info'){
+  state.notifications.unshift({title,message,level,time:localTime()});
+  if(state.notifications.length>30)state.notifications.pop();
+  state.unread=Math.min(state.notifications.length,state.unread+1);
+}
+function notifyDeparture(){
+  const names=leftOn().map(id=>devices[id].name.replace('Ổ cắm ','')).join(' và ');
+  if(names)notify('Còn thiết bị đang bật','Cả nhà đã ra khỏi nhà nhưng '+names+' vẫn đang bật. Bạn có muốn tắt không?','warning');
+  else notify('Đã bật chế độ đi vắng','Đã tắt đèn, điều hòa, TV và bình nóng lạnh, đóng rèm, khóa cửa và bật an ninh.','success');
+}
+function notifyBedtime(){
+  if(!state[lockId])notify('Cửa chính chưa khóa','Cả nhà đã đi ngủ nhưng cửa chính vẫn chưa khóa. Bạn có thể khóa cửa ở mục Nhà.','warning');
+  else notify('Chúc cả nhà ngủ ngon','Đã tắt đèn, đóng rèm và chuyển điều hòa phòng ngủ sang chế độ ngủ. Cửa đã khóa, an ninh ban đêm đã bật.','success');
+}
+function updateBadge(){
+  if(ui.page==='toi'&&!document.hidden)state.unread=0;
+  const badge=$('#badge');
+  badge.hidden=!state.unread;
+  badge.textContent=state.unread||'';
+  $('#me').setAttribute('aria-label',state.unread?'Tôi · '+state.unread+' thông báo chưa đọc':'Tôi');
+}
+function saveCode({name,code,from,to}){
+  if(!name.trim()||name.trim().length>48)return 'Nhập tên từ 1 đến 48 ký tự.';
+  if(!/^\d{4,8}$/.test(code))return 'Mã cần có từ 4 đến 8 chữ số.';
+  if(!validTime(from)||!validTime(to)||from>=to)return 'Giờ bắt đầu phải sớm hơn giờ kết thúc.';
+  state.tempCode={name:name.trim(),code,from,to};
+  return '';
+}
+function testCode(at){
+  if(alertActive())return false;
+  const {name,from,to}=state.tempCode;
+  if(!validTime(at)||at<from||at>to){
+    notify('Mã tạm bị từ chối',`Có người nhập mã tạm lúc ${at}, ngoài khung giờ ${from}–${to}. `+
+      (state[lockId]?'Cửa vẫn khóa.':'Trạng thái khóa không đổi.'),'warning');
+    return false;
+  }
+  // Disarm before the rising contact edge. This is never an owner arrival.
+  assign(securityId,'disarmed');
+  patchEntities({[lockId]:false,[contactId]:true},'guest');
+  state.guest={name,to};
+  later('guestDoor',3000,'Đóng cửa',()=>patchEntities({[contactId]:false}));
+  notify(name+' đã vào nhà',`${name} mở cửa bằng mã tạm lúc ${at} (mã chỉ có hiệu lực ${from}–${to}). Hệ thống an ninh tạm tắt.`);
+  return true;
+}
+function guestLeaves(){
+  if(!state.guest||alertActive())return;
+  const {name,to}=state.guest;
+  const securityMode={home:'disarmed',away:'armed_away',night:'armed_night'}[state[modeId]];
+  patchEntities({[contactId]:false,[lockId]:true,[securityId]:securityMode},'guest');
+  notify(name+' đã ra về','Cửa chính đã tự khóa lúc '+to+'. An ninh · '+security[securityMode]+'.');
+  state.guest=null;
+}
+const levelIcons={info:['info','Thông tin'],warning:['alert','Lưu ý'],critical:['siren','Khẩn cấp'],success:['check','Thành công']};
+function renderLog(){
+  const log=$('#log');
+  log.replaceChildren();
+  for(const {level,title,message,time} of state.notifications){
+    const [symbol,label]=levelIcons[level],el=document.createElement('li');
+    el.className='row '+level;
+    el.innerHTML=`${disc(symbol)}<span><small>${time} · ${label}</small><strong></strong><small></small></span>`;
+    el.querySelector('strong').textContent=title;
+    el.querySelector('span').lastElementChild.textContent=message;
+    log.append(el);
+  }
+  $('#noMessages').hidden=!!state.notifications.length;
+  $('[data-do="clear"]').hidden=!state.notifications.length;
+}
+function codeCard(){
+  return `<section class="glass card">
+    <div class="between"><h2>Mã cửa tạm</h2>${actionButton('Chỉnh sửa','editCode','Chỉnh sửa mã cửa tạm')}</div>
+    <div id="pass">
+      <div class="between"><strong id="person"></strong><span id="window"></span></div>
+      <div class="between"><b id="digits"></b><button class="action" id="reveal"></button></div>
+      <small id="doorState"></small>
+      <div class="actions">${actionButton('Thử trong giờ','inside')}${actionButton('Thử ngoài giờ','outside')}</div>
+      <button id="depart" class="action" hidden></button>
+    </div>
+    <form id="editPass" hidden autocomplete="off" novalidate>
+      <label>Người được cấp mã<input name="person" maxlength="48" required></label>
+      <label>Mã gồm 4–8 chữ số<input name="pin" type="password" autocomplete="new-password" inputmode="numeric" maxlength="8" required></label>
+      <div class="actions"><label>Từ<input type="time" name="from" required></label>
+        <label>Đến<input type="time" name="to" required></label></div>
+      <small role="alert"></small><div class="actions"><button class="action">Lưu</button><button type="button">Hủy</button></div>
+    </form></section>`;
+}
+function bindPass(){
+  const form=$('#editPass'),fields=form.elements,edit=$('[data-do="editCode"]'),error=form.querySelector('small');
+  const inside=$('[data-do="inside"]'),outside=$('[data-do="outside"]'),depart=$('#depart');
+  let shown=false;
+  function close(){
+    form.hidden=true;$('#pass').hidden=edit.hidden=false;
+    fields.pin.value='';shown=false;
+    syncUI();edit.focus({preventScroll:true});
+  }
+  edit.onclick=()=>{
+    const {name,from,to,code}=state.tempCode;
+    error.textContent='';
+    fields.person.value=name;fields.pin.value=code;fields.from.value=from;fields.to.value=to;
+    $('#pass').hidden=edit.hidden=true;form.hidden=false;fields.person.focus();
+  };
+  form.querySelector('button[type="button"]').onclick=close;
+  form.onkeydown=e=>{if(e.key==='Escape')close()};
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const message=saveCode({name:fields.person.value,code:fields.pin.value,from:fields.from.value,to:fields.to.value});
+    if(message){error.textContent=message;return}
+    close();toast('Đã lưu mã cửa tạm');
+  };
+  $('#reveal').onclick=()=>{shown=!shown;syncUI()};
+  function test(at){
+    if(alertActive()){toast(alertMessage);return}
+    testCode(at);syncUI();toast(state.notifications[0].title);
+  }
+  inside.onclick=()=>{
+    const {from,to}=state.tempCode;
+    test(from<='09:05'&&'09:05'<=to?'09:05':from);
+  };
+  outside.onclick=()=>{
+    if(alertActive()){toast(alertMessage);return}
+    const {from,to}=state.tempCode;
+    const at=to<'12:30'||from>'12:30'?'12:30':to<'23:59'?'23:59':from>'00:00'?'00:00':null;
+    if(!at){toast('Mã có hiệu lực cả ngày');return}
+    if(!state[lockId]&&!state[contactId])
+      ask('Khóa cửa để thử?', 'Cửa đang mở khóa. Thử mã ngoài giờ khi cửa đã khóa.',
+        [['Khóa và thử',()=>{if(!alertActive())assign(lockId,true);test(at)}]],'Hủy');
+    else test(at);
+  };
+  depart.onclick=()=>{
+    if(alertActive()){toast(alertMessage);return}
+    guestLeaves();syncUI();inside.focus();toast(state.notifications[0].title);
+  };
+  return ()=>{
+    const {name,code,from,to}=state.tempCode;
+    $('#person').textContent=name;
+    $('#window').textContent=from+'–'+to;
+    $('#digits').textContent=shown?code:maskedCode();
+    $('#reveal').textContent=shown?'Ẩn mã':'Hiện mã';
+    $('#doorState').textContent='Cửa '+(state[contactId]?'mở':'đóng')+' · '+reading('lock',state[lockId])+' · An ninh '+security[state[securityId]].toLowerCase();
+    depart.hidden=!state.guest;
+    depart.textContent=state.guest?state.guest.name+' ra về':'';
+  };
+}
+function setupMe(sheet){
+  sheet.innerHTML=`<div class="columns"><div class="stack">
+    <section class="glass card featured"><div class="between">${disc('home')}<h2 id="house"></h2></div>
+      <p id="owner"></p><strong>${rooms.length} khu vực · ${inventory.length} thiết bị</strong>
+      <p>Chạy trong nhà, không phụ thuộc cloud</p></section>
+    ${features.temp_code?codeCard():''}
+    <section class="glass card"><h2>Giao diện</h2><div id="colors" class="palettes actions" role="group" aria-label="Bảng màu">
+      <button data-theme="warm">Ấm</button><button data-theme="brand">TruongHA</button></div></section>
+    </div><div class="stack">
+    <section class="glass card"><div class="between"><h2>Thông báo</h2>${actionButton('Xóa hết','clear','Xóa hết thông báo')}</div>
+    <p id="noMessages" tabindex="-1">Chưa có thông báo.</p><ol id="log"></ol>
+    <p class="muted">Nhận trên điện thoại: cài khi lắp đặt</p></section>
+    <small>TruongHA · dựa trên Home Assistant<br>Bản mẫu, không điều khiển thiết bị thật</small>
+    </div></div>`;
+  $('#house').textContent=MODEL.name;
+  $('#owner').textContent='Chủ nhà · '+MODEL.owner;
+  const updatePass=features.temp_code?bindPass():null;
+  for(const button of all('#colors button'))button.onclick=()=>setState({theme:button.dataset.theme});
+  $('[data-do="clear"]').onclick=()=>{
+    state.notifications.length=state.unread=0;syncUI();$('#noMessages').focus();
+  };
+  let latest=null;
+  return ()=>{
+    updatePass?.();
+    if(latest!==state.notifications[0]){renderLog();latest=state.notifications[0]}
+  };
+}
+
+const navigation={
+  nha:{key:'home',label:'Nhà'},
+  'thiet-bi':{key:'devices',label:'Thiết bị',setup:setupDevices},
+  'nang-luong':{key:'energy',label:'Năng lượng',setup:setupEnergy},
+  lich:{key:'calendar',label:'Lịch',setup:setupSchedule},
+  toi:{key:'me',label:'Tôi',setup:setupMe}
+};
+function destination(id){
+  const key=String(id).replace(/^#/,'');
+  return {room:resolveRoom(key),page:Object.hasOwn(navigation,key)?key:'nha'};
+}
+function selectNav(page){
+  for(const [id,{key}] of Object.entries(navigation)){
+    const button=$('#'+key);
+    if(page===id)button.setAttribute('aria-current','page');
+    else button.removeAttribute('aria-current');
+  }
+}
+// Mount controls once per visit. Timers only update values in place.
+let refreshPage,clockTimer;
+function setupPage(page){
+  const {label,setup}=navigation[page];
+  document.title='TruongHA · '+label;
+  $('#pageTitle').textContent=label;
+  refreshPage=setup($('#sheet'));
+}
+function updatePage(){
+  const warnings=hazards().map(id=>id===gasId?'Rò rỉ gas':'Có khói');
+  if(state[securityId]==='triggered')warnings.push('Báo động cửa chính');
+  $('#warning').hidden=!warnings.length;
+  const label=warnings.length?[...warnings,'Mở Nhà'].join(' · '):'';
+  if($('#warning span').textContent!==label)$('#warning span').textContent=label;
+  refreshPage();
+}
+const disc=key=>'<i class="disc">'+icon(key)+'</i>';
+const switchButton=name=>`<button class="toggle" aria-label="${name}"><i class="switch"></i></button>`;
+const actionButton=(name,action,label=name)=>`<button class="action" data-do="${action}" aria-label="${label}">${name}</button>`;
+const deviceFilters={all:'Tất cả',on:'Đang bật',lights:'Đèn',ac:'Điều hòa',curtain:'Rèm',plugs:'Ổ cắm & TV',sensors:'An ninh & cảm biến'};
+function deviceGroup(room,bindings=room.bindings){
+  const icons={temperature:'temp',humidity:'drop',autoLight:'auto',threshold:'lux',security:'sensors'};
+  const entries=Object.entries(bindings).map(([key,id])=>{
+    const name=({[cameraId]:'Camera cửa chính',[securityId]:'An ninh',[outdoorId]:'Nhiệt độ ngoài trời',
+      [lockId]:'Khóa cửa chính'})[id]||deviceName(room,key);
+    const category=lights.includes(id)||id===ledId?'lights':acs.includes(id)?'ac':covers.includes(id)?'curtain':
+      devices[id]?.watts?'plugs':'sensors';
+    return {room,key,id,name,category,symbol:icons[key]||key};
+  });
+  return {room,entries};
+}
+const deviceGroups=[
+  ...apartment.map(room=>room===hallway?deviceGroup(room,{...room.bindings,camera:cameraId}):deviceGroup(room)),
+  deviceGroup(overview,{security:securityId,temperature:outdoorId}),deviceGroup(rental)
+];
+const inventory=deviceGroups.flatMap(g=>g.entries);
+function powered({id,category}){
+  return category==='ac'?state[id].on:['lights','plugs'].includes(category)&&!!state[id];
+}
+function matchesFilter(entry,filter){
+  return filter==='all'||(filter==='on'?powered(entry):entry.category===filter);
+}
+function deviceStatus({key,id,category}){
+  const v=state[id];
+  if(category==='lights')return v?'Đang bật · '+v+'%':'Đã tắt';
+  if(category==='ac')return (v.on?v.sleep?'Ngủ ':'Làm mát ':'Tắt · Đặt ')+degrees(v.target);
+  if(category==='curtain')return !v?'Đã đóng':v===true||v===100?'Đã mở':'Mở '+v+'%';
+  if(category==='plugs')return v?'Đang bật':'Đã tắt';
+  if(id===autoId)return v?'Tự động':'Thủ công';
+  if(id===securityId)return security[v];
+  if(id===cameraId)return state[securityId]==='triggered'?'Ảnh giả lập · Có người':'Ảnh giả lập · Vắng';
+  if(key==='temperature')return degrees(v);
+  if(key==='humidity')return v+'%';
+  if(id===thresholdId)return v+' lx';
+  return reading(key,v);
+}
+function deviceRow({name,id,room,category,symbol}){
+  const label=name+' · '+room.name;
+  let controls='';
+  if(category==='ac')controls=`<button aria-label="Giảm một độ · ${label}">${icon('minus')}</button>
+    <button aria-label="Tăng một độ · ${label}">${icon('plus')}</button>`;
+  if(id===lockId||category==='curtain')controls='<button class="action"></button>';
+  else if(category!=='sensors'||id===autoId)controls+=switchButton(label);
+  else if(id===thresholdId)controls=`<input type="range" min="0" max="200" step="5" aria-label="${label}">`;
+  return `<div class="row device" data-entity="${id}">
+    ${disc(symbol)}<span><strong>${name}</strong><small></small></span>
+    ${controls?'<div class="adjust">'+controls+'</div>':''}
+    ${category==='lights'?dimmerControl(label):''}</div>`;
+}
+function bindDevice(row,entry){
+  const {id,key,category,room}=entry;
+  const toggle=row.querySelector('.toggle'),action=row.querySelector('.action');
+  const slider=row.querySelector('.dimmer'),range=row.querySelector('input');
+  const change=value=>setState({[id]:value});
+  if(toggle)toggle.onclick=()=>change(id===autoId?!state[id]:!powered(entry));
+  if(action)action.onclick=()=>{
+    if(id===lockId&&state[id])ask('Mở khóa cửa chính?','Cửa sẽ được mở khóa trong bản mẫu.',[['Mở khóa',()=>change(false)]],'Hủy');
+    else change(!state[id]);
+  };
+  const steps=category==='ac'?[...row.querySelectorAll('button:not(.toggle)')]:[];
+  steps.forEach((btn,i)=>btn.onclick=()=>change({target:state[id].target+(i?1:-1)}));
+  if(slider){
+    keyboardSlider(slider,key,id);
+    gesture(slider,(s,dx,dy,x)=>{
+      const track=slider.querySelector('.track').getBoundingClientRect();
+      change((x-track.left)/track.width*100);
+    },syncUI);
+    slider.onclick=()=>change(!state[id]);
+  }
+  if(range)range.oninput=()=>change(+range.value);
+  return filter=>{
+    const v=state[id],active=powered(entry)||id===autoId&&v;
+    if(!dragging)row.hidden=!matchesFilter(entry,filter);
+    if(row.hidden)return false;
+    row.classList.toggle('on',!!active);
+    row.classList.toggle('danger',!!v&&[smokeId,gasId,sirenId].includes(id)||id===securityId&&v==='triggered');
+    row.querySelector('small').textContent=deviceStatus(entry);
+    if(toggle)pressed(toggle,active);
+    if(action){
+      action.textContent=id===lockId?v?'Mở khóa':'Khóa cửa':v?'Đóng':'Mở';
+      action.setAttribute('aria-label',id===lockId?action.textContent+' · Cửa chính':action.textContent+' rèm · '+room.name);
+    }
+    steps.forEach((btn,i)=>btn.disabled=v.target===(i?30:16));
+    if(slider){
+      slider.style.setProperty('--level',v/100);
+      slider.setAttribute('aria-valuenow',v);
+      slider.setAttribute('aria-valuetext',v+'%');
+      slider.querySelector('b').textContent=v+'%';
+    }
+    if(range){
+      if(+range.value!==v)range.value=v;
+      range.setAttribute('aria-valuetext',v+' lx');
+    }
+    return true;
+  };
+}
+function setupDevices(sheet){
+  let filter='all';
+  sheet.innerHTML=`<div class="between"><span id="count"></span>${actionButton('Tắt đèn căn hộ','off')}</div>
+    <div class="filters" role="group" aria-label="Lọc thiết bị">${Object.entries(deviceFilters).map(([key,label])=>
+      `<button class="glass" data-filter="${key}">${label}</button>`).join('')}</div>
+    <div id="groups">${deviceGroups.map(({room,entries})=>`<section class="glass">
+      <h2><button>${icon(room.icon||'home')}${room===overview?'Căn hộ':room.name}
+        ${room===rental?'<small>Ngoài căn hộ</small>':''}${icon('right')}</button></h2>
+      ${entries.map(deviceRow).join('')}</section>`).join('')}</div>
+    <p class="glass card" id="emptyDevices" hidden>Không có thiết bị nào đang bật.</p>`;
+  const off=$('[data-do="off"]');
+  off.onclick=()=>{setState(Object.fromEntries(lights.map(id=>[id,false])));toast('Đã tắt hết đèn căn hộ')};
+  const filters=all('[data-filter]');
+  for(const button of filters)button.onclick=()=>{
+    filter=button.dataset.filter;
+    $('#scroll').scrollTop=0;
+    syncUI();
+    button.scrollIntoView({inline:'nearest',block:'nearest'});
+  };
+  const groups=all('#groups section').map((el,i)=>{
+    const {room,entries}=deviceGroups[i];
+    el.querySelector('button').onclick=()=>openRoom(room.id);
+    const update=[...el.querySelectorAll('.device')].map((row,j)=>bindDevice(row,entries[j]));
+    return ()=>{
+      el.hidden=!update.map(fn=>fn(filter)).some(Boolean);
+    };
+  });
+  return ()=>{
+    const focused=document.activeElement;
+    $('#count').textContent=inventory.length+' thiết bị · '+inventory.filter(powered).length+' đang bật';
+    off.hidden=!lights.some(id=>state[id]);
+    for(const button of filters)pressed(button,button.dataset.filter===filter);
+    groups.forEach(update=>update());
+    $('#emptyDevices').hidden=!!$('#groups section:not([hidden])');
+    if(focused?.closest('#sheet [hidden]'))filters.find(btn=>btn.dataset.filter===filter).focus({preventScroll:true});
+  };
+}
+
 const $=selector=>document.querySelector(selector);
 const all=selector=>[...document.querySelectorAll(selector)];
 const canvas=$('canvas');
@@ -5490,7 +6396,7 @@ let pins={},renderer,frame={},raf=0,lastTime=0,dragging=false,toastTimer;
 let airStart=0,airUntil=0,flowing=false;
 const lastTab={};
 
-function toast(message='Chưa có trong bản mẫu',duration=2100){
+function toast(message,duration=2100){
   const el=$('.toast');
   el.textContent=message;
   el.classList.add('show');
@@ -5606,8 +6512,8 @@ function syncLayout(){
   }
   const target=web?$('.tools'):$('.hero');
   if($('#test').parentElement!==target)target.prepend($('#test'));
-  $('#tabs').hidden=web||home;
-  if(home)return;
+  $('#tabs').hidden=web||home||ui.page!=='nha';
+  if(home||ui.page!=='nha')return;
   for(const [key,label] of Object.entries(tabLabels)){
     const panel=$('#'+key),btn=$('#tab-'+key),active=ui.tab===key;
     panel.hidden=!btn||(!web&&!active);
@@ -5631,11 +6537,16 @@ function syncUI(){
   $('meta[name="theme-color"]').content=ui.theme==='brand'?'#102420':'#211b19';
   for(const el of all('.palettes button'))pressed(el,ui.theme===el.dataset.theme);
   $('#theme').setAttribute('aria-label',ui.theme==='brand'?'Đổi sang bảng màu Ấm':'Đổi sang bảng màu TruongHA');
-  const alert=hazards().length>0||state[securityId]==='triggered',label=hazardLabel()||'Cửa chính';
+  const alert=alertActive(),label=hazardLabel()||'Cửa chính';
   $('#test').classList.toggle('danger',alert);
   $('#test span').textContent=alert?'Cảnh báo · '+label:'Thử tình huống';
   $('#test').title=$('#test span').textContent;
   $('#test').setAttribute('aria-label',$('#test').title+(alert?' · Thử tình huống':''));
+  updateBadge();
+  if(ui.page!=='nha'){
+    updatePage();
+    return;
+  }
   if(room===overview)updateDashboard();
   else updateControls(room);
   const v=local();
@@ -5645,11 +6556,11 @@ function syncUI(){
   schedule();
 }
 function schedule(){
-  if(!raf&&!document.hidden)raf=requestAnimationFrame(draw);
+  if(ui.page==='nha'&&!raf&&!document.hidden)raf=requestAnimationFrame(draw);
 }
 function draw(time){
   raf=0;
-  if(document.hidden)return;
+  if(document.hidden||ui.page!=='nha')return;
   let busy=false;
   const dt=lastTime?clamp(time-lastTime,1,54):16;
   lastTime=time;
@@ -5715,7 +6626,8 @@ function setState(patch={}){
   patchEntities(patch);
   if(Object.hasOwn(presets,patch.scene))livingScene(patch.scene);
   if(patch.scene===null)ui.scene=null;
-  const action=Object.hasOwn(homeScenes,patch.homeScene)?patch.homeScene:null;
+  const action=Object.hasOwn(homeScenes,patch.homeScene)&&!alertActive()?patch.homeScene:null;
+  if(patch.homeScene&&alertActive())toast(alertMessage);
   if(action)homeScene(action);
   if(['warm','brand'].includes(patch.theme))ui.theme=patch.theme;
   if(['phone','web'].includes(patch.view))ui.view=patch.view;
@@ -5738,17 +6650,39 @@ function toggle(key){
   const value=local()[key];
   setLocal({[key]:!value});
 }
-function mount(room,initial=false){
-  if(!initial&&room===current())return;
+function mount(room,initial=false,page='nha'){
+  if(!initial&&room===current()&&ui.page===page)return;
   if(current().groups)lastTab[ui.room]=ui.tab;
+  ui.page=page;
   ui.room=room.id;ui.tab=lastTab[room.id]||'lights';
   showRooms(false);
   if($('dialog').open)$('dialog').close();
   $('.toast').classList.remove('show');
   frame={};flowing=false;dragging=false;
   Object.assign(motion,{turn:0,tilt:0,x:0,y:0});
-  setupControls(room);syncLayout();syncUI();
-  if(!initial){
+  const model=page==='nha';
+  clearTimeout(clockTimer);
+  refreshPage=null;
+  $('#sheet').replaceChildren();
+  $('#page').hidden=model;
+  $('.hero').hidden=$('.hint').hidden=!model;
+  document.body.dataset.page=page;
+  selectNav(page);
+  if(model){
+    setupControls(room);
+    if(renderer===undefined)enableRenderer();
+  }else{
+    if(raf)cancelAnimationFrame(raf);
+    raf=lastTime=0;
+    delete document.body.dataset.room;
+    $('header').hidden=$('.panels').hidden=$('#dashboard').hidden=true;
+    setupPage(page);
+  }
+  syncLayout();syncUI();
+  if(!model){
+    $('#scroll').scrollTop=0;
+    $('#pageTitle').focus({preventScroll:true});
+  }else if(!initial){
     const title=room===overview?$('#dashboard h1'):document.body.classList.contains('web')?$('#switcher'):$('header h1');
     title.focus({preventScroll:true});
     if(!reduced.matches&&$('.hero').animate)
@@ -5761,25 +6695,27 @@ function resolveRoom(id){
     (key==='phong-master'||key==='master'?master:overview);
 }
 function openRoom(id){
-  const room=resolveRoom(id);
-  if(room===current()){
-    if(room===overview)$('#dashboard').scrollTop=0;
+  const {room,page}=destination(id);
+  if(room===current()&&page===ui.page){
+    if(page!=='nha')$('#scroll').scrollTop=0;
+    else if(room===overview)$('#dashboard').scrollTop=0;
     return;
   }
-  location.hash=room.id;
-  mount(room);
+  location.hash=page==='nha'?room.id:page;
+  mount(room,false,page);
 }
 function route(initial=false){
-  const room=resolveRoom(location.hash);
-  mount(room,initial);
+  const {room,page}=destination(location.hash);
+  mount(room,initial,page);
 }
 
 for(const el of all('[data-icon]'))el.innerHTML=icon(el.dataset.icon);
-for(const [key,label] of Object.entries({home:'Nhà',devices:'Thiết bị',energy:'Năng lượng',calendar:'Lịch',me:'Tôi'})){
+for(const [page,{key,label}] of Object.entries(navigation)){
   $('nav').insertAdjacentHTML('beforeend',`<button id="${key}" aria-label="${label}">${icon(key)}${label}</button>`);
+  $('#'+key).onclick=()=>openRoom(page);
 }
-$('#home').setAttribute('aria-current','page');
-for(const el of all('nav button'))el.onclick=()=>el.id==='home'?openRoom('nha'):toast();
+$('#me').insertAdjacentHTML('beforeend','<b id="badge" hidden></b>');
+$('#warning').onclick=()=>openRoom('nha');
 $('#switcher').onclick=()=>showRooms($('#rooms').hidden);
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!$('#rooms').hidden){showRooms(false);$('#switcher').focus()}
@@ -5821,10 +6757,16 @@ canvas.onclick=e=>{
   }
 };
 canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();unavailable('WebGL')});
-canvas.addEventListener('webglcontextrestored',enableRenderer);
+canvas.addEventListener('webglcontextrestored',()=>{
+  renderer=undefined;
+  if(ui.page==='nha')enableRenderer();
+});
 window.addEventListener('hashchange',()=>route());
 window.addEventListener('resize',schedule);
-document.addEventListener('visibilitychange',schedule);
+document.addEventListener('visibilitychange',()=>{
+  if(ui.page==='nha')schedule();
+  else if(!document.hidden)syncUI();
+});
 for(const media of [tablet,wide,sideways])media.addEventListener('change',()=>{syncLayout();schedule()});
 quietMotion=reduced.matches;
 reduced.addEventListener('change',()=>{quietMotion=reduced.matches;schedule()});
@@ -5832,9 +6774,8 @@ new ResizeObserver(schedule).observe($('.hero'));
 startEvening();
 setupDashboard();
 route(true);
-enableRenderer();
 window.__home={getState,setState,open:openRoom,
-  renderInfo:()=>({...renderer?.info()||{webgl:false,frames:0},room:ui.room,idle:!raf,reducedMotion:reduced.matches})};
+  renderInfo:()=>({...renderer?.info()||{webgl:false,frames:0},room:ui.room,page:ui.page,idle:!raf,reducedMotion:reduced.matches})};
 
 })();</script>
 </body>

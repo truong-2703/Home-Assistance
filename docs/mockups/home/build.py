@@ -31,17 +31,22 @@ def bundle(path, name):
 def refresh():
     import yaml
     site = yaml.safe_load(read("../../../sites/demo/site.yaml"))
+    energy = read("../../../core/dashboards/truongha/energy.yaml")
     data = {
         "name": site["site"]["name"],
+        "owner": site["site"]["owner"],
+        "tiers": json.loads(re.search(r"set tiers = (\[.*\])", energy)[1]),
         "base": site["settings"]["base_load_watts"],
         "areas": {key: {"name": area["name"], **area["twin"]}
                   for key, area in site["areas"].items() if "twin" in area},
-        "features": {k: site["features"][k] for k in ("movie", "leave_home", "bedtime",
-                                                     "security", "night_path")},
+        "features": {k: site["features"][k] for k in (
+            "movie", "leave_home", "bedtime", "security", "night_path", "water_heater",
+            "morning", "precool", "arrive_home", "temp_code", "safety")},
         "devices": {d["id"]: {k: d[k] for k in (
             "name", "watts", "fan_watts", "temperature_sensor", "target_temp",
             "initial", "sim_initial", "twin") if k in d} for d in site["devices"]}
     }
+    data["features"]["security"].pop("camera_image", None)
     (ROOT / "demo.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
                                    encoding="utf-8", newline="\n")
 
@@ -68,10 +73,11 @@ def build():
     js.extend(read(f"src/{file}.js") for file in
               ("icons", "state", "textures", "builders", "renderer",
                "living", "master", "kitchen", "kids", "bathroom", "hallway",
-               "rental", "overview", "controls", "app"))
+               "rental", "overview", "controls", "energy", "schedule", "me", "pages", "app"))
     code = "\n".join(js)
     assert "</script" not in code.lower()
-    page = read("src/page.html").replace("/* styles */", read("src/style.css") + "\n" + read("src/home.css"))
+    css = "\n".join(read(f"src/{file}.css") for file in ("style", "home", "pages"))
+    page = read("src/page.html").replace("/* styles */", css)
     page = page.replace("/* app */", "(() => {\n" + code + "\n})();")
     out = ROOT / "index.html"
     out.write_text(page, encoding="utf-8", newline="\n")
