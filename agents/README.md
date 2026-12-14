@@ -15,7 +15,7 @@ Six reusable roles (seven execution profiles, including separate QA review and Q
 - ChatGPT or another AI chat (including Gemini): connect or provide repository access, select the correct branch, and prompt: "Act as agents/orchestrator.md. Read AGENTS.md and agents/WORKFLOW.md. Plan task X against develop; delegate only if real dispatch tools exist." For specialist work use its role path instead. If repo tools are unavailable, supply the three files manually. Chat sessions do not automatically become independent agents.
 - Claude Code: run from a clean checkout containing these files; project profiles are under .claude/agents/. Ask Claude to use a named specialist or start with `claude --agent truongha-orchestrator` in supported versions.
 - Codex: project custom agent TOML files are under .codex/agents/. In a runtime supporting custom subagents, ask the main agent to dispatch the relevant named specialist, and wait for its actual result. In other runtimes load the canonical role manually.
-- GitHub Copilot: profiles under .github/agents/ target VS Code only; select the profile in a pre-created isolated feature worktree. Do not use Copilot cloud agent for write tasks under the current Git policy.
+- GitHub Copilot: profiles under .github/agents/ target VS Code only; select the profile after the task's feature branch is checked out. Do not use Copilot cloud agent for write tasks under the current Git policy.
 - Other models/API: load AGENTS.md + agents/WORKFLOW.md + selected role as instructions, provide scoped GitHub/tool access and an isolated workspace. Implement dispatch, state and permission controls in the chosen runtime.
 
 ## Maintenance

@@ -70,4 +70,32 @@ Branding: product name is TruongHA, "based on Home Assistant" — never use the 
 
 ## Shared AI team and Git policy
 
-Before any task, read `AGENTS.md` and `agents/WORKFLOW.md`; use the appropriate canonical role in `agents/`. Project subagent profiles live in `.claude/agents/`. The owner's mandatory rule is to branch from current remote `develop`, push only to a `feature/` branch, and open a PR to `develop`; never push directly to `develop` or `main`, and never auto-merge.
+Before any task, read `AGENTS.md` and `agents/WORKFLOW.md`; use the appropriate canonical role in `agents/`. Project subagent profiles live in `.claude/agents/`. The owner's mandatory rule is to branch from current remote `develop`, work on a `feature/` branch in this checkout (no separate worktree unless the owner asks) and hand it over committed; the owner merges it into `develop` with `git merge --no-ff`. Agents never merge into or push `develop` or `main`.
+
+**Commits.** One line with a conventional prefix (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`…), no body and no trailers (no `Co-Authored-By`). Push only the feature branch, by name (`git push -u origin feature/<name>`), and only with the owner's approval. PR links must set base `develop`, because GitHub's default branch is `main`.
+
+**Claude as CTO, Codex as worker.** These rules are for the main Claude Code session; a dispatched worker does its own task and never dispatches others. Claude acts as `agents/orchestrator.md`: show the owner the task scope before code is written, dispatch Codex CLI or Claude subagents, and have one provider review what the other wrote. Check every finding against the real files before acting on it, and tell the owner what was not run or not reviewed again. While an agent is writing, ask the owner not to edit files or switch branches.
+
+Always set the Codex model explicitly and name it in the report. If a model is unavailable, propose a replacement; never switch silently. Keep models out of the agent profiles (`tools/validate_agents.py` enforces this).
+
+| Step | Who | Reasoning effort |
+| --- | --- | --- |
+| Survey the code and report | Codex `gpt-6.2-sol` | `high` |
+| Agree the scope with the owner | Claude | |
+| Write code, tests and docs, run the checks | Codex `gpt-6.2-sol` | `high` |
+| First review, debugging and fixes, in a new session | Codex `gpt-6.3-astra` | `medium` |
+| Final review of the whole diff, rerun the key checks, commit, hand over | Claude | |
+| Review docs or anything Claude wrote | Codex `gpt-6.3-astra` | `high` |
+
+Adapt this to the task. For safety features (locks, alarm, smoke, gas, mains), architecture changes or hard problems, use `gpt-6.3-astra` at `high` for both writing and first review, in separate sessions. If `gpt-6.2-sol` has not met the acceptance criteria after one round of fixes, move the task to `gpt-6.3-astra` at `high`; if that fails too, stop and ask the owner. Skip the first review for trivial changes. A reviewer that also fixes code is no longer independent, so the final review is never skipped, even for trivial changes: Claude acts as `agents/qa-reviewer.md`, read-only, on the diff after the last fix. If Claude changed the code itself, a Codex session reviews that change instead. Claude is the authorized publisher for commits on the feature branch; pushing still needs the owner's approval. Checks that need Docker may not run inside the Codex sandbox; then Claude runs them.
+
+Read-only Codex review from Git Bash on Windows (`-C` takes a Windows path; the prompt holds the task contract). The example fits docs, Claude-written changes, and safety or hard tasks; otherwise set model and effort from the table:
+
+```bash
+codex exec --ignore-user-config --ephemeral --sandbox read-only \
+  -m gpt-6.3-astra -c 'model_reasoning_effort="high"' \
+  -c 'windows.sandbox="unelevated"' -c 'approval_policy="never"' \
+  -C "$(pwd -W)" -o "$TEMP/codex-report.md" - < "$TEMP/codex-prompt.md"
+```
+
+`--ignore-user-config` keeps personal MCP servers and plugins out of the run, but also drops the configured model, hence the explicit `-m`. Without `windows.sandbox` every command is blocked. Keep prompts and reports outside the repo. The run uses the owner's OS account, so only the sandbox stands between Codex and the owner's Git credentials (see the exception in `agents/OPERATIONS.md`): use it only on this repo's own content, and afterwards confirm that the diff, branch and commits are unchanged. Never use `--dangerously-bypass-approvals-and-sandbox`. What Codex reads is sent to OpenAI, so keep secrets and customer data out of its scope.
