@@ -42,13 +42,22 @@ def wait_for_ha():
     for _ in range(180):
         try:
             return request("GET", "/api/onboarding")
+        except urllib.error.HTTPError as err:
+            # Onboarding đã hoàn tất thì Home Assistant không còn phục vụ /api/onboarding
+            if err.code == 404:
+                return None
+            time.sleep(2)
         except (urllib.error.URLError, ConnectionError, OSError):
             time.sleep(2)
     sys.exit("Không kết nối được Home Assistant sau 6 phút.")
 
 
 def main():
-    steps = {s["step"]: s["done"] for s in wait_for_ha()}
+    status = wait_for_ha()
+    if status is None:
+        print("Home Assistant đã được cài đặt từ trước, bỏ qua.")
+        return
+    steps = {s["step"]: s["done"] for s in status}
     if steps.get("user"):
         print("Đã có tài khoản, bỏ qua bước tạo tài khoản.")
         return

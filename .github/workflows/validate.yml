@@ -41,19 +41,54 @@ jobs:
       - run: pip install yamllint pyyaml
       - run: yamllint .
       - run: python tools/check_sim_boundary.py
-      # File trong generated/ phải khớp với registry/apartment.yaml
-      - run: python tools/generate.py --check
 
+  # Build mọi nhà trong sites/ và kiểm tra cấu hình Home Assistant của từng nhà
   homeassistant:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: check_config
+        with:
+          lfs: true   # mô hình .glb của các nhà
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - name: build + check_config từng nhà
         run: |
-          docker run --rm -v "$PWD/homeassistant:/config" \
-            ghcr.io/home-assistant/home-assistant:2026.10.1 \
-            python -m homeassistant --script check_config -c /config | tee check.log
-          ! grep -q "Failed config" check.log
+          for site in sites/*/site.yaml; do
+            name=$(basename "$(dirname "$site")")
+            python tools/build.py --site "$name"
+            docker run --rm -v "$PWD/build/$name:/config" \
+              ghcr.io/home-assistant/home-assistant:2026.10.1 \
+              python -m homeassistant --script check_config -c /config | tee "check-$name.log"
+            if grep -q "Failed config" "check-$name.log"; then echo "::error::$name: check_config lỗi"; exit 1; fi
+          done
+          # Nhà thật không được có phần demo
+          for dir in build/*/; do
+            [ "$dir" = "build/demo/" ] && continue
+            if grep -rn "sim_\|script\.demo_" "$dir"packages "$dir"dashboards; then
+              echo "::error::$dir có phần demo"; exit 1
+            fi
+          done
+
+  # Chạy toàn bộ kịch bản demo trên Home Assistant thật và kiểm tra phản ứng của căn hộ
+  scenes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - name: Khởi động Home Assistant (căn demo)
+        run: |
+          python tools/build.py --site demo
+          docker compose up -d
+          test "$(docker wait truongha-setup)" = "0"
+      - run: python tools/test_scenes.py
+      - name: Log Home Assistant khi lỗi
+        if: failure()
+        run: docker compose logs homeassistant | tail -200
 
   esphome:
     runs-on: ubuntu-latest

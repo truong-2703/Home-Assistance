@@ -1,0 +1,42 @@
+blueprint:
+  name: "TruongHA · Hết sự cố khói/gas"
+  description: >
+    Mọi cảm biến khói và gas trở lại bình thường thì tắt còi (trừ khi báo động an ninh đang kêu).
+  domain: automation
+  input:
+    hazards:
+      name: Cảm biến khói và gas
+      selector: {entity: {multiple: true, domain: binary_sensor}}
+    siren:
+      name: Còi báo động
+      default: []
+      selector: {entity: {multiple: true}}
+    alarm:
+      name: Hệ thống an ninh
+      default: []
+      selector: {entity: {multiple: true, domain: alarm_control_panel}}
+
+triggers:
+  - trigger: state
+    entity_id: !input hazards
+    to: "off"
+
+variables:
+  hazards: !input hazards
+  siren: !input siren
+  alarm: !input alarm
+
+conditions:
+  - "{{ hazards | select('is_state', 'on') | list | count == 0 }}"
+  - "{{ alarm | select('is_state', 'triggered') | list | count == 0 }}"
+
+actions:
+  - if: "{{ siren | count > 0 }}"
+    then:
+      - action: homeassistant.turn_off
+        target: {entity_id: "{{ siren }}"}
+  - action: script.truongha_notify
+    data:
+      title: "Đã hết sự cố"
+      message: "Cảm biến khói và gas đã trở lại bình thường.{{ ' Còi báo động đã tắt.' if siren else '' }}"
+      level: success

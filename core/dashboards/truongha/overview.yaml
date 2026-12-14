@@ -1,0 +1,154 @@
+title: Tổng quan
+path: overview
+icon: mdi:home-heart
+type: sections
+max_columns: 3
+sections:
+  - type: grid
+    column_span: 3
+    cards:
+      - type: markdown
+        grid_options:
+          columns: full
+        text_only: true
+        content: >
+          {% set alarm_labels = {'disarmed': 'Tắt', 'armed_away': 'Đi vắng', 'armed_night': 'Ban đêm',
+             'triggered': '🚨 ĐANG BÁO ĐỘNG', 'armed_home': 'Ở nhà'} %}
+          # <ha-icon icon="mdi:home-heart"></ha-icon> TruongHA · Căn hộ nhà {{ states('input_text.owner_name') }}
+
+          🕒 **{{ states('sensor.home_clock') }}**  ·
+          🏠 Chế độ: **{{ {'home': 'Ở nhà', 'away': 'Đi vắng', 'night': 'Ban đêm'}.get(states('input_select.home_mode'), '…') }}**  ·
+          🛡️ An ninh: **{{ alarm_labels.get(states('alarm_control_panel.apartment_security'), '…') }}**  ·
+          🌡️ Ngoài trời **{{ states('sensor.outdoor_temperature') }}°C**  ·
+          ⚡ **{{ states('sensor.apartment_power') }} W**
+      - type: conditional
+        grid_options:
+          columns: full
+        conditions:
+          - condition: state
+            entity: input_boolean.notification_visible
+            state: "on"
+        card:
+          type: markdown
+          text_only: true
+          content: >
+            {% set m = states('input_text.notification_level') %}
+            {% set alert_type = {'critical': 'error', 'warning': 'warning', 'success': 'success'}.get(m, 'info') %}
+            <ha-alert alert-type="{{ alert_type }}" title="{{ states('input_text.notification_title') }}">{{ states('input_text.notification_message') }}</ha-alert>
+      # >>> feature:leave_home
+      # Đi vắng mà còn thiết bị "hỏi trước khi tắt" đang bật (binary_sensor sinh khi build)
+      - type: conditional
+        grid_options:
+          columns: full
+        conditions:
+          - condition: state
+            entity: binary_sensor.left_on_devices
+            state: "on"
+          - condition: state
+            entity: input_select.home_mode
+            state: away
+        card:
+          type: tile
+          entity: script.turn_off_left_on_devices
+          hide_state: true
+          name: "Còn thiết bị đang bật · bấm để tắt ngay"
+          icon: mdi:power-plug-off
+          color: amber
+          vertical: false
+          tap_action:
+            action: perform-action
+            perform_action: script.turn_off_left_on_devices
+      # <<< feature:leave_home
+      # >>> feature:security
+      - type: conditional
+        grid_options:
+          columns: full
+        conditions:
+          - condition: state
+            entity: binary_sensor.front_door_unlocked
+            state: "on"
+          - condition: state
+            entity: input_select.home_mode
+            state: night
+        card:
+          type: tile
+          entity: script.lock_front_door_remotely
+          hide_state: true
+          name: "Cửa chính chưa khóa · bấm để khóa"
+          icon: mdi:lock-alert
+          color: red
+          tap_action:
+            action: perform-action
+            perform_action: script.lock_front_door_remotely
+      # <<< feature:security
+      # >>> demo
+      # Camera giả lập của căn demo
+      - type: conditional
+        grid_options:
+          columns: 6
+        conditions:
+          - condition: state
+            entity: alarm_control_panel.apartment_security
+            state: triggered
+        card:
+          type: picture-entity
+          entity: image.front_door_camera
+          name: Ảnh chụp lúc cửa bị mở
+          show_state: false
+      # <<< demo
+      - type: tile
+        entity: script.mode_home
+        hide_state: true
+        name: Ở nhà
+        color: green
+        grid_options:
+          columns: 3
+        tap_action:
+          action: perform-action
+          perform_action: script.mode_home
+      - type: tile
+        entity: script.mode_away
+        hide_state: true
+        name: Đi vắng
+        color: blue
+        grid_options:
+          columns: 3
+        tap_action:
+          action: perform-action
+          perform_action: script.mode_away
+      # >>> feature:movie
+      - type: tile
+        entity: script.mode_movie
+        hide_state: true
+        name: Xem phim
+        color: purple
+        grid_options:
+          columns: 3
+        tap_action:
+          action: perform-action
+          perform_action: script.mode_movie
+      # <<< feature:movie
+      # >>> feature:bedtime
+      - type: tile
+        entity: script.mode_sleep
+        hide_state: true
+        name: Đi ngủ
+        color: indigo
+        grid_options:
+          columns: 3
+        tap_action:
+          action: perform-action
+          perform_action: script.mode_sleep
+      # <<< feature:bedtime
+      - type: button
+        name: Xem căn hộ 3D
+        icon: mdi:cube-outline
+        show_state: false
+        grid_options:
+          columns: full
+          rows: 1
+        tap_action:
+          action: navigate
+          navigation_path: /digital-twin
+      # Sơ đồ 2D sinh khi build (sàn = twin.rects của khu vực, icon = twin của thiết bị)
+      - !include generated/floorplan.yaml

@@ -1,0 +1,58 @@
+blueprint:
+  name: "TruongHA · Bật trước điều hòa khi sắp về"
+  description: >
+    Đang đi vắng, chủ nhà còn cách nhà dưới một khoảng (input_number.distance_to_home): bật trước điều hòa.
+    Build sinh automation này từ features.precool của hồ sơ nhà.
+  domain: automation
+  input:
+    ac:
+      name: Điều hòa
+      selector: {entity: {multiple: true, domain: climate}}
+    temperature:
+      name: Nhiệt độ đặt
+      selector: {number: {min: 16, max: 30, step: 1}}
+    distance_km:
+      name: Bật khi còn cách nhà (km)
+      selector: {number: {min: 0.5, max: 20, step: 0.5}}
+    temperature_sensor:
+      name: Cảm biến nhiệt độ trong phòng
+      default: []
+      selector: {entity: {multiple: true, domain: sensor}}
+
+trigger_variables:
+  distance_km: !input distance_km
+
+triggers:
+  - trigger: template
+    value_template: "{{ states('input_number.distance_to_home') | float(99) <= distance_km }}"
+
+variables:
+  ac: !input ac
+  temperature: !input temperature
+  temperature_sensor: !input temperature_sensor
+  room: "{{ (state_attr(ac[0], 'friendly_name') or '').split(' · ')[0] | lower }}"
+  owner: "{{ states('input_text.owner_name') }}"
+
+conditions:
+  - condition: state
+    entity_id: input_select.home_mode
+    state: away
+  # Đã về tới cửa thì không còn là "sắp về"
+  - condition: numeric_state
+    entity_id: input_number.distance_to_home
+    above: 0.4
+
+actions:
+  - action: climate.set_hvac_mode
+    target: {entity_id: "{{ ac }}"}
+    data: {hvac_mode: cool}
+  - action: climate.set_temperature
+    target: {entity_id: "{{ ac }}"}
+    data: {temperature: "{{ temperature }}"}
+  - action: script.truongha_notify
+    data:
+      title: "{{ owner[:1] | upper }}{{ owner[1:] }} sắp về tới nhà"
+      message: >-
+        Còn khoảng {{ states('input_number.distance_to_home') | float | round(1) }} km. Đã bật trước điều hòa
+        {{ room }} {{ temperature | int }}°C{{ (' (trong nhà đang ' ~ states(temperature_sensor[0]) ~ '°C)') if temperature_sensor else '' }}.
+      level: info

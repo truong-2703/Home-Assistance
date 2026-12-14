@@ -1,0 +1,69 @@
+blueprint:
+  name: "TruongHA · Cảnh báo khói"
+  description: >
+    Có khói: bật còi, bật toàn bộ đèn để dễ thoát hiểm, mở khóa cửa, tắt điều hòa để khói không lan.
+    Build sinh automation này từ features.safety của hồ sơ nhà.
+  domain: automation
+  input:
+    smoke:
+      name: Cảm biến khói
+      selector: {entity: {multiple: true, domain: binary_sensor}}
+    siren:
+      name: Còi báo động
+      default: []
+      selector: {entity: {multiple: true}}
+    lights:
+      name: Đèn bật khi có khói
+      default: []
+      selector: {entity: {multiple: true, domain: light}}
+    locks:
+      name: Khóa mở để thoát hiểm
+      default: []
+      selector: {entity: {multiple: true, domain: lock}}
+    acs:
+      name: Điều hòa tắt để khói không lan
+      default: []
+      selector: {entity: {multiple: true, domain: climate}}
+
+triggers:
+  - trigger: state
+    entity_id: !input smoke
+    to: "on"
+
+variables:
+  siren: !input siren
+  lights: !input lights
+  locks: !input locks
+  acs: !input acs
+  area: "{{ (state_attr(trigger.entity_id, 'friendly_name') or 'nhà').split(' · ')[0] }}"
+  done: >
+    {% set parts = [] %}
+    {% if siren %}{% set parts = parts + ['bật còi'] %}{% endif %}
+    {% if lights %}{% set parts = parts + ['bật toàn bộ đèn'] %}{% endif %}
+    {% if locks %}{% set parts = parts + ['mở khóa cửa để thoát hiểm'] %}{% endif %}
+    {% if acs %}{% set parts = parts + ['tắt điều hòa để khói không lan'] %}{% endif %}
+    {{ parts | join(', ') }}
+
+actions:
+  - if: "{{ siren | count > 0 }}"
+    then:
+      - action: homeassistant.turn_on
+        target: {entity_id: "{{ siren }}"}
+  - if: "{{ lights | count > 0 }}"
+    then:
+      - action: light.turn_on
+        target: {entity_id: "{{ lights }}"}
+  - if: "{{ locks | count > 0 }}"
+    then:
+      - action: lock.unlock
+        target: {entity_id: "{{ locks }}"}
+  - if: "{{ acs | count > 0 }}"
+    then:
+      - action: climate.set_hvac_mode
+        target: {entity_id: "{{ acs }}"}
+        data: {hvac_mode: "off"}
+  - action: script.truongha_notify
+    data:
+      title: "KHẨN CẤP: phát hiện khói ở {{ area | lower }}!"
+      message: "{{ ('Đã ' ~ done ~ '. ') if done else '' }}Hãy kiểm tra {{ area | lower }} ngay."
+      level: critical

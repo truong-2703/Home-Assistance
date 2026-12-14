@@ -1,5 +1,6 @@
-# TruongHA - Demo nhà thông minh (Home Assistant + thiết bị giả lập)
-# Chạy:   docker compose up -d
+# TruongHA - Home Assistant chạy cấu hình đã build của một nhà (mặc định: căn demo)
+# Chạy:   python tools/build.py --site demo && docker compose up -d
+# Nhà khác: TRUONGHA_SITE=<nhà> docker compose up -d   (sau khi build --site <nhà>)
 # Mở:     http://localhost:8123   (tài khoản mặc định: truongha / truongha123)
 services:
   homeassistant:
@@ -12,7 +13,7 @@ services:
     environment:
       - TZ=Asia/Ho_Chi_Minh
     volumes:
-      - ./homeassistant:/config
+      - ./build/${TRUONGHA_SITE:-demo}:/config
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8123/manifest.json"]
       interval: 10s

@@ -5,7 +5,7 @@ Bắt đầu bằng đèn LED hắt sáng tự động, thiết kế dạng modu
 
 - Đánh giá ý tưởng gốc, kiến trúc và lộ trình: [`docs/system-proposal.md`](docs/system-proposal.md)
 - Node đầu tiên: [`esphome/rentalroom-bed-led.yaml`](esphome/rentalroom-bed-led.yaml)
-- Tự động hoá HA: [`homeassistant/packages/`](homeassistant/packages/)
+- Cấu hình Home Assistant dùng chung: [`core/`](core/); hồ sơ từng nhà: [`sites/`](sites/README.md)
 
 ---
 
@@ -21,6 +21,8 @@ Kịch bản demo chi tiết nằm ở [docs/demo-script.md](docs/demo-script.md
 ```bash
 git clone <repo này>
 cd Home-Assistance
+pip install pyyaml                  # một lần
+python tools/build.py --site demo   # build căn demo vào build/demo/
 docker compose up -d
 ```
 
@@ -64,31 +66,32 @@ Thông báo đẩy cần laptop có internet.
 ### Cấu trúc thư mục
 
 ```
-docker-compose.yml          Home Assistant (mount thư mục homeassistant/) + bước tạo tài khoản tự động
+docker-compose.yml          Home Assistant (mount build/<nhà>/, mặc định demo) + bước tạo tài khoản tự động
 setup/onboard.py            Tạo tài khoản, bỏ qua màn hình cài đặt ban đầu
 esphome/                    Firmware node ESP32 thật (phòng trọ: LED, mmWave, lux, nút bấm)
-registry/apartment.yaml     KHAI BÁO THIẾT BỊ của căn hộ - nguồn duy nhất, sửa ở đây rồi chạy tools/generate.py
-homeassistant/              Thư mục cấu hình Home Assistant DUY NHẤT của repo
-  configuration.yaml        Cấu hình chính (múi giờ VN, tiếng Việt, VND, nạp mọi package)
+sites/                      HỒ SƠ TỪNG NHÀ: demo/ (căn demo), example/ (mẫu cho khách mới); xem sites/README.md
+build/<nhà>/                Cấu hình đã build = /config của Home Assistant, kèm dữ liệu vận hành (không vào git)
+core/                       Cấu hình Home Assistant DÙNG CHUNG cho mọi nhà (build chép sang build/<nhà>/)
+  configuration.yaml        Cấu hình chính (tiếng Việt, VND, nạp mọi package; tên nhà điền khi build)
   packages/
     core/                   Dùng chung: thông báo, chế độ nhà, đồng hồ kịch bản, theme
-    apartment/              Automation thật của căn hộ: cảnh trong ngày, an ninh, khói/gas, năng lượng
+    apartment/              Chế độ nhà, hệ thống an ninh, năng lượng
     rental_room/            Đèn LED tự động phòng trọ (chạy với node thật hoặc giả lập)
-    simulation/             Phần giả lập viết tay: phòng trọ, camera cửa chính, vật lý nhiệt độ
-    demo/                   Nút bấm chuyển cảnh và khôi phục cho người thuyết trình
-    */generated/            FILE SINH TỰ ĐỘNG từ registry (thiết bị ảo, nhóm, công suất, reset) - không sửa tay
-  generated/                Cấu hình căn hộ 3D, cũng sinh từ registry
+    simulation/             Phần giả lập viết tay: phòng trọ, camera cửa chính, vật lý nhiệt độ (chỉ build demo)
+    demo/                   Nút bấm chuyển cảnh và khôi phục cho người thuyết trình (chỉ build demo)
+  blueprints/               Automation/script mẫu: buổi sáng, đi vắng, về nhà, đi ngủ, khói/gas, đột nhập...
+                            (build sinh theo features: của hồ sơ nhà, xem sites/README.md)
   dashboards/
-    truongha.yaml           Dashboard khách hàng; mỗi tab là một file trong truongha/
-    demo_control.yaml       Dashboard người thuyết trình
+    truongha/               Các tab của dashboard khách hàng (tab Phòng, sơ đồ 2D sinh khi build)
+    demo_control.yaml       Dashboard người thuyết trình (chỉ build demo)
   themes/truongha.yaml      Màu thương hiệu TruongHA
   www/                      Sơ đồ căn hộ, ảnh camera giả lập
   www/digital-twin/         Panel Căn hộ 3D (Three.js đóng gói sẵn trong vendor/)
 esphome/templates/          Mẫu khai báo node phần cứng chuẩn
-tools/generate.py           Sinh cấu hình từ registry (cần: pip install pyyaml)
-tools/                      Script kiểm tra: ranh giới giả lập, danh sách định danh
+tools/build.py              Build cấu hình một nhà từ lõi + hồ sơ (cần: pip install pyyaml)
+tools/                      Script kiểm tra: ranh giới giả lập, danh sách định danh, test chạy cả kịch bản demo
 docs/demo-script.md         Kịch bản demo đã chốt
-docs/device-contract.md     Bảng entity_id chuẩn của từng thiết bị (bảng sinh từ registry)
+docs/device-contract.md     Quy tắc entity_id; danh sách thiết bị của từng nhà ở build/<nhà>/DEVICES.md
 docs/hardware-onboarding.md Cách thêm thiết bị và nối phần cứng thật
 docs/digital-twin.md        Căn hộ 3D: cách chạy, phạm vi, an toàn
 docs/demo-wiring-diagram.html  Sơ đồ đấu dây node LED (mở bằng trình duyệt)
@@ -97,24 +100,29 @@ docs/design/                Tài liệu thiết kế các đợt refactor
 
 ### Thêm hoặc sửa thiết bị
 
-Thiết bị của căn hộ khai báo một lần trong [`registry/apartment.yaml`](registry/apartment.yaml):
+Thiết bị của mỗi nhà khai báo một lần trong hồ sơ của nhà đó, ví dụ căn demo:
+[`sites/demo/site.yaml`](sites/demo/site.yaml) (mô tả các trường: [sites/README.md](sites/README.md)).
 
 ```bash
-pip install pyyaml              # một lần
-python tools/generate.py        # sau mỗi lần sửa registry
+python tools/build.py --site demo     # sau mỗi lần sửa hồ sơ hoặc lõi
 docker compose restart homeassistant
 ```
 
-Thiết bị mới tự có mặt trong thiết bị ảo, nhóm toàn nhà, công suất ước tính, "Khôi phục từ đầu", căn hộ 3D
-và bảng hợp đồng. Chỗ duy nhất còn sửa tay là thẻ trên dashboard. Khi thiết bị có phần cứng thật, thêm
-`simulated: false` vào mục của nó rồi chạy lại generator. Chi tiết: [docs/hardware-onboarding.md](docs/hardware-onboarding.md).
+Khách mới: copy `sites/example/` thành `sites/<mã-khách>/` (hoặc để trên ổ cứng), sửa, rồi
+`python tools/build.py --site <mã-khách>`. Bản build của nhà thật không có nút demo, thiết bị giả lập hay
+dashboard Điều khiển demo.
+
+Thiết bị mới tự có mặt trong thiết bị ảo, nhóm toàn nhà, công suất ước tính, "Khôi phục từ đầu", căn hộ 3D,
+tab Phòng và sơ đồ 2D của dashboard, và danh sách thiết bị; không còn file nào phải sửa tay. Trong căn demo, khi thiết bị
+có phần cứng thật, thêm `simulated: false` vào mục của nó rồi build lại. Chi tiết: [docs/hardware-onboarding.md](docs/hardware-onboarding.md).
 
 Sau khi sửa cấu hình, kiểm tra trước khi commit:
 
 ```bash
+python tools/build.py --site demo
 docker compose exec homeassistant python -m homeassistant --script check_config -c /config
 python tools/check_sim_boundary.py
-python tools/generate.py --check
+python tools/test_scenes.py        # chạy cả kịch bản demo trên HA đang bật, kiểm tra trạng thái và thông báo
 ```
 
 ### Quy ước đặt tên
@@ -135,7 +143,7 @@ Theo nguyên tắc trong `docs/system-proposal.md`: khu vực trước, chức n
 ### Cách giả lập hoạt động
 
 - Mỗi thiết bị (ví dụ `light.kitchen_light`) là một thiết bị template, lưu trạng thái trong helper ẩn `input_boolean.sim_*`.
-  Các thiết bị template này được sinh từ registry vào `packages/simulation/generated/`.
+  Các thiết bị template này được sinh từ hồ sơ căn demo vào `packages/simulation/generated/` khi build.
   Automation và dashboard chỉ dùng entity thiết bị, không dùng helper, nên khi có phần cứng thật
   chỉ cần thay thiết bị ảo bằng thiết bị thật **cùng entity_id**. Bảng entity_id chuẩn: [docs/device-contract.md](docs/device-contract.md);
   các bước nối phần cứng: [docs/hardware-onboarding.md](docs/hardware-onboarding.md).
@@ -145,8 +153,8 @@ Theo nguyên tắc trong `docs/system-proposal.md`: khu vực trước, chức n
   sẽ tạo, nên automation thật `packages/rental_room/auto_light.yaml` chạy được ngay trong demo. Khi flash ESP32 thật:
   xóa file giả lập, khởi động lại Home Assistant, xóa 3 thực thể giả lập cũ trong **Cài đặt → Thực thể**,
   rồi thêm node ESPHome. Automation giữ nguyên.
-- **Giờ trong kịch bản** (`input_datetime.scenario_time`) thay cho giờ thật, để tua tới 6:30, 14:00, 22:30... mà không phải chờ.
-  Khi lắp nhà thật, đổi trigger sang giờ thật (`trigger: time`).
+- **Đồng hồ căn hộ** (`sensor.home_clock`): trong demo chạy theo giờ kịch bản để tua tới 6:30, 14:00, 22:30...
+  mà không phải chờ; nhà thật chạy theo giờ thật, không phải sửa automation.
 - Điều hòa dùng `generic_thermostat`: nhiệt độ phòng giảm khi máy nén chạy và tăng dần về nhiệt độ ngoài trời khi tắt.
 - Công suất điện được ước tính theo thiết bị đang bật. Số liệu tiền điện tháng là **minh họa**.
 

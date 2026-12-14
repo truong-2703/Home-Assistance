@@ -1,0 +1,2 @@
+# Mô hình 3D của từng nhà: lưu bằng Git LFS để repo không phình to (cần git lfs install một lần trên máy)
+sites/**/*.glb filter=lfs diff=lfs merge=lfs -text

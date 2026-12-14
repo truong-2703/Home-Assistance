@@ -1,0 +1,70 @@
+blueprint:
+  name: "TruongHA · Đột nhập"
+  description: >
+    Cửa mở khi an ninh đang ở chế độ đi vắng: kích hoạt báo động, bật còi, nháy đèn, gửi thông báo khẩn
+    (kèm ảnh camera nếu có). Build sinh automation này từ features.security của hồ sơ nhà.
+  domain: automation
+  input:
+    door:
+      name: Cảm biến cửa
+      selector: {entity: {multiple: true, domain: binary_sensor}}
+    alarm:
+      name: Hệ thống an ninh
+      selector: {entity: {domain: alarm_control_panel}}
+    siren:
+      name: Còi báo động
+      default: []
+      selector: {entity: {multiple: true}}
+    flash_lights:
+      name: Đèn nháy khi có đột nhập
+      default: []
+      selector: {entity: {multiple: true, domain: light}}
+    camera_image:
+      name: Đường dẫn ảnh camera kèm thông báo
+      default: ""
+      selector: {text: {}}
+
+triggers:
+  - trigger: state
+    entity_id: !input door
+    to: "on"
+
+variables:
+  alarm: !input alarm
+  siren: !input siren
+  flash_lights: !input flash_lights
+  camera_image: !input camera_image
+  done: >
+    {% set parts = [] %}
+    {% if camera_image %}{% set parts = parts + ['chụp ảnh camera'] %}{% endif %}
+    {% if siren %}{% set parts = parts + ['bật còi'] %}{% endif %}
+    {% if flash_lights %}{% set parts = parts + ['nháy đèn'] %}{% endif %}
+    {{ parts | join(', ') }}
+
+conditions:
+  - "{{ is_state(alarm, 'armed_away') }}"
+
+actions:
+  - action: alarm_control_panel.alarm_trigger
+    target: {entity_id: "{{ alarm }}"}
+  - if: "{{ siren | count > 0 }}"
+    then:
+      - action: homeassistant.turn_on
+        target: {entity_id: "{{ siren }}"}
+  - action: script.truongha_notify
+    data:
+      title: "CẢNH BÁO: cửa chính bị mở!"
+      message: >-
+        Cửa chính bị mở lúc {{ states('sensor.home_clock') }} khi cả nhà đi vắng.{{ (' Đã ' ~ done ~ '.') if done else '' }}
+      level: critical
+      image: "{{ camera_image }}"
+  - if: "{{ flash_lights | count > 0 }}"
+    then:
+      - repeat:
+          count: 6
+          sequence:
+            - action: light.toggle
+              target: {entity_id: "{{ flash_lights }}"}
+            - delay: {milliseconds: 700}
+      - action: light.turn_on
+        target: {entity_id: "{{ flash_lights }}"}

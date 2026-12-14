@@ -31,7 +31,7 @@
 | 3b | 11:00 Chị Lan ra về | Cửa tự khóa, an ninh bật lại | |
 | 3c | 12:30 Thử mã ngoài giờ | Từ chối, cửa vẫn khóa, báo chủ nhà | Mã tạm chỉ có hiệu lực trong khung giờ |
 | 3d | 14:00 Cửa chính bị mở | Báo động, còi kêu, nháy đèn, ảnh camera, thông báo khẩn | Mời khách tự tắt báo động ở tab **An ninh** |
-| 4a | Có khói trong bếp | Còi kêu, **bật toàn bộ đèn**, mở khóa cửa để thoát hiểm, tắt điều hòa để khói không lan | An toàn cho trẻ nhỏ và người già |
+| 4a | Có khói trong bếp | (Nút 4a và 4b tự tắt còi, đèn, báo động còn lại từ cảnh trước rồi mới tạo sự cố.) Còi kêu, **bật toàn bộ đèn**, mở khóa cửa để thoát hiểm, tắt điều hòa để khói không lan | An toàn cho trẻ nhỏ và người già |
 | 4b | Rò rỉ gas | Còi kêu, mở khóa cửa, **cố ý không bật/tắt đèn** (tránh tia lửa điện), hướng dẫn xử lý | Hệ thống "hiểu" tình huống |
 | 4c | Hết sự cố | Tắt còi | Bấm trước khi sang cảnh 5 |
 | 5a | 18:00 Còn 2 km | Bật trước điều hòa phòng khách 25°C (phòng đang 32°C, nhiệt độ giảm dần trên màn hình) | Về tới nhà là mát |

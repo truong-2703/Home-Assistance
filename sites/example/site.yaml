@@ -1,0 +1,73 @@
+# HỒ SƠ NHÀ MẪU cho một khách thật. Khi có khách mới: copy cả thư mục này thành sites/<mã-khách>/
+# (hoặc một thư mục trên ổ cứng), sửa theo nhà khách rồi build:
+#     python tools/build.py --site <mã-khách>
+# Mô tả mọi trường: sites/README.md. Nhà thật không có phần demo và không có thiết bị giả lập.
+
+site:
+  name: "Nhà mẫu"
+  owner: "anh chủ nhà"
+
+# Tính năng khách mua (gói Cơ bản: đèn, khóa cửa, cảm biến cửa). Mọi tính năng và trường: sites/README.md
+features:
+  security:
+    lock: lock.front_door_lock
+    door: binary_sensor.front_door_contact
+  leave_home: {}
+  arrive_home:
+    lights_when_dark: [light.living_room_light]
+    temperature_sensor: sensor.living_room_temperature
+  bedtime: {}
+  morning:
+    at: "06:30"
+    lights: [light.bedroom_light]
+
+settings:
+  base_load_watts: 120
+
+# Mô hình 3D của nhà (xuất .glb từ Blender, SketchUp, Sweet Home 3D...; đơn vị mét, trục y hướng lên).
+# position / rotation (độ) / scale để canh mô hình khớp với tọa độ x, z của khu vực và thiết bị bên dưới.
+# Không có model: căn hộ 3D chỉ vẽ sàn từng khu. File mẫu này sinh bằng make_model.py.
+model:
+  file: model.glb
+  position: [0, 0, 0]
+  rotation: 0
+  scale: 1
+
+areas:
+  living_room:
+    name: "Phòng khách"
+    en: "Living Room"
+    icon: mdi:sofa
+    twin: {floor: wood, rects: [[-4, -3, 0.5, 3]]}
+  bedroom:
+    name: "Phòng ngủ"
+    en: "Bedroom"
+    icon: mdi:bed
+    twin: {floor: wood_light, rects: [[0.5, -3, 4, 3]]}
+  front_door:
+    name: "Cửa chính"
+    en: "Front Door"
+    rooms_view: false
+
+devices:
+  - id: light.living_room_light
+    name: "Đèn"
+    icon: mdi:ceiling-light
+    watts: 18
+    twin: {x: -1.8, z: 0}
+  - id: sensor.living_room_temperature
+    name: "Nhiệt độ"
+    device_class: temperature
+    unit: "°C"
+  - id: light.bedroom_light
+    name: "Đèn"
+    icon: mdi:ceiling-light
+    watts: 12
+    twin: {x: 2.2, z: 0}
+  - id: lock.front_door_lock
+    name: "Khóa"
+    icon: mdi:lock
+    twin: {wall: s, x: -1.8, z: 3, w: 1}
+  - id: binary_sensor.front_door_contact
+    name: "Cảm biến cửa"
+    device_class: door

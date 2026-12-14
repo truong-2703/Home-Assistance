@@ -1,0 +1,46 @@
+blueprint:
+  name: "TruongHA · Cảnh báo rò rỉ gas"
+  description: >
+    Có gas: bật còi, mở khóa cửa, cố ý KHÔNG bật/tắt đèn hay thiết bị điện (công tắc có thể tạo tia lửa),
+    gửi hướng dẫn xử lý. Build sinh automation này từ features.safety của hồ sơ nhà.
+  domain: automation
+  input:
+    gas:
+      name: Cảm biến gas
+      selector: {entity: {multiple: true, domain: binary_sensor}}
+    siren:
+      name: Còi báo động
+      default: []
+      selector: {entity: {multiple: true}}
+    locks:
+      name: Khóa mở để thoát hiểm
+      default: []
+      selector: {entity: {multiple: true, domain: lock}}
+
+triggers:
+  - trigger: state
+    entity_id: !input gas
+    to: "on"
+
+variables:
+  siren: !input siren
+  locks: !input locks
+  area: "{{ (state_attr(trigger.entity_id, 'friendly_name') or 'nhà').split(' · ')[0] }}"
+
+actions:
+  - if: "{{ siren | count > 0 }}"
+    then:
+      - action: homeassistant.turn_on
+        target: {entity_id: "{{ siren }}"}
+  - if: "{{ locks | count > 0 }}"
+    then:
+      - action: lock.unlock
+        target: {entity_id: "{{ locks }}"}
+  - action: script.truongha_notify
+    data:
+      title: "KHẨN CẤP: phát hiện rò rỉ gas ở {{ area | lower }}!"
+      message: >-
+        {{ 'Đã bật còi' if siren else 'Phát hiện gas' }}{{ ' và mở khóa cửa' if locks else '' }}.
+        Hệ thống KHÔNG bật/tắt đèn để tránh tia lửa điện. Khóa van gas, mở cửa sổ, không dùng lửa
+        hay công tắc điện, ra khỏi nhà.
+      level: critical

@@ -1,0 +1,106 @@
+blueprint:
+  name: "TruongHA · Đi vắng"
+  description: >
+    Chế độ nhà chuyển sang Đi vắng: tắt đèn, điều hòa và thiết bị trong danh sách, đóng rèm, khóa cửa,
+    bật an ninh. Thiết bị trong "hỏi trước khi tắt" (ví dụ nồi cơm có thể đang nấu hẹn giờ) không tự tắt:
+    hệ thống hỏi chủ nhà. Build sinh automation này từ features.leave_home của hồ sơ nhà.
+  domain: automation
+  input:
+    lights:
+      name: Đèn tắt
+      default: []
+      selector: {entity: {multiple: true, domain: light}}
+    acs:
+      name: Điều hòa tắt
+      default: []
+      selector: {entity: {multiple: true, domain: climate}}
+    turn_off:
+      name: Thiết bị khác tắt (TV, bình nóng lạnh...)
+      default: []
+      selector: {entity: {multiple: true}}
+    curtains:
+      name: Rèm đóng
+      default: []
+      selector: {entity: {multiple: true, domain: cover}}
+    locks:
+      name: Khóa cửa
+      default: []
+      selector: {entity: {multiple: true, domain: lock}}
+    alarm:
+      name: Hệ thống an ninh
+      default: []
+      selector: {entity: {multiple: true, domain: alarm_control_panel}}
+    ask_before_off:
+      name: Hỏi chủ nhà trước khi tắt
+      default: []
+      selector: {entity: {multiple: true}}
+
+triggers:
+  - trigger: state
+    entity_id: input_select.home_mode
+    to: away
+
+variables:
+  lights: !input lights
+  acs: !input acs
+  turn_off: !input turn_off
+  curtains: !input curtains
+  locks: !input locks
+  alarm: !input alarm
+  ask_before_off: !input ask_before_off
+
+actions:
+  - if: "{{ lights | count > 0 }}"
+    then:
+      - action: light.turn_off
+        target: {entity_id: "{{ lights }}"}
+  - if: "{{ acs | count > 0 }}"
+    then:
+      - action: climate.set_hvac_mode
+        target: {entity_id: "{{ acs }}"}
+        data: {hvac_mode: "off"}
+  - if: "{{ turn_off | count > 0 }}"
+    then:
+      - action: homeassistant.turn_off
+        target: {entity_id: "{{ turn_off }}"}
+  - if: "{{ curtains | count > 0 }}"
+    then:
+      - action: cover.close_cover
+        target: {entity_id: "{{ curtains }}"}
+  - if: "{{ locks | count > 0 }}"
+    then:
+      - action: lock.lock
+        target: {entity_id: "{{ locks }}"}
+  - if: "{{ alarm | count > 0 }}"
+    then:
+      - action: alarm_control_panel.alarm_arm_away
+        target: {entity_id: "{{ alarm }}"}
+  - variables:
+      # Tên ngắn: "Bếp · Ổ cắm ấm siêu tốc" -> "ấm siêu tốc"
+      left_on: >
+        {{ ask_before_off | select('is_state', 'on') | map('state_attr', 'friendly_name')
+           | map('regex_replace', '^.* · ', '') | map('regex_replace', '^Ổ cắm ', '') | list }}
+      done: >
+        {% set off = (['đèn'] if lights else []) + (['điều hòa'] if acs else [])
+                     + (turn_off | map('state_attr', 'friendly_name') | map('regex_replace', '^.* · ', '')
+                        | map('lower') | list) %}
+        {% set other = (['đóng rèm'] if curtains else []) + (['khóa cửa'] if locks else [])
+                       + (['bật an ninh'] if alarm else []) %}
+        {{ (('tắt ' ~ off | join(', ')) if off else '') ~ ('; ' if off and other else '')
+           ~ (other | join(', ')) }}
+  - if: "{{ left_on | count > 0 }}"
+    then:
+      - action: script.truongha_notify
+        data:
+          title: "Còn thiết bị đang bật"
+          message: "Cả nhà đã ra khỏi nhà nhưng {{ left_on | join(' và ') }} vẫn đang bật. Bạn có muốn tắt không?"
+          level: warning
+          buttons:
+            - action: TURN_OFF_LEFT_ON
+              title: "Tắt ngay"
+    else:
+      - action: script.truongha_notify
+        data:
+          title: "Đã bật chế độ đi vắng"
+          message: "{{ ('Đã ' ~ done ~ '.') if done else 'Cả nhà đã ra khỏi nhà.' }}"
+          level: success

@@ -1,0 +1,87 @@
+# Khôi phục trạng thái đầu buổi demo và đặt giờ kịch bản.
+# Thiết bị khai báo trong registry được reset tự động (generated/demo_reset_devices.yaml);
+# trạng thái khác (chế độ nhà, điều hòa, báo động, helper riêng) thêm vào demo_reset ở đây.
+
+script:
+  demo_set_time:
+    alias: "Demo: đặt giờ kịch bản"
+    mode: queued
+    fields:
+      at_time:
+        description: "HH:MM"
+    sequence:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.scenario_clock_enabled
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.scenario_time
+        data:
+          time: "{{ at_time }}:00"
+
+  demo_reset:
+    alias: "Khôi phục từ đầu (5:55 sáng)"
+    icon: mdi:restore
+    sequence:
+      - action: automation.turn_off
+        target:
+          entity_id:
+            - automation.truongha_leave_home
+            - automation.truongha_hazard_cleared
+            - automation.truongha_alarm_disarmed
+        data:
+          stop_actions: true
+      - action: script.demo_set_time
+        data:
+          at_time: "05:55"
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.home_mode
+        data:
+          option: night
+      # Thiết bị ảo (đèn, ổ cắm, rèm, khóa, cảm biến, nhiệt độ): script sinh từ registry
+      - action: script.demo_reset_devices
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.notification_visible
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.distance_to_home
+        data:
+          value: 0
+      - action: climate.set_hvac_mode
+        target:
+          entity_id: climate.living_room_ac
+        data:
+          hvac_mode: "off"
+      - action: climate.set_hvac_mode
+        target:
+          entity_id:
+            - climate.master_bedroom_ac
+            - climate.kids_room_ac
+        data:
+          hvac_mode: cool
+      - action: climate.set_preset_mode
+        target:
+          entity_id:
+            - climate.master_bedroom_ac
+            - climate.kids_room_ac
+        data:
+          preset_mode: sleep
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.sim_front_door_camera_person
+      - action: alarm_control_panel.alarm_disarm
+        target:
+          entity_id: alarm_control_panel.apartment_security
+      - action: alarm_control_panel.alarm_arm_night
+        target:
+          entity_id: alarm_control_panel.apartment_security
+      - action: persistent_notification.dismiss_all
+      - action: automation.turn_on
+        target:
+          entity_id:
+            - automation.truongha_leave_home
+            - automation.truongha_hazard_cleared
+            - automation.truongha_alarm_disarmed
+      - action: script.demo_rental_room_reset

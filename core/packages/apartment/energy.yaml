@@ -1,0 +1,36 @@
+# Năng lượng: điện năng tích lũy từ công suất ước tính, và (chỉ căn demo) số liệu MINH HỌA so sánh
+# tiền điện một tháng có / không có tự động hóa.
+# Cảm biến công suất tức thời (sensor.apartment_power) sinh khi build: generated/energy_power.yaml.
+
+# >>> demo
+template:
+  - sensor:
+      - name: "Căn hộ · Điện năng tháng trước (chưa có TruongHA)"
+        unique_id: truongha_apartment_energy_last_month
+        default_entity_id: sensor.apartment_energy_last_month
+        icon: mdi:flash-outline
+        unit_of_measurement: kWh
+        state: "412"
+
+      - name: "Căn hộ · Điện năng tháng này (có TruongHA)"
+        unique_id: truongha_apartment_energy_this_month
+        default_entity_id: sensor.apartment_energy_this_month
+        icon: mdi:flash
+        unit_of_measurement: kWh
+        state: "348"
+# <<< demo
+
+sensor:
+  - platform: integration
+    name: "Apartment Energy Demo"
+    unique_id: truongha_apartment_energy_demo
+    source: sensor.apartment_power
+    unit_prefix: k
+    unit_time: h
+    round: 3
+    method: left
+
+homeassistant:
+  customize:
+    sensor.apartment_energy_demo:
+      friendly_name: "Căn hộ · Điện năng tích lũy"

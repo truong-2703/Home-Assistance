@@ -1,0 +1,43 @@
+blueprint:
+  name: "TruongHA · Đèn lối đi ban đêm"
+  description: >
+    Chế độ Ban đêm, có người đi lại: bật đèn lối đi, tự tắt khi hết chuyển động một lúc.
+    Build sinh automation này từ features.night_path của hồ sơ nhà.
+  domain: automation
+  input:
+    motion:
+      name: Cảm biến chuyển động
+      selector: {entity: {multiple: true, domain: binary_sensor}}
+    lights:
+      name: Đèn lối đi
+      selector: {entity: {multiple: true, domain: light}}
+    off_after:
+      name: Tắt sau khi hết chuyển động (HH:MM:SS)
+      default: "00:02:00"
+      selector: {text: {}}
+
+mode: restart
+
+triggers:
+  - trigger: state
+    entity_id: !input motion
+    to: "on"
+
+variables:
+  lights: !input lights
+
+conditions:
+  - condition: state
+    entity_id: input_select.home_mode
+    state: night
+
+actions:
+  - action: light.turn_on
+    target: {entity_id: "{{ lights }}"}
+  - wait_for_trigger:
+      - trigger: state
+        entity_id: !input motion
+        to: "off"
+        for: !input off_after
+  - action: light.turn_off
+    target: {entity_id: "{{ lights }}"}

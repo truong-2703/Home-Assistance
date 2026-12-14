@@ -1,0 +1,25 @@
+blueprint:
+  name: "TruongHA · Bật thiết bị theo giờ"
+  description: Bật thiết bị (ví dụ bình nóng lạnh) đúng giờ của đồng hồ căn hộ (sensor.home_clock).
+  domain: automation
+  input:
+    at:
+      name: Giờ (HH:MM)
+      selector: {text: {}}
+    targets:
+      name: Thiết bị
+      selector: {entity: {multiple: true}}
+
+trigger_variables:
+  at: !input at
+
+triggers:
+  - trigger: template
+    value_template: "{{ states('sensor.home_clock') == at }}"
+
+variables:
+  targets: !input targets
+
+actions:
+  - action: homeassistant.turn_on
+    target: {entity_id: "{{ targets }}"}

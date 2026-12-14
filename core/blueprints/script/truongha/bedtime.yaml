@@ -1,0 +1,101 @@
+blueprint:
+  name: "TruongHA · Đi ngủ"
+  description: >
+    Chuyển chế độ Ban đêm: tắt đèn và TV, đóng rèm, điều hòa phòng ngủ chạy chế độ ngủ, tắt điều hòa khác,
+    bật an ninh ban đêm; cửa chưa khóa thì nhắc chủ nhà. Build sinh script này từ features.bedtime.
+  domain: script
+  input:
+    lights:
+      name: Đèn tắt
+      default: []
+      selector: {entity: {multiple: true, domain: light}}
+    tv:
+      name: TV tắt
+      default: []
+      selector: {entity: {multiple: true, domain: media_player}}
+    curtains:
+      name: Rèm đóng
+      default: []
+      selector: {entity: {multiple: true, domain: cover}}
+    acs_sleep:
+      name: Điều hòa phòng ngủ (chế độ ngủ)
+      default: []
+      selector: {entity: {multiple: true, domain: climate}}
+    acs_off:
+      name: Điều hòa tắt
+      default: []
+      selector: {entity: {multiple: true, domain: climate}}
+    alarm:
+      name: Hệ thống an ninh
+      default: []
+      selector: {entity: {multiple: true, domain: alarm_control_panel}}
+    locks:
+      name: Khóa cửa (nhắc nếu chưa khóa)
+      default: []
+      selector: {entity: {multiple: true, domain: lock}}
+
+variables:
+  lights: !input lights
+  tv: !input tv
+  curtains: !input curtains
+  acs_sleep: !input acs_sleep
+  acs_off: !input acs_off
+  alarm: !input alarm
+  locks: !input locks
+
+sequence:
+  - action: input_select.select_option
+    target: {entity_id: input_select.home_mode}
+    data: {option: night}
+  - if: "{{ lights | count > 0 }}"
+    then:
+      - action: light.turn_off
+        target: {entity_id: "{{ lights }}"}
+  - if: "{{ tv | count > 0 }}"
+    then:
+      - action: media_player.turn_off
+        target: {entity_id: "{{ tv }}"}
+  - if: "{{ curtains | count > 0 }}"
+    then:
+      - action: cover.close_cover
+        target: {entity_id: "{{ curtains }}"}
+  - if: "{{ acs_off | count > 0 }}"
+    then:
+      - action: climate.set_hvac_mode
+        target: {entity_id: "{{ acs_off }}"}
+        data: {hvac_mode: "off"}
+  - if: "{{ acs_sleep | count > 0 }}"
+    then:
+      - action: climate.set_hvac_mode
+        target: {entity_id: "{{ acs_sleep }}"}
+        data: {hvac_mode: cool}
+      - action: climate.set_preset_mode
+        target: {entity_id: "{{ acs_sleep }}"}
+        data: {preset_mode: sleep}
+  - if: "{{ alarm | count > 0 }}"
+    then:
+      - action: alarm_control_panel.alarm_arm_night
+        target: {entity_id: "{{ alarm }}"}
+  - variables:
+      unlocked: "{{ locks | select('is_state', 'unlocked') | list }}"
+      done: >
+        {% set parts = (['tắt đèn'] if lights else []) + (['đóng rèm'] if curtains else [])
+                       + (['điều hòa phòng ngủ chuyển chế độ ngủ'] if acs_sleep else []) %}
+        {{ parts | join(', ') }}
+  - if: "{{ unlocked | count > 0 }}"
+    then:
+      - action: script.truongha_notify
+        data:
+          title: "Cửa chính chưa khóa"
+          message: "Cả nhà đã đi ngủ nhưng cửa chính vẫn chưa khóa. Bấm \"Khóa cửa\" để khóa từ xa."
+          level: warning
+          buttons:
+            - action: LOCK_FRONT_DOOR
+              title: "Khóa cửa"
+    else:
+      - action: script.truongha_notify
+        data:
+          title: "Chúc cả nhà ngủ ngon"
+          message: >-
+            {{ ('Đã ' ~ done ~ '. ') if done else '' }}{{ 'Cửa đã khóa' if locks else '' }}{{ ', an ninh ban đêm đã bật' if locks and alarm else ('An ninh ban đêm đã bật' if alarm else '') }}{{ '.' if locks or alarm else '' }}
+          level: success

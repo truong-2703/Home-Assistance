@@ -1,0 +1,87 @@
+blueprint:
+  name: "TruongHA · Chào buổi sáng"
+  description: >
+    Đúng giờ: tắt an ninh ban đêm, chuyển chế độ Ở nhà, bật đèn, mở rèm, tắt điều hòa phòng ngủ,
+    gửi lời chào kèm nhiệt độ ngoài trời. Build sinh automation này từ features.morning của hồ sơ nhà.
+  domain: automation
+  input:
+    at:
+      name: Giờ (HH:MM)
+      selector: {text: {}}
+    alarm:
+      name: Hệ thống an ninh
+      default: []
+      selector: {entity: {multiple: true, domain: alarm_control_panel}}
+    lights:
+      name: Đèn bật
+      default: []
+      selector: {entity: {multiple: true, domain: light}}
+    curtains:
+      name: Rèm mở
+      default: []
+      selector: {entity: {multiple: true, domain: cover}}
+    acs_off:
+      name: Điều hòa tắt
+      default: []
+      selector: {entity: {multiple: true, domain: climate}}
+    outdoor_temperature:
+      name: Cảm biến nhiệt độ ngoài trời
+      default: []
+      selector: {entity: {multiple: true, domain: sensor}}
+    extra_message:
+      name: Câu thêm vào cuối lời chào
+      default: ""
+      selector: {text: {}}
+
+trigger_variables:
+  at: !input at
+
+triggers:
+  - trigger: template
+    value_template: "{{ states('sensor.home_clock') == at }}"
+
+variables:
+  alarm: !input alarm
+  lights: !input lights
+  curtains: !input curtains
+  acs_off: !input acs_off
+  outdoor_temperature: !input outdoor_temperature
+  extra_message: !input extra_message
+  done: >
+    {% set rooms = acs_off | map('state_attr', 'friendly_name') | map('regex_replace', ' · .*', '')
+                   | unique | join(' và ') | lower %}
+    {% set parts = [] %}
+    {% if lights %}{% set parts = parts + ['bật đèn'] %}{% endif %}
+    {% if curtains %}{% set parts = parts + ['mở rèm'] %}{% endif %}
+    {% if acs_off %}{% set parts = parts + ['tắt điều hòa ' ~ rooms] %}{% endif %}
+    {{ parts | join(', ') }}
+
+actions:
+  - if: "{{ alarm | count > 0 }}"
+    then:
+      - action: alarm_control_panel.alarm_disarm
+        target: {entity_id: "{{ alarm }}"}
+  - action: input_select.select_option
+    target: {entity_id: input_select.home_mode}
+    data: {option: home}
+  - if: "{{ lights | count > 0 }}"
+    then:
+      - action: light.turn_on
+        target: {entity_id: "{{ lights }}"}
+  - if: "{{ curtains | count > 0 }}"
+    then:
+      - action: cover.open_cover
+        target: {entity_id: "{{ curtains }}"}
+  - if: "{{ acs_off | count > 0 }}"
+    then:
+      - action: climate.set_hvac_mode
+        target: {entity_id: "{{ acs_off }}"}
+        data: {hvac_mode: "off"}
+  - action: script.truongha_notify
+    data:
+      title: "Chào buổi sáng nhà {{ states('input_text.owner_name') }}!"
+      message: >-
+        {{ ('Ngoài trời ' ~ states(outdoor_temperature[0]) ~ '°C. ') if outdoor_temperature else '' -}}
+        {{ ('Đã ' ~ done ~ '. ') if done else '' -}}
+        {{ extra_message }}
+      level: info

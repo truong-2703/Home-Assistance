@@ -1,0 +1,25 @@
+# Chế độ nhà (ở nhà / đi vắng / ban đêm) và khoảng cách chủ nhà tới nhà.
+
+input_select:
+  home_mode:
+    name: "Chế độ nhà"
+    icon: mdi:home-switch
+    # Khóa tiếng Anh để automation không phụ thuộc chữ hiển thị; dashboard tự dịch sang tiếng Việt.
+    options:
+      - home
+      - away
+      - night
+    initial: night
+
+# input_text.owner_name (cách gọi chủ nhà) sinh từ site.owner của hồ sơ: packages/core/generated/site_info.yaml
+
+input_number:
+  distance_to_home:
+    name: "Chủ nhà cách nhà"
+    icon: mdi:map-marker-distance
+    min: 0
+    max: 20
+    step: 0.5
+    initial: 0
+    unit_of_measurement: km
+    mode: slider

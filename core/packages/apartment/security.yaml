@@ -1,0 +1,46 @@
+# An ninh: hệ thống báo động (features.security) và mã mở cửa tạm cho người giúp việc (features.temp_code).
+# Đột nhập, tắt còi khi tắt báo động: blueprint trong core/blueprints/automation/truongha/.
+
+# >>> feature:security
+# Báo động lấy entity id từ "name" (tiếng Anh); tên hiển thị tiếng Việt đặt ở đây.
+homeassistant:
+  customize:
+    alarm_control_panel.apartment_security:
+      friendly_name: "Căn hộ · An ninh"
+
+alarm_control_panel:
+  - platform: manual
+    name: "Apartment Security"
+    unique_id: truongha_alarm_apartment_security
+    arming_time: 0
+    delay_time: 0
+    trigger_time: 600
+    disarm_after_trigger: false
+    code_arm_required: false
+# <<< feature:security
+
+# >>> feature:temp_code
+input_text:
+  housekeeper_name:
+    name: "Tên người giúp việc"
+    initial: "Chị Lan"
+    max: 40
+  housekeeper_temp_code:
+    name: "Mã mở cửa tạm"
+    initial: "4826"
+    min: 4
+    max: 8
+    pattern: "[0-9]*"
+
+input_datetime:
+  temp_code_valid_from:
+    name: "Mã tạm hiệu lực từ"
+    has_date: false
+    has_time: true
+    initial: "09:00"
+  temp_code_valid_to:
+    name: "Mã tạm hiệu lực đến"
+    has_date: false
+    has_time: true
+    initial: "11:00"
+# <<< feature:temp_code
