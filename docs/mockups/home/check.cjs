@@ -33,7 +33,7 @@ const model = script.slice(0,cut) + `
   function toast(){}
   function setLocal(patch){applyLocal(current(),patch)}
   function toggle(key){setLocal({[key]:!local()[key]})}
-  return {getState,keyboardSlider,tile,describe,local,reading,isSensor,rooms,hallway,bathroom,rental,kids,simulate,autoLed,advance,events,pathMotion,contactId,ledId,presenceId,luxId,thresholdId,autoId,features,disposeScene,createRenderer,THREE,makeTextures,finishes,levels,pinPositions,overview,living,master,kitchen,apartment,
+  return {getState,keyboardSlider,tile,describe,local,isSensor,rooms,hallway,bathroom,rental,kids,simulate,autoLed,advance,events,pathMotion,contactId,ledId,presenceId,luxId,thresholdId,autoId,features,disposeScene,THREE,makeTextures,finishes,levels,pinPositions,overview,living,master,kitchen,apartment,
     state,ui,devices,applyLocal,patchEntities,livingScene,homeScene,startEvening,estimate,lights,acs,
     disarm,syncUI,syncLayout,
     leftOn,lockId,sirenId,smokeId,gasId,securityId,modeId};

@@ -128,8 +128,7 @@
         "light.bathroom_light"
       ],
       "off_after": "00:00:20"
-    },
-    "rental_room": true
+    }
   },
   "devices": {
     "light.living_room_main_light": {

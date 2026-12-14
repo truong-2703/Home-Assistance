@@ -4,7 +4,7 @@ const overview={id:'nha',name:MODEL.name,build:overviewRig,markers:apartment.map
 const byId=Object.fromEntries([overview,...rooms].map(r=>[r.id,r]));
 const current=()=>byId[ui.room];
 
-function shell(T,k,scene){
+function shell(k,scene){
   const {fixed:g,group,box,walnut,brass,charcoal,standard}=k;
   const glass=standard('#92bcce',{transparent:true,opacity:.36,depthWrite:false});
   const wall='#cbb39c';
@@ -66,7 +66,7 @@ function shell(T,k,scene){
   };
 }
 
-function furnishings(T,k,maps){
+function furnishings(k,maps){
   const {fixed:g,box,cyl,group,flat,oak,walnut,linen,shadow}=k;
   const {BUILDERS,MAT}=furniture;
   MAT.wood.map=maps.veneer;MAT.woodDark.map=maps.veneer;
@@ -132,7 +132,7 @@ function furnishings(T,k,maps){
 
 function overviewRig(T,scene,maps){
   const k=studio(T,scene,maps);
-  const shellLights=shell(T,k,scene);
+  const shellLights=shell(k,scene);
   const floorTextures={wood:maps.boards,wood_light:maps.boards,tile:maps.stone,tile_small:maps.small,stone:maps.stone};
   const anchors={},pools=[],drapes=[];
   for(const room of apartment){
@@ -157,7 +157,7 @@ function overviewRig(T,scene,maps){
       drapes.push(v=>{panel.scale.x=1-.86*v[cover]});
     }
   }
-  const furnish=furnishings(T,k,maps);
+  const furnish=furnishings(k,maps);
   k.batch();
   const sky=new T.HemisphereLight(0xf3eeff,0xb49688,.82);
   const sun=new T.DirectionalLight(0xffdec0,1.32);

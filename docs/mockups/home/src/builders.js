@@ -187,7 +187,7 @@ function finishes(maps){
 }
 function studio(T,scene,maps){
   const kit=builders(T,scene,maps);
-  const {fixed:g,group,box,cyl,ball,flat,basic,surface,standard,oak,walnut,brass,charcoal,linen,lightMat,bloom}=kit;
+  const {fixed:g,group,box,cyl,ball,flat,basic,surface,oak,walnut,brass,charcoal,lightMat,bloom}=kit;
   let bounds=[6,4.5];
   function shadow(x,z,w,d,y=.009,opacity=.8){
     const shade=new T.MeshBasicMaterial({map:maps.glow,color:'#221211',transparent:true,depthWrite:false,opacity,toneMapped:false});

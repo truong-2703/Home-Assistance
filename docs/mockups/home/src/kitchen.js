@@ -8,7 +8,7 @@ const kitchen=roomData('kitchen','bep',{
 
 function kitchenRig(T,scene,maps,p){
   const kit=studio(T,scene,maps);
-  const {fixed:g,box,ball,cyl,tube,group,lightMat,standard,shadow,oak,walnut,charcoal,linen,brass,bloom}=kit;
+  const {fixed:g,box,ball,cyl,tube,group,lightMat,standard,shadow,oak,walnut,linen,brass,bloom}=kit;
   const H=2.68,sage='#739282',pine='#395952',ink='#24242c',terra='#cc6943',ivory='#f6ead5';
   kit.plinth(3.6,3.7,maps.stone);
   // Rotate the entire plan by π. The south counter now runs along the back.

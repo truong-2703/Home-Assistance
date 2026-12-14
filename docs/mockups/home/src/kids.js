@@ -5,7 +5,7 @@ const kids=roomData('kids_room','phong-be',{
 function kidsRig(T,scene,maps,p){
   // Rotate the plan: (x,z) -> (z,-x). South window on the right, north wall cut at the bed.
   const k=studio(T,scene,maps);
-  const {fixed:g,box,group,cyl,ball,shadow,oak,walnut,brass,linen,charcoal,standard}=k;
+  const {fixed:g,box,group,cyl,ball,shadow,oak,walnut,linen,charcoal,standard}=k;
   const H=2.78,mint='#70b7af',ocean='#396372',melon='#de7051',honey='#f1bd57',cream='#fff2d5';
   const cloth=color=>standard(color,{map:maps.upholstery});
   k.plinth(4.9,3.4,maps.boards);

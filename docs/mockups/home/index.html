@@ -739,7 +739,6 @@ body:not(.web)[data-room="nha"] .pin svg { width:15px; height:15px }
 .sideways[data-room="nha"] main { grid-template-rows:minmax(0,1fr) }
 .sideways #mode { padding:5px 7px }
 .sideways #actions button { border-radius:14px }
-.sideways #dashboard h1 { font-size:18px }
 .sideways #actions strong { font-size:11px }
 .sideways #actions .disc { width:29px; height:29px }
 .sideways #actions .check { top:2px; right:3px }
@@ -748,8 +747,6 @@ body:not(.web)[data-room="nha"] .pin svg { width:15px; height:15px }
   .web[data-room="bep"] .panels { grid-template-rows:auto minmax(115px,.8fr) auto minmax(126px,1fr) auto minmax(124px,.9fr) }
   .web[data-room="nha"] main { grid-template-columns:var(--rail) minmax(0,1fr) clamp(354px,32vw,560px) }
   body:not(.web) .tools { flex-direction:column; align-items:flex-end }
-  body:not(.web) .tools #test { order:3 }
-  body:not(.web) #theme { display:none }
 }
 @media (min-width:700px) and (max-width:1023px) {
   .web[data-room="nha"] main { grid-template-areas:"nav room" "nav controls"; grid-template-rows:minmax(0,1fr) minmax(0,min(47dvh,520px)) }
@@ -2791,7 +2788,7 @@ const BUILDERS = {
 // ---------------------------------------------------------------- tường
 
 return {BUILDERS, MAT};})();
-const MODEL = {"name": "Căn hộ nhà anh Minh", "base": 150, "areas": {"living_room": {"name": "Phòng khách", "floor": "wood", "rects": [[-6, -4.5, -0.8, 0.8]]}, "master_bedroom": {"name": "Phòng ngủ master", "floor": "wood", "rects": [[-0.8, -4.5, 6, -0.4]]}, "kids_room": {"name": "Phòng bé", "floor": "wood_light", "rects": [[2.6, -0.4, 6, 4.5]]}, "kitchen": {"name": "Bếp", "floor": "tile", "rects": [[-6, 0.8, -2.4, 4.5]]}, "bathroom": {"name": "Nhà tắm", "floor": "tile_small", "rects": [[-0.8, 0.8, 2.6, 4.5]]}, "hallway": {"name": "Hành lang", "floor": "stone", "rects": [[-0.8, -0.4, 2.6, 0.8], [-2.4, 0.8, -0.8, 4.5]]}}, "features": {"movie": {"lights_off": ["light.living_room_main_light"], "lights_on": ["light.living_room_accent_light"], "curtains": ["cover.living_room_curtain"], "tv": "media_player.living_room_tv"}, "leave_home": {"turn_off": ["media_player.living_room_tv", "switch.bathroom_water_heater"], "ask_before_off": ["switch.kitchen_kettle_plug", "switch.kitchen_rice_cooker_plug"]}, "bedtime": {"acs_sleep": ["climate.master_bedroom_ac", "climate.kids_room_ac"], "tv": "media_player.living_room_tv"}, "security": {"lock": "lock.front_door_lock", "door": "binary_sensor.front_door_contact", "siren": "switch.apartment_siren", "flash_lights": ["light.living_room_main_light", "light.hallway_light"], "camera_image": "/local/camera/person_detected.png"}, "night_path": {"motion": "binary_sensor.hallway_motion", "lights": ["light.hallway_light", "light.bathroom_light"], "off_after": "00:00:20"}, "rental_room": true}, "devices": {"light.living_room_main_light": {"name": "Đèn chính", "watts": 18, "twin": {"x": -3.4, "z": -2}}, "light.living_room_accent_light": {"name": "Đèn trang trí", "watts": 12, "twin": {"wall": "e", "x": -0.8, "z": -2, "w": 2.4}}, "cover.living_room_curtain": {"name": "Rèm", "twin": {"wall": "n", "x": -3.4, "z": -4.5, "w": 3}}, "sensor.living_room_temperature": {"name": "Nhiệt độ", "initial": 29}, "sensor.living_room_humidity": {"name": "Độ ẩm", "initial": 68}, "climate.living_room_ac": {"name": "Điều hòa", "watts": 1100, "fan_watts": 40, "temperature_sensor": "sensor.living_room_temperature", "target_temp": 25, "twin": {"wall": "w", "x": -6, "z": -2.4}}, "media_player.living_room_tv": {"name": "TV", "watts": 120, "twin": {"wall": "e", "x": -0.8, "z": -2, "w": 1.4}}, "light.master_bedroom_ceiling_light": {"name": "Đèn trần", "watts": 15, "twin": {"x": 2.4, "z": -2.5}}, "light.master_bedroom_night_light": {"name": "Đèn ngủ", "watts": 6, "twin": {"x": 5.65, "z": -3.75}}, "cover.master_bedroom_curtain": {"name": "Rèm", "twin": {"wall": "n", "x": 2.6, "z": -4.5, "w": 2.4}}, "sensor.master_bedroom_temperature": {"name": "Nhiệt độ", "initial": 26.5}, "climate.master_bedroom_ac": {"name": "Điều hòa", "watts": 800, "fan_watts": 40, "temperature_sensor": "sensor.master_bedroom_temperature", "target_temp": 26, "twin": {"wall": "n", "x": 5, "z": -4.5}}, "light.kids_room_light": {"name": "Đèn", "watts": 15, "twin": {"x": 4.3, "z": 2.1}}, "sensor.kids_room_temperature": {"name": "Nhiệt độ", "initial": 26.5}, "climate.kids_room_ac": {"name": "Điều hòa", "watts": 800, "fan_watts": 40, "temperature_sensor": "sensor.kids_room_temperature", "target_temp": 26, "twin": {"wall": "n", "x": 4, "z": -0.4}}, "light.kitchen_light": {"name": "Đèn", "watts": 12, "twin": {"x": -4.2, "z": 2.5}}, "switch.kitchen_kettle_plug": {"name": "Ổ cắm ấm siêu tốc", "watts": 1800, "twin": {"x": -4.3, "z": 4.12, "y": 0.9}}, "switch.kitchen_rice_cooker_plug": {"name": "Ổ cắm nồi cơm", "watts": 650, "twin": {"x": -3.6, "z": 4.12, "y": 0.9}}, "binary_sensor.kitchen_smoke": {"name": "Khói", "sim_initial": false, "twin": {"x": -4.2, "z": 1.4}}, "binary_sensor.kitchen_gas": {"name": "Gas", "sim_initial": false, "twin": {"x": -5.8, "z": 4.25, "y": 0.3}}, "light.bathroom_light": {"name": "Đèn", "watts": 9, "twin": {"x": 0.9, "z": 2.7}}, "switch.bathroom_water_heater": {"name": "Bình nóng lạnh", "watts": 2500, "twin": {"wall": "e", "x": 2.6, "z": 3.7}}, "light.hallway_light": {"name": "Đèn", "watts": 9, "twin": {"x": 0.9, "z": 0.2}}, "binary_sensor.hallway_motion": {"name": "Chuyển động", "sim_initial": false, "twin": {"x": 1.9, "z": 0.2}}, "lock.front_door_lock": {"name": "Khóa", "sim_initial": true, "twin": {"wall": "s", "x": -1.6, "z": 4.5, "w": 1}}, "binary_sensor.front_door_contact": {"name": "Cảm biến cửa", "sim_initial": false}, "switch.apartment_siren": {"name": "Còi báo động", "twin": {"wall": "e", "x": -0.8, "z": 3.4, "readonly": true}}, "sensor.outdoor_temperature": {"name": "Nhiệt độ", "initial": 27}}};
+const MODEL = {"name": "Căn hộ nhà anh Minh", "base": 150, "areas": {"living_room": {"name": "Phòng khách", "floor": "wood", "rects": [[-6, -4.5, -0.8, 0.8]]}, "master_bedroom": {"name": "Phòng ngủ master", "floor": "wood", "rects": [[-0.8, -4.5, 6, -0.4]]}, "kids_room": {"name": "Phòng bé", "floor": "wood_light", "rects": [[2.6, -0.4, 6, 4.5]]}, "kitchen": {"name": "Bếp", "floor": "tile", "rects": [[-6, 0.8, -2.4, 4.5]]}, "bathroom": {"name": "Nhà tắm", "floor": "tile_small", "rects": [[-0.8, 0.8, 2.6, 4.5]]}, "hallway": {"name": "Hành lang", "floor": "stone", "rects": [[-0.8, -0.4, 2.6, 0.8], [-2.4, 0.8, -0.8, 4.5]]}}, "features": {"movie": {"lights_off": ["light.living_room_main_light"], "lights_on": ["light.living_room_accent_light"], "curtains": ["cover.living_room_curtain"], "tv": "media_player.living_room_tv"}, "leave_home": {"turn_off": ["media_player.living_room_tv", "switch.bathroom_water_heater"], "ask_before_off": ["switch.kitchen_kettle_plug", "switch.kitchen_rice_cooker_plug"]}, "bedtime": {"acs_sleep": ["climate.master_bedroom_ac", "climate.kids_room_ac"], "tv": "media_player.living_room_tv"}, "security": {"lock": "lock.front_door_lock", "door": "binary_sensor.front_door_contact", "siren": "switch.apartment_siren", "flash_lights": ["light.living_room_main_light", "light.hallway_light"], "camera_image": "/local/camera/person_detected.png"}, "night_path": {"motion": "binary_sensor.hallway_motion", "lights": ["light.hallway_light", "light.bathroom_light"], "off_after": "00:00:20"}}, "devices": {"light.living_room_main_light": {"name": "Đèn chính", "watts": 18, "twin": {"x": -3.4, "z": -2}}, "light.living_room_accent_light": {"name": "Đèn trang trí", "watts": 12, "twin": {"wall": "e", "x": -0.8, "z": -2, "w": 2.4}}, "cover.living_room_curtain": {"name": "Rèm", "twin": {"wall": "n", "x": -3.4, "z": -4.5, "w": 3}}, "sensor.living_room_temperature": {"name": "Nhiệt độ", "initial": 29}, "sensor.living_room_humidity": {"name": "Độ ẩm", "initial": 68}, "climate.living_room_ac": {"name": "Điều hòa", "watts": 1100, "fan_watts": 40, "temperature_sensor": "sensor.living_room_temperature", "target_temp": 25, "twin": {"wall": "w", "x": -6, "z": -2.4}}, "media_player.living_room_tv": {"name": "TV", "watts": 120, "twin": {"wall": "e", "x": -0.8, "z": -2, "w": 1.4}}, "light.master_bedroom_ceiling_light": {"name": "Đèn trần", "watts": 15, "twin": {"x": 2.4, "z": -2.5}}, "light.master_bedroom_night_light": {"name": "Đèn ngủ", "watts": 6, "twin": {"x": 5.65, "z": -3.75}}, "cover.master_bedroom_curtain": {"name": "Rèm", "twin": {"wall": "n", "x": 2.6, "z": -4.5, "w": 2.4}}, "sensor.master_bedroom_temperature": {"name": "Nhiệt độ", "initial": 26.5}, "climate.master_bedroom_ac": {"name": "Điều hòa", "watts": 800, "fan_watts": 40, "temperature_sensor": "sensor.master_bedroom_temperature", "target_temp": 26, "twin": {"wall": "n", "x": 5, "z": -4.5}}, "light.kids_room_light": {"name": "Đèn", "watts": 15, "twin": {"x": 4.3, "z": 2.1}}, "sensor.kids_room_temperature": {"name": "Nhiệt độ", "initial": 26.5}, "climate.kids_room_ac": {"name": "Điều hòa", "watts": 800, "fan_watts": 40, "temperature_sensor": "sensor.kids_room_temperature", "target_temp": 26, "twin": {"wall": "n", "x": 4, "z": -0.4}}, "light.kitchen_light": {"name": "Đèn", "watts": 12, "twin": {"x": -4.2, "z": 2.5}}, "switch.kitchen_kettle_plug": {"name": "Ổ cắm ấm siêu tốc", "watts": 1800, "twin": {"x": -4.3, "z": 4.12, "y": 0.9}}, "switch.kitchen_rice_cooker_plug": {"name": "Ổ cắm nồi cơm", "watts": 650, "twin": {"x": -3.6, "z": 4.12, "y": 0.9}}, "binary_sensor.kitchen_smoke": {"name": "Khói", "sim_initial": false, "twin": {"x": -4.2, "z": 1.4}}, "binary_sensor.kitchen_gas": {"name": "Gas", "sim_initial": false, "twin": {"x": -5.8, "z": 4.25, "y": 0.3}}, "light.bathroom_light": {"name": "Đèn", "watts": 9, "twin": {"x": 0.9, "z": 2.7}}, "switch.bathroom_water_heater": {"name": "Bình nóng lạnh", "watts": 2500, "twin": {"wall": "e", "x": 2.6, "z": 3.7}}, "light.hallway_light": {"name": "Đèn", "watts": 9, "twin": {"x": 0.9, "z": 0.2}}, "binary_sensor.hallway_motion": {"name": "Chuyển động", "sim_initial": false, "twin": {"x": 1.9, "z": 0.2}}, "lock.front_door_lock": {"name": "Khóa", "sim_initial": true, "twin": {"wall": "s", "x": -1.6, "z": 4.5, "w": 1}}, "binary_sensor.front_door_contact": {"name": "Cảm biến cửa", "sim_initial": false}, "switch.apartment_siren": {"name": "Còi báo động", "twin": {"wall": "e", "x": -0.8, "z": 3.4, "readonly": true}}, "sensor.outdoor_temperature": {"name": "Nhiệt độ", "initial": 27}}};
 const paths = {
   led:'M3 8h18v8H3zM7 12h.1M12 12h.1M17 12h.1M6 5l-1-2m13 2 1-2M6 19l-1 2m13-2 1 2',
   siren:'M3 20h18M6 17v-6a6 6 0 0 1 12 0v6ZM12 2v1M3 5l2 2m16-2-2 2M9 12q0-3 3-3',
@@ -3589,7 +3586,7 @@ function finishes(maps){
 }
 function studio(T,scene,maps){
   const kit=builders(T,scene,maps);
-  const {fixed:g,group,box,cyl,ball,flat,basic,surface,standard,oak,walnut,brass,charcoal,linen,lightMat,bloom}=kit;
+  const {fixed:g,group,box,cyl,ball,flat,basic,surface,oak,walnut,brass,charcoal,lightMat,bloom}=kit;
   let bounds=[6,4.5];
   function shadow(x,z,w,d,y=.009,opacity=.8){
     const shade=new T.MeshBasicMaterial({map:maps.glow,color:'#221211',transparent:true,depthWrite:false,opacity,toneMapped:false});
@@ -4314,7 +4311,7 @@ const kitchen=roomData('kitchen','bep',{
 
 function kitchenRig(T,scene,maps,p){
   const kit=studio(T,scene,maps);
-  const {fixed:g,box,ball,cyl,tube,group,lightMat,standard,shadow,oak,walnut,charcoal,linen,brass,bloom}=kit;
+  const {fixed:g,box,ball,cyl,tube,group,lightMat,standard,shadow,oak,walnut,linen,brass,bloom}=kit;
   const H=2.68,sage='#739282',pine='#395952',ink='#24242c',terra='#cc6943',ivory='#f6ead5';
   kit.plinth(3.6,3.7,maps.stone);
   // Rotate the entire plan by π. The south counter now runs along the back.
@@ -4468,7 +4465,7 @@ const kids=roomData('kids_room','phong-be',{
 function kidsRig(T,scene,maps,p){
   // Rotate the plan: (x,z) -> (z,-x). South window on the right, north wall cut at the bed.
   const k=studio(T,scene,maps);
-  const {fixed:g,box,group,cyl,ball,shadow,oak,walnut,brass,linen,charcoal,standard}=k;
+  const {fixed:g,box,group,cyl,ball,shadow,oak,walnut,linen,charcoal,standard}=k;
   const H=2.78,mint='#70b7af',ocean='#396372',melon='#de7051',honey='#f1bd57',cream='#fff2d5';
   const cloth=color=>standard(color,{map:maps.upholstery});
   k.plinth(4.9,3.4,maps.boards);
@@ -4952,7 +4949,7 @@ const overview={id:'nha',name:MODEL.name,build:overviewRig,markers:apartment.map
 const byId=Object.fromEntries([overview,...rooms].map(r=>[r.id,r]));
 const current=()=>byId[ui.room];
 
-function shell(T,k,scene){
+function shell(k,scene){
   const {fixed:g,group,box,walnut,brass,charcoal,standard}=k;
   const glass=standard('#92bcce',{transparent:true,opacity:.36,depthWrite:false});
   const wall='#cbb39c';
@@ -5014,7 +5011,7 @@ function shell(T,k,scene){
   };
 }
 
-function furnishings(T,k,maps){
+function furnishings(k,maps){
   const {fixed:g,box,cyl,group,flat,oak,walnut,linen,shadow}=k;
   const {BUILDERS,MAT}=furniture;
   MAT.wood.map=maps.veneer;MAT.woodDark.map=maps.veneer;
@@ -5080,7 +5077,7 @@ function furnishings(T,k,maps){
 
 function overviewRig(T,scene,maps){
   const k=studio(T,scene,maps);
-  const shellLights=shell(T,k,scene);
+  const shellLights=shell(k,scene);
   const floorTextures={wood:maps.boards,wood_light:maps.boards,tile:maps.stone,tile_small:maps.small,stone:maps.stone};
   const anchors={},pools=[],drapes=[];
   for(const room of apartment){
@@ -5105,7 +5102,7 @@ function overviewRig(T,scene,maps){
       drapes.push(v=>{panel.scale.x=1-.86*v[cover]});
     }
   }
-  const furnish=furnishings(T,k,maps);
+  const furnish=furnishings(k,maps);
   k.batch();
   const sky=new T.HemisphereLight(0xf3eeff,0xb49688,.82);
   const sun=new T.DirectionalLight(0xffdec0,1.32);
