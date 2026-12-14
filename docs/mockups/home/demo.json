@@ -1,0 +1,342 @@
+{
+  "name": "Căn hộ nhà anh Minh",
+  "base": 150,
+  "areas": {
+    "living_room": {
+      "name": "Phòng khách",
+      "floor": "wood",
+      "rects": [
+        [
+          -6,
+          -4.5,
+          -0.8,
+          0.8
+        ]
+      ]
+    },
+    "master_bedroom": {
+      "name": "Phòng ngủ master",
+      "floor": "wood",
+      "rects": [
+        [
+          -0.8,
+          -4.5,
+          6,
+          -0.4
+        ]
+      ]
+    },
+    "kids_room": {
+      "name": "Phòng bé",
+      "floor": "wood_light",
+      "rects": [
+        [
+          2.6,
+          -0.4,
+          6,
+          4.5
+        ]
+      ]
+    },
+    "kitchen": {
+      "name": "Bếp",
+      "floor": "tile",
+      "rects": [
+        [
+          -6,
+          0.8,
+          -2.4,
+          4.5
+        ]
+      ]
+    },
+    "bathroom": {
+      "name": "Nhà tắm",
+      "floor": "tile_small",
+      "rects": [
+        [
+          -0.8,
+          0.8,
+          2.6,
+          4.5
+        ]
+      ]
+    },
+    "hallway": {
+      "name": "Hành lang",
+      "floor": "stone",
+      "rects": [
+        [
+          -0.8,
+          -0.4,
+          2.6,
+          0.8
+        ],
+        [
+          -2.4,
+          0.8,
+          -0.8,
+          4.5
+        ]
+      ]
+    }
+  },
+  "features": {
+    "movie": {
+      "lights_off": [
+        "light.living_room_main_light"
+      ],
+      "lights_on": [
+        "light.living_room_accent_light"
+      ],
+      "curtains": [
+        "cover.living_room_curtain"
+      ],
+      "tv": "media_player.living_room_tv"
+    },
+    "leave_home": {
+      "turn_off": [
+        "media_player.living_room_tv",
+        "switch.bathroom_water_heater"
+      ],
+      "ask_before_off": [
+        "switch.kitchen_kettle_plug",
+        "switch.kitchen_rice_cooker_plug"
+      ]
+    },
+    "bedtime": {
+      "acs_sleep": [
+        "climate.master_bedroom_ac",
+        "climate.kids_room_ac"
+      ],
+      "tv": "media_player.living_room_tv"
+    }
+  },
+  "devices": {
+    "light.living_room_main_light": {
+      "name": "Đèn chính",
+      "watts": 18,
+      "twin": {
+        "x": -3.4,
+        "z": -2
+      }
+    },
+    "light.living_room_accent_light": {
+      "name": "Đèn trang trí",
+      "watts": 12,
+      "twin": {
+        "wall": "e",
+        "x": -0.8,
+        "z": -2,
+        "w": 2.4
+      }
+    },
+    "cover.living_room_curtain": {
+      "name": "Rèm",
+      "twin": {
+        "wall": "n",
+        "x": -3.4,
+        "z": -4.5,
+        "w": 3
+      }
+    },
+    "sensor.living_room_temperature": {
+      "name": "Nhiệt độ",
+      "initial": 29
+    },
+    "sensor.living_room_humidity": {
+      "name": "Độ ẩm",
+      "initial": 68
+    },
+    "climate.living_room_ac": {
+      "name": "Điều hòa",
+      "watts": 1100,
+      "fan_watts": 40,
+      "temperature_sensor": "sensor.living_room_temperature",
+      "target_temp": 25,
+      "twin": {
+        "wall": "w",
+        "x": -6,
+        "z": -2.4
+      }
+    },
+    "media_player.living_room_tv": {
+      "name": "TV",
+      "watts": 120,
+      "twin": {
+        "wall": "e",
+        "x": -0.8,
+        "z": -2,
+        "w": 1.4
+      }
+    },
+    "light.master_bedroom_ceiling_light": {
+      "name": "Đèn trần",
+      "watts": 15,
+      "twin": {
+        "x": 2.4,
+        "z": -2.5
+      }
+    },
+    "light.master_bedroom_night_light": {
+      "name": "Đèn ngủ",
+      "watts": 6,
+      "twin": {
+        "x": 5.65,
+        "z": -3.75
+      }
+    },
+    "cover.master_bedroom_curtain": {
+      "name": "Rèm",
+      "twin": {
+        "wall": "n",
+        "x": 2.6,
+        "z": -4.5,
+        "w": 2.4
+      }
+    },
+    "sensor.master_bedroom_temperature": {
+      "name": "Nhiệt độ",
+      "initial": 26.5
+    },
+    "climate.master_bedroom_ac": {
+      "name": "Điều hòa",
+      "watts": 800,
+      "fan_watts": 40,
+      "temperature_sensor": "sensor.master_bedroom_temperature",
+      "target_temp": 26,
+      "twin": {
+        "wall": "n",
+        "x": 5,
+        "z": -4.5
+      }
+    },
+    "light.kids_room_light": {
+      "name": "Đèn",
+      "watts": 15,
+      "twin": {
+        "x": 4.3,
+        "z": 2.1
+      }
+    },
+    "sensor.kids_room_temperature": {
+      "name": "Nhiệt độ",
+      "initial": 26.5
+    },
+    "climate.kids_room_ac": {
+      "name": "Điều hòa",
+      "watts": 800,
+      "fan_watts": 40,
+      "temperature_sensor": "sensor.kids_room_temperature",
+      "target_temp": 26,
+      "twin": {
+        "wall": "n",
+        "x": 4,
+        "z": -0.4
+      }
+    },
+    "light.kitchen_light": {
+      "name": "Đèn",
+      "watts": 12,
+      "twin": {
+        "x": -4.2,
+        "z": 2.5
+      }
+    },
+    "switch.kitchen_kettle_plug": {
+      "name": "Ổ cắm ấm siêu tốc",
+      "watts": 1800,
+      "twin": {
+        "x": -4.3,
+        "z": 4.12,
+        "y": 0.9
+      }
+    },
+    "switch.kitchen_rice_cooker_plug": {
+      "name": "Ổ cắm nồi cơm",
+      "watts": 650,
+      "twin": {
+        "x": -3.6,
+        "z": 4.12,
+        "y": 0.9
+      }
+    },
+    "binary_sensor.kitchen_smoke": {
+      "name": "Khói",
+      "sim_initial": false,
+      "twin": {
+        "x": -4.2,
+        "z": 1.4
+      }
+    },
+    "binary_sensor.kitchen_gas": {
+      "name": "Gas",
+      "sim_initial": false,
+      "twin": {
+        "x": -5.8,
+        "z": 4.25,
+        "y": 0.3
+      }
+    },
+    "light.bathroom_light": {
+      "name": "Đèn",
+      "watts": 9,
+      "twin": {
+        "x": 0.9,
+        "z": 2.7
+      }
+    },
+    "switch.bathroom_water_heater": {
+      "name": "Bình nóng lạnh",
+      "watts": 2500,
+      "twin": {
+        "wall": "e",
+        "x": 2.6,
+        "z": 3.7
+      }
+    },
+    "light.hallway_light": {
+      "name": "Đèn",
+      "watts": 9,
+      "twin": {
+        "x": 0.9,
+        "z": 0.2
+      }
+    },
+    "binary_sensor.hallway_motion": {
+      "name": "Chuyển động",
+      "sim_initial": false,
+      "twin": {
+        "x": 1.9,
+        "z": 0.2
+      }
+    },
+    "lock.front_door_lock": {
+      "name": "Khóa",
+      "sim_initial": true,
+      "twin": {
+        "wall": "s",
+        "x": -1.6,
+        "z": 4.5,
+        "w": 1
+      }
+    },
+    "binary_sensor.front_door_contact": {
+      "name": "Cảm biến cửa",
+      "sim_initial": false
+    },
+    "switch.apartment_siren": {
+      "name": "Còi báo động",
+      "twin": {
+        "wall": "e",
+        "x": -0.8,
+        "z": 3.4,
+        "readonly": true
+      }
+    },
+    "sensor.outdoor_temperature": {
+      "name": "Nhiệt độ",
+      "initial": 27
+    }
+  }
+}
