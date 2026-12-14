@@ -81,7 +81,7 @@ Always set the Codex model explicitly and name it in the report. If a model is u
 | Work | Model | Reasoning effort |
 | --- | --- | --- |
 | Writing code, reviewing code, anything touching safety | `gpt-6.3-astra` | `high` |
-| Reviewing docs, small tasks | `gpt-6.2-sol` | `medium` |
+| Reviewing docs, small tasks | `gpt-6.2-sol` | `high` |
 
 Read-only Codex review from Git Bash on Windows (`-C` takes a Windows path; the prompt holds the task contract):
 
