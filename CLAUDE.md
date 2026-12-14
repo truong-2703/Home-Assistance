@@ -78,12 +78,18 @@ Before any task, read `AGENTS.md` and `agents/WORKFLOW.md`; use the appropriate 
 
 Always set the Codex model explicitly and name it in the report. If a model is unavailable, propose a replacement; never switch silently. Keep models out of the agent profiles (`tools/validate_agents.py` enforces this).
 
-| Work | Model | Reasoning effort |
+| Step | Who | Reasoning effort |
 | --- | --- | --- |
-| Writing code, reviewing code, anything touching safety | `gpt-6.3-astra` | `high` |
-| Reviewing docs, small tasks | `gpt-6.2-sol` | `high` |
+| Survey the code and report | Codex `gpt-6.2-sol` | `high` |
+| Agree the scope with the owner | Claude | |
+| Write code, tests and docs, run the checks | Codex `gpt-6.2-sol` | `high` |
+| First review, debugging and fixes, in a new session | Codex `gpt-6.3-astra` | `medium` |
+| Final review of the whole diff, rerun the key checks, commit, hand over | Claude | |
+| Review docs or anything Claude wrote | Codex `gpt-6.2-sol` | `high` |
 
-Read-only Codex review from Git Bash on Windows (`-C` takes a Windows path; the prompt holds the task contract):
+Adapt this to the task. For safety features (locks, alarm, smoke, gas, mains), architecture changes or hard problems, use `gpt-6.3-astra` at `high` for both writing and first review, in separate sessions. If `gpt-6.2-sol` has not met the acceptance criteria after one round of fixes, move the task to `gpt-6.3-astra` at `high`; if that fails too, stop and ask the owner. Skip the first review for trivial changes. A reviewer that also fixes code is no longer independent, so the final review is never skipped, even for trivial changes: Claude acts as `agents/qa-reviewer.md`, read-only, on the diff after the last fix. If Claude changed the code itself, a Codex session reviews that change instead. Claude is the authorized publisher for commits on the feature branch; pushing still needs the owner's approval. Checks that need Docker may not run inside the Codex sandbox; then Claude runs them.
+
+Read-only Codex review from Git Bash on Windows (`-C` takes a Windows path; the prompt holds the task contract). The example is for safety or hard tasks; set model and effort from the table:
 
 ```bash
 codex exec --ignore-user-config --ephemeral --sandbox read-only \
