@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#211b19">
+  <title>TruongHA · Phòng khách</title>
+  <style>/* styles */</style>
+</head>
+<body>
+  <div class="wordmark"><i data-icon="brand"></i>TruongHA</div>
+  <div class="tools">
+    <div class="views" role="group" aria-label="Giao diện">
+      <button data-view="web">Web</button>
+      <button data-view="phone">Điện thoại</button>
+    </div>
+    <div class="palettes" role="group" aria-label="Bảng màu">
+      <button data-theme="warm">Ấm</button>
+      <button data-theme="brand">TruongHA</button>
+    </div>
+  </div>
+  <main>
+    <div class="aura" aria-hidden="true"></div>
+    <header>
+      <button class="circle" id="back" data-icon="back" aria-label="Quay lại"></button>
+      <div class="room">
+        <h1><span>Phòng khách</span><button id="switcher" aria-expanded="false" aria-controls="rooms">Phòng khách<i data-icon="down"></i></button></h1>
+        <div id="rooms" role="group" aria-label="Chọn phòng" hidden>
+          <button aria-current="true">Phòng khách<i data-icon="check"></i></button>
+          <button>Bếp</button><button>Phòng ngủ master</button>
+          <button>Phòng bé</button><button>Nhà tắm</button>
+        </div>
+        <div class="weather"><span><i data-icon="temp"></i>29°C</span><span><i data-icon="drop"></i>68%</span></div>
+      </div>
+      <button id="tv" class="glass"><i data-icon="tv"></i>TV<i class="switch"></i></button>
+      <button class="circle" id="off" aria-label="Tắt hết thiết bị" title="Tắt hết thiết bị" data-icon="power"></button>
+    </header>
+    <section class="hero" aria-label="Mô hình Phòng khách">
+      <canvas aria-label="Mô hình 3D. Kéo để xoay góc nhìn."></canvas>
+      <div class="fallback" hidden>Trình duyệt không hỗ trợ WebGL 2. Bạn vẫn có thể điều khiển thiết bị.
+        <button id="tvFallback">TV</button>
+      </div>
+      <div id="pins"></div>
+      <button class="circle" id="theme" data-icon="palette" aria-label="Đổi bảng màu"></button>
+    </section>
+    <div class="hint" aria-hidden="true"><i data-icon="orbit"></i>Kéo để xoay</div>
+    <div id="tabs" class="glass" role="tablist" aria-label="Điều khiển phòng"></div>
+    <div class="panels">
+      <h2>Ngữ cảnh</h2>
+      <section id="scenes" role="tabpanel" hidden></section>
+      <h2>Thiết bị</h2>
+      <section id="lights" role="tabpanel"></section>
+      <section id="curtain" role="tabpanel" hidden>
+        <div class="window" role="slider" tabindex="0" aria-label="Độ mở rèm" aria-valuemin="0" aria-valuemax="100">
+          <div class="outside"></div>
+          <div class="drape"></div><div class="drape right"></div>
+          <span class="handle"><i data-icon="left"></i><span>Rèm</span><b></b><i data-icon="right"></i></span>
+        </div>
+        <div class="choices">
+          <button class="glass" data-open="100">Mở</button>
+          <button class="glass" data-open="50">Một nửa</button>
+          <button class="glass" data-open="0">Đóng</button>
+        </div>
+      </section>
+      <section id="ac" role="tabpanel" class="glass" hidden>
+        <button id="acPower" aria-label="Điều hòa">
+          <i data-icon="snow"></i><span></span><i class="switch"></i>
+        </button>
+        <div class="degrees">
+          <button class="circle" data-step="-1" data-icon="minus" aria-label="Giảm một độ"></button>
+          <output aria-label="Nhiệt độ đặt"></output>
+          <button class="circle" data-step="1" data-icon="plus" aria-label="Tăng một độ"></button>
+        </div>
+      </section>
+    </div>
+    <nav aria-label="Điều hướng chính"></nav>
+    <div class="toast" role="status"></div>
+  </main>
+  <script>/* app */</script>
+</body>
+</html>
