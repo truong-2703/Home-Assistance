@@ -30,17 +30,22 @@
 | 3a | 9:05 Chị Lan vào bằng mã tạm | Mã hợp lệ (9:00–11:00): tắt an ninh, mở cửa, báo chủ nhà | Người giúp việc không cần chìa khóa |
 | 3b | 11:00 Chị Lan ra về | Cửa tự khóa, an ninh bật lại | |
 | 3c | 12:30 Thử mã ngoài giờ | Từ chối, cửa vẫn khóa, báo chủ nhà | Mã tạm chỉ có hiệu lực trong khung giờ |
-| 3d | 14:00 Cửa chính bị mở | Báo động, còi kêu, nháy đèn, ảnh camera, thông báo khẩn | Mời khách tự tắt báo động ở tab **An ninh** |
+| 3d | 14:00 Cửa chính bị mở | Còi kêu, đèn nháy rồi sáng, một thông báo khẩn kèm ảnh | Tắt báo động ở tab **An ninh** khi đèn còn nháy để đèn trở lại như cũ |
 | 4a | Có khói trong bếp | (Nút 4a và 4b tự tắt còi, đèn, báo động còn lại từ cảnh trước rồi mới tạo sự cố.) Còi kêu, **bật toàn bộ đèn**, mở khóa cửa để thoát hiểm, tắt điều hòa để khói không lan | An toàn cho trẻ nhỏ và người già |
 | 4b | Rò rỉ gas | Còi kêu, mở khóa cửa, **cố ý không bật/tắt đèn** (tránh tia lửa điện), hướng dẫn xử lý | Hệ thống "hiểu" tình huống |
 | 4c | Hết sự cố | Tắt còi | Bấm trước khi sang cảnh 5 |
 | 5a | 18:00 Còn 2 km | Bật trước điều hòa phòng khách 25°C (phòng đang 32°C, nhiệt độ giảm dần trên màn hình) | Về tới nhà là mát |
 | 5b | 18:15 Mở cửa về nhà | Tắt an ninh; trời tối nên bật đèn hành lang và phòng khách | Cửa để mở khóa, dành cho cảnh 6 |
 | 6a | 20:00 Xem phim | Tắt đèn chính, bật đèn trang trí, đóng rèm, bật TV | |
-| 6b | 22:30 Đi ngủ | Tắt hết đèn và TV, điều hòa phòng ngủ chế độ ngủ 26°C, bật an ninh đêm. **Phát hiện cửa chưa khóa** | Bấm "Cửa chính chưa khóa · bấm để khóa" |
+| 6b | 22:30 Đi ngủ | Tắt hết đèn và TV, điều hòa phòng ngủ chế độ ngủ 26°C, bật an ninh đêm. **Phát hiện cửa chưa khóa** | Bấm "Cửa chính chưa khóa · bấm để khóa". Sau “Đi ngủ”, mở cửa cũng gây báo động |
 | 6c | 2:00 Dậy đi vệ sinh | Bật đèn hành lang và nhà tắm, tự tắt sau 20 giây không có chuyển động (nhà thật để 2 phút) | Không phải mò công tắc |
 | 7 | Mở tab Năng lượng | Công suất cả nhà theo thời gian thực, bảng so sánh tiền điện theo biểu giá bậc thang EVN | **Số liệu minh họa**: nói rõ với khách |
 | – | (khách tự bấm) | Khách tự điều khiển trên điện thoại/tablet | Giới thiệu gói Cơ bản và Nâng cao |
+
+Khi có khói hoặc gas, mở cửa thoát hiểm không gây báo động đột nhập và đèn đang nháy sẽ ngừng nháy.
+Lịch 6:30 bỏ qua khi đi vắng, đang báo động cửa hoặc mất trạng thái an ninh. Lịch không chạy bù.
+Sau 10 phút báo động, an ninh tự trở về chế độ trước đó. Nếu lịch đã bị bỏ qua, chọn **Ở nhà** trước khi mở cửa buổi sáng.
+Nếu ở nhà và có khói hoặc gas, lịch chỉ tắt an ninh đêm và chuyển về Ở nhà.
 
 ## Phụ lục: đèn LED phòng trọ (node ESP32 tự làm)
 

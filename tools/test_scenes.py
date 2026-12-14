@@ -14,23 +14,37 @@ Sửa automation hoặc kịch bản demo thì sửa luôn phần SCENES cho kh�
 import base64
 import json
 import os
-import re
 import socket
 import struct
 import sys
 import time
 import urllib.parse
 import urllib.request
+from collections import Counter
 
 HA_URL = os.environ.get("HA_URL", "http://localhost:8123").rstrip("/")
 USERNAME = os.environ.get("HA_USERNAME", "truongha")
 PASSWORD = os.environ.get("HA_PASSWORD", "truongha123")
 TIMEOUT = 20  # giây chờ tối đa để trạng thái khớp
 
-# Mỗi cảnh: script cần gọi (hoặc action = (domain, service, entity_id)), trạng thái mong đợi, tiêu đề
+# Mỗi cảnh: script cần gọi hoặc actions gồm các bộ (domain, service, entity_id hoặc dữ liệu),
+# trạng thái mong đợi (hold = số giây phải giữ liên tục sau khi khớp), tiêu đề
 # thông báo mong đợi (bỏ phần "HH:MM · "), settle = số giây chờ thêm sau khi trạng thái khớp (cho
 # automation chạy xong trước cảnh sau). Trạng thái là chuỗi, hàm kiểm tra, hoặc dict
 # {"state": ..., "<thuộc tính>": ...}.
+ALARM = "alarm_control_panel.apartment_security"
+MAIN = "light.living_room_main_light"
+HALL = "light.hallway_light"
+BREAK_IN = "automation.truongha_break_in"
+MODE = "input_select.home_mode"
+NO_MORNING_ACTIONS = ("alarm_control_panel.", "input_select.", "light.", "cover.", "climate.")
+OPEN_DOOR = ("input_boolean", "turn_on", "input_boolean.sim_front_door_contact")
+CLOSE_DOOR = ("input_boolean", "turn_off", "input_boolean.sim_front_door_contact")
+GAS = ("input_boolean", "turn_on", "input_boolean.sim_kitchen_gas")
+MORNING = ("script", "demo_set_time", {"at_time": "06:30"})
+DOOR_ALERT = "CẢNH BÁO: cửa chính bị mở!"
+GAS_ALERT = "KHẨN CẤP: phát hiện rò rỉ gas ở bếp!"
+
 SCENES = [
     {
         "name": "0 · Khôi phục từ đầu",
@@ -107,15 +121,17 @@ SCENES = [
     },
     {
         "name": "3d · 14:00 Cửa chính bị mở",
-        "script": "demo_scene_3_break_in",
+        "actions": [("script", "demo_scene_3_break_in", {})],
         "expect": {
+            BREAK_IN: {"current": 0},
             "alarm_control_panel.apartment_security": "triggered",
             "switch.apartment_siren": "on",
             "light.living_room_main_light": "on",
             "light.hallway_light": "on",
+            "input_text.notification_message": lambda msg: "khi cả nhà đi vắng" in msg,
         },
-        "notify": ["CẢNH BÁO: cửa chính bị mở!"],
-        "settle": 6,  # đèn còn nháy khoảng 4 giây
+        "notify": [DOOR_ALERT],
+        "toggles": 6,
     },
     {
         "name": "4a · Có khói trong bếp (ngay sau 3d)",
@@ -129,6 +145,15 @@ SCENES = [
             "climate.living_room_ac": "off",
         },
         "notify": ["KHẨN CẤP: phát hiện khói ở bếp!"],
+    },
+    {
+        "name": "Có khói khi đi vắng, mở cửa không báo đột nhập",
+        "actions": [OPEN_DOOR],
+        "expect": {"binary_sensor.kitchen_smoke": "on", "binary_sensor.front_door_contact": "on",
+                   ALARM: "armed_away", "switch.apartment_siren": "on", MAIN: "on", HALL: "on"},
+        "notify": [],
+        "forbid": ("light.", "alarm_control_panel.alarm_trigger"),
+        "hold": 2,
     },
     {
         "name": "4c · Hết sự cố",
@@ -235,9 +260,166 @@ SCENES = [
     # Lắp đặt thật: tắt giờ kịch bản thì đồng hồ căn hộ chạy theo giờ thật
     {
         "name": "Đồng hồ căn hộ theo giờ thật khi tắt giờ kịch bản",
-        "action": ("input_boolean", "turn_off", "input_boolean.scenario_clock_enabled"),
-        "expect": {"sensor.home_clock": lambda have: re.fullmatch(r"\d\d:\d\d", have or "") and have != "02:00"},
+        "actions": [("input_boolean", "turn_off", "input_boolean.scenario_clock_enabled")],
+        # Giờ Việt Nam như trong build.py, cho phép lệch một phút khi qua phút mới.
+        "expect": {"input_boolean.scenario_clock_enabled": "off",
+                   "sensor.home_clock": lambda have: have in {
+                       time.strftime("%H:%M", time.gmtime(time.time() + 7 * 3600 + offset))
+                       for offset in (-60, 0, 60)}},
         "notify": [],
+    },
+    {
+        "name": "Đi ngủ khi cửa đã khóa",
+        "script": "demo_reset",
+        "actions": [("script", "mode_home", {}), ("script", "demo_scene_6_bedtime", {})],
+        "expect": {ALARM: "armed_night", "lock.front_door_lock": "locked",
+                   "input_select.home_mode": "night", "light.apartment_lights": "off"},
+        "notify": ["Chúc cả nhà ngủ ngon"],
+    },
+    {
+        "name": "Mở cửa ban đêm, nhận một thông báo khẩn",
+        "actions": [("light", "turn_on", MAIN), OPEN_DOOR],
+        "expect": {ALARM: "triggered", "switch.apartment_siren": "on", BREAK_IN: {"current": 1},
+                   "input_text.notification_level": "critical",
+                   "input_text.notification_message": lambda msg: "khi cả nhà đang ngủ" in msg,
+                   "script.truongha_notify": "off"},
+        "notify": [DOOR_ALERT],
+        "settle": 0,
+    },
+    {
+        "name": "Mở lại cửa lúc báo động không báo lần hai",
+        "actions": [CLOSE_DOOR, OPEN_DOOR],
+        "expect": {ALARM: "triggered", "binary_sensor.front_door_contact": "on", "switch.apartment_siren": "on"},
+        "notify": [],
+        "settle": 0,
+    },
+    {
+        "name": "Tắt báo động giữa lúc nháy, hai đèn trở lại như cũ và giữ nguyên",
+        "during_flash": True,
+        "actions": [("alarm_control_panel", "alarm_disarm", ALARM)],
+        "expect": {ALARM: "disarmed", "switch.apartment_siren": "off", MAIN: "on", HALL: "off",
+                   BREAK_IN: {"current": 0}},
+        "notify": [],
+        "forbid": ("light.toggle",),
+        "hold": 5,
+    },
+    {
+        "name": "Mở cửa khi đã bật lại an ninh đêm",
+        "actions": [CLOSE_DOOR, ("alarm_control_panel", "alarm_arm_night", ALARM), OPEN_DOOR],
+        "expect": {ALARM: "triggered", "switch.apartment_siren": "on", BREAK_IN: {"current": 0},
+                   MAIN: "on", HALL: "on"},
+        "notify": [DOOR_ALERT],
+    },
+    {
+        "name": "06:30 không tắt báo động đang kêu",
+        "actions": [MORNING],
+        "expect": {"sensor.home_clock": "06:30", ALARM: "triggered", "switch.apartment_siren": "on",
+                   "input_select.home_mode": "night"},
+        "notify": [],
+        "forbid": NO_MORNING_ACTIONS,
+        "hold": 2,
+    },
+    {
+        "name": "Tắt báo động sau 06:30 không chạy bù lịch sáng",
+        "actions": [("alarm_control_panel", "alarm_disarm", ALARM)],
+        "expect": {ALARM: "disarmed", MODE: "night", "switch.apartment_siren": "off",
+                   "cover.apartment_curtains": "closed", "climate.master_bedroom_ac": "cool"},
+        "notify": [],
+        "hold": 2,
+    },
+    {
+        "name": "06:30 bỏ qua khi chỉ an ninh ở chế độ Đi vắng",
+        "script": "demo_reset",
+        "actions": [("alarm_control_panel", "alarm_arm_away", ALARM), MORNING],
+        "expect": {"sensor.home_clock": "06:30", ALARM: "armed_away", MODE: "night",
+                   "light.apartment_lights": "off", "cover.apartment_curtains": "closed"},
+        "forbid": ("alarm_control_panel.alarm_disarm", "input_select.", "light.", "cover.", "climate."),
+        "notify": [],
+        "hold": 2,
+    },
+    {
+        "name": "Chuẩn bị nhà đi vắng, an ninh đang tắt",
+        "script": "demo_reset",
+        "actions": [("script", "demo_back_to_away", {}), ("alarm_control_panel", "alarm_disarm", ALARM)],
+        "expect": {ALARM: "disarmed", MODE: "away", "sensor.home_clock": "05:55"},
+        "notify": [],
+    },
+    {
+        "name": "06:30 không đổi chế độ nhà khi đi vắng",
+        "actions": [MORNING],
+        "expect": {"sensor.home_clock": "06:30", ALARM: "disarmed", MODE: "away",
+                   "light.apartment_lights": "off", "cover.apartment_curtains": "closed"},
+        "forbid": NO_MORNING_ACTIONS,
+        "notify": [],
+        "hold": 2,
+    },
+    {
+        "name": "Có gas ban đêm, mở cửa thoát hiểm",
+        "script": "demo_reset",
+        "actions": [GAS, OPEN_DOOR],
+        "expect": {"binary_sensor.kitchen_gas": "on", "binary_sensor.front_door_contact": "on",
+                   ALARM: "armed_night", "switch.apartment_siren": "on", "light.apartment_lights": "off"},
+        "notify": [GAS_ALERT],
+        "forbid": ("light.", "alarm_control_panel.alarm_trigger"),
+        "hold": 2,
+    },
+    {
+        "name": "06:30 còn gas, chỉ tắt an ninh đêm và chuyển về Ở nhà",
+        "actions": [MORNING],
+        "expect": {"sensor.home_clock": "06:30", ALARM: "disarmed", MODE: "home", "switch.apartment_siren": "on",
+                   "switch.bathroom_water_heater": "off", "switch.kitchen_kettle_plug": "off",
+                   "light.apartment_lights": "off", "cover.apartment_curtains": "closed",
+                   "climate.master_bedroom_ac": "cool", "climate.kids_room_ac": "cool"},
+        "notify": [],
+        "forbid": ("light.", "cover.", "climate.", "homeassistant.turn_on"),
+        "hold": 2,
+    },
+    {
+        "name": "Báo động cửa trước khi có gas",
+        "script": "demo_reset",
+        "actions": [("light", "turn_on", MAIN), OPEN_DOOR],
+        "expect": {ALARM: "triggered", "input_boolean.notification_visible": "on",
+                   "input_text.notification_level": "critical",
+                   "script.truongha_notify": "off", BREAK_IN: {"current": 1}},
+        "notify": [DOOR_ALERT],
+        "settle": 0,
+    },
+    {
+        "name": "Có gas giữa lúc nháy, giữ nguyên cả hai đèn",
+        "during_flash": True,
+        "actions": [GAS],
+        "expect": {"binary_sensor.kitchen_gas": "on", ALARM: "triggered", BREAK_IN: {"current": 0},
+                   "switch.apartment_siren": "on", MAIN: "off", HALL: "on"},
+        "notify": [GAS_ALERT],
+        "forbid": ("light.",),
+        "hold": 5,
+    },
+    {
+        "name": "Tắt báo động cửa khi còn gas, còi vẫn kêu và đèn giữ nguyên",
+        "actions": [("alarm_control_panel", "alarm_disarm", ALARM)],
+        "expect": {ALARM: "disarmed", "switch.apartment_siren": "on", MAIN: "off", HALL: "on"},
+        "forbid": ("light.",),
+        "notify": [],
+        "hold": 2,
+    },
+    {
+        "name": "Báo động cửa trước khi dọn cảnh demo",
+        "script": "demo_reset",
+        "actions": [("light", "turn_on", MAIN), OPEN_DOOR],
+        "expect": {ALARM: "triggered", "input_boolean.notification_visible": "on",
+                   "script.truongha_notify": "off", BREAK_IN: {"current": 1}},
+        "notify": [DOOR_ALERT],
+        "settle": 0,
+    },
+    {
+        "name": "Dọn cảnh giữa lúc nháy, không bật lại đèn cũ",
+        "during_flash": True,
+        "actions": [("script", "demo_back_to_away", {})],
+        "expect": {ALARM: "armed_away", "switch.apartment_siren": "off", MAIN: "off", HALL: "off",
+                   BREAK_IN: {"state": "on", "current": 0}},
+        "forbid": ("light.turn_on", "light.toggle"),
+        "notify": [],
+        "hold": 5,
     },
 ]
 
@@ -351,6 +533,9 @@ class HomeAssistant:
         self.ws.send({"type": "auth", "access_token": token})
         if self.ws.recv().get("type") != "auth_ok":
             sys.exit("Token không hợp lệ.")
+        # Chỉ lưu tên lệnh. Trạng thái không đổi vẫn có thể có lệnh bật/tắt.
+        self.services = []
+        self.call("subscribe_events", event_type="call_service")
 
     def call(self, msg_type, **fields):
         msg_id = self.next_id
@@ -358,6 +543,10 @@ class HomeAssistant:
         self.ws.send({"id": msg_id, "type": msg_type, **fields})
         while True:
             reply = self.ws.recv()
+            if reply.get("type") == "event":
+                data = reply["event"]["data"]
+                self.services.append(f"{data['domain']}.{data['service']}")
+                continue
             if reply.get("id") == msg_id:
                 if not reply.get("success"):
                     raise RuntimeError(f"{msg_type} lỗi: {reply.get('error')}")
@@ -406,25 +595,42 @@ def run_scene(ha, scene):
     seen = ha.notifications()
     if scene.get("script"):
         ha.run_script(scene["script"])
-    if scene.get("action"):
-        domain, service, entity_id = scene["action"]
-        ha.call("call_service", domain=domain, service=service, target={"entity_id": entity_id})
-    deadline = time.time() + scene.get("timeout", TIMEOUT)
+    if scene.get("during_flash"):
+        # Đồng bộ ngay trước thao tác, tránh phụ thuộc vào nhịp 700 ms của cảnh trước.
+        deadline = time.monotonic() + TIMEOUT
+        while mismatches(ha.states(), {BREAK_IN: {"current": 1}, MAIN: "off", HALL: "on"}):
+            if time.monotonic() >= deadline:
+                return ["không thấy hai đèn đảo trạng thái khi automation đang chạy"]
+            time.sleep(0.05)
+    ha.services.clear()
+    for domain, service, data in scene.get("actions", []):
+        if isinstance(data, str):
+            data = {"entity_id": data}
+        ha.call("call_service", domain=domain, service=service, service_data=data)
+    deadline = time.monotonic() + scene.get("timeout", TIMEOUT)
     while True:
         problems = mismatches(ha.states(), scene["expect"])
-        if not problems or time.time() > deadline:
+        if not problems or time.monotonic() > deadline:
             break
-        time.sleep(0.5)
-    time.sleep(scene.get("settle", 2))
-    titles = sorted(strip_time(t) for i, t in ha.notifications().items() if i not in seen)
-    want = sorted(scene["notify"])
-    if titles != want:
-        missing = [t for t in want if t not in titles]
-        extra = [t for t in titles if t not in want]
-        if missing:
-            problems.append(f"thiếu thông báo: {missing}")
-        if extra:
-            problems.append(f"thông báo thừa: {extra}")
+        time.sleep(0.1)
+    if "hold" in scene:
+        until = time.monotonic() + scene["hold"]
+        while not problems and time.monotonic() < until:
+            time.sleep(0.1)
+            problems = mismatches(ha.states(), scene["expect"])
+    else:
+        time.sleep(scene.get("settle", 2))
+    titles = Counter(strip_time(t) for i, t in ha.notifications().items() if i not in seen)
+    if "toggles" in scene and ha.services.count("light.toggle") != scene["toggles"]:
+        problems.append(f"số lần đảo đèn: {ha.services.count('light.toggle')}, mong đợi {scene['toggles']}")
+    for service in ha.services:
+        if service.startswith(scene.get("forbid", ())):
+            problems.append(f"lệnh không được phép: {service}")
+    want = Counter(scene["notify"])
+    if want - titles:
+        problems.append(f"thiếu thông báo: {list((want - titles).elements())}")
+    if titles - want:
+        problems.append(f"thông báo thừa: {list((titles - want).elements())}")
     return problems
 
 

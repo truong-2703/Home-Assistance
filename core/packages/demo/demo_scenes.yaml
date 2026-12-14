@@ -1,6 +1,6 @@
 # Nút bấm cho người thuyết trình (dashboard "Điều khiển demo").
 # Mỗi script chỉ làm những gì ngoài đời tự xảy ra: giờ trôi, người đi/về, cửa mở, có khói...
-# Phản ứng của căn hộ là do các automation thật trong packages/apartment/.
+# Phản ứng của căn hộ do các automation sinh từ blueprint trong core/blueprints/automation/.
 
 script:
   demo_scene_1_morning:
@@ -102,6 +102,15 @@ script:
     alias: "Demo · Về trạng thái đi vắng"
     icon: mdi:home-export-outline
     sequence:
+      - action: automation.turn_off
+        target:
+          entity_id: automation.truongha_break_in
+        data:
+          stop_actions: true
+      # Chỉ hủy lượt nháy cũ. Bật lại ngay để lỗi dọn cảnh không vô hiệu hóa báo động.
+      - action: automation.turn_on
+        target:
+          entity_id: automation.truongha_break_in
       - action: input_boolean.turn_off
         target:
           entity_id:
