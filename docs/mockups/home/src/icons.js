@@ -1,4 +1,13 @@
 const paths = {
+  led:'M3 8h18v8H3zM7 12h.1M12 12h.1M17 12h.1M6 5l-1-2m13 2 1-2M6 19l-1 2m13-2 1 2',
+  siren:'M3 20h18M6 17v-6a6 6 0 0 1 12 0v6ZM12 2v1M3 5l2 2m16-2-2 2M9 12q0-3 3-3',
+  lock:'M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3',
+  unlock:'M7 10V7a5 5 0 0 1 10 0M5 10h14v11H5zM12 14v3',
+  motion:'M10 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM3 13l4-4h4l2 4h3M10 9l-2 6 5 2v5M7 15l-1 4-4 2M17 6q3 3 0 5M20 4q4 5 0 9',
+  presence:'M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0ZM4 21q0-6 8-6t8 6',
+  lux:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0Z',
+  heater:'M5 18V6q0-3 3-3h8q3 0 3 3v12ZM9 18v3m6-3v3M9 14q-2-2 0-4t0-3m5 7q-2-2 0-4t0-3',
+  auto:'M2 12a10 10 0 0 1 18-6l1 2m0-5v5h-5M22 12a10 10 0 0 1-18 6l-1-2m0 5v-5h5M9 15l3-7 3 7m-5-2h4',
   alert:'M10 4a2.3 2.3 0 0 1 4 0l8 14a2 2 0 0 1-2 3H4a2 2 0 0 1-2-3ZM12 9v4m0 4h.1',
   away:'M11 21H4V9l8-6 8 6v2m-7 5h9m-4-4 4 4-4 4',
   bed:'M2 20V6m0 12h20v2m0-2v-4q0-3-3-3H2m3 0V8h6v3m2 0V8h6v3',
@@ -42,4 +51,5 @@ const paths = {
   snow: 'M12 2v20M9 4l3 3 3-3M9 20l3-3 3 3M3.4 7l17.2 10M4 11l3.6-1.5L7 5.6M17 18.4l-.6-3.9L20 13M3.4 17 20.6 7M4 13l3.6 1.5L7 18.4M17 5.6l-.6 3.9L20 11',
   plus: 'M5 12h14M12 5v14', minus: 'M5 12h14', check: 'M5 12l4.5 4.5L19 7'
 };
+Object.assign(paths,{contact:paths.door,entry:paths.door,color:paths.palette,heat:paths.heater});
 const icon = name => `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[name]}"/></svg>`;

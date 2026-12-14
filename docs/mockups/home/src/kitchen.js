@@ -14,7 +14,7 @@ function kitchenRig(T,scene,maps,p){
   // Rotate the entire plan by π. The south counter now runs along the back.
   const south=group(g,0,0,-1.85),west=group(g,1.8,0,0,-Math.PI/2);
   box(south,'#dfc8af',0,H/2,-.072,3.6,H,.14,0,false);
-  kit.glazing(west,3.7,H,1.4,1.13,2.31,.15,'#d7bca1');
+  const windowLight=kit.glazing(west,3.7,H,1.4,1.13,2.31,.15,'#d7bca1');
   kit.molding(south,3.6,H);kit.molding(west,3.7,H);
   // Glossy staggered backsplash, oak reveals and recessed brass pulls.
   const glazes=['#9db3a4','#aac3b4','#aabeb3'].map(color=>standard(color,{roughness:.33}));
@@ -147,8 +147,9 @@ function kitchenRig(T,scene,maps,p){
     gas:[1.021,.323,-1.17],smoke:[0,2.783,-p.smoke.z]
   }}),update(v){
     ceiling(v.main);kettle(v.kettle);rice(v.rice);
-    light(.526+.438*v.main,.236+.492*v.main,7.96*v.main);
-    sunset.intensity=2.07;
+    light(.29+.674*v.main,.09+.638*v.main,7.96*v.main);
+    windowLight(v.main);beam.material.opacity=.135*v.main;
+    sunset.intensity=.12+1.95*v.main;
     smoke.emissiveIntensity=3*v.smoke;gas.emissiveIntensity=3*v.gas;
     alert.intensity=2.7*Math.max(v.gas,v.smoke);
   }};

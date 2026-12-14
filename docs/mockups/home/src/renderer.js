@@ -37,10 +37,10 @@ function airflow(T,scene,unit) {
 
 
 // Fit the silhouette in camera space. The two cut sides have no high corners.
-function projection(T,{w,d,h,yaw,pitch,anchors,center=[0,0],full=false}){
+function projection(T,{w,d,h,yaw,pitch,anchors,center=[0,0],full=false,hull}){
   const camera=new T.OrthographicCamera(-5,5,5,-5,.1,65);
-  const corners=[];
-  for(const x of [-w/2,w/2])for(const z of [-d/2,d/2]){
+  const corners=hull?hull.map(point=>new T.Vector3(...point)):[];
+  if(!hull)for(const x of [-w/2,w/2])for(const z of [-d/2,d/2]){
     corners.push(new T.Vector3(x,-.27,z));
     if(full||x>0||z<0)corners.push(new T.Vector3(x,h,z));
   }
@@ -91,6 +91,22 @@ function pinPositions(positions,w,h,reserved){
   }
   return results;
 }
+function disposeScene(scene,maps){
+  const shared=new Set(Object.values(maps)),owned=new Set();
+  scene.traverse(obj=>{
+    // Three reuses a single quad for every Sprite.
+    if(obj.isMesh)owned.add(obj.geometry);
+    if(obj.shadow)owned.add(obj.shadow);
+    if(!obj.material)return;
+    for(const mat of [obj.material].flat()){
+      owned.add(mat);
+      for(const value of Object.values(mat))
+        if(value?.isTexture&&!shared.has(value))owned.add(value);
+    }
+  });
+  for(const resource of owned)resource.dispose();
+  scene.clear();
+}
 function createRenderer(canvas){
   const T=THREE;
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
@@ -105,17 +121,23 @@ function createRenderer(canvas){
   Object.assign(maps,finishes(maps));
   // A bounded cache of four scenes reuses texture resources and compiled shaders.
   const cache=new Map();
-  let active,width,height,dpr,frames=0,layout='';
+  let active,placedPins,width,height,dpr,frames=0,layout='';
   function draw(v,turn,tilt,time,reduced){
     const w=canvas.clientWidth,h=canvas.clientHeight,room=current();
     if(!w||!h)return;
     if(!cache.has(room.id)){
+      if(cache.size>=4){
+        const [id,old]=cache.entries().next().value;
+        cache.delete(id);
+        disposeScene(old.scene,maps);
+      }
       const scene=new T.Scene();
       const rig=room.build(T,scene,maps,room.points);
       cache.set(room.id,{scene,...rig});
     }
     const rig=cache.get(room.id);
     if(rig!==active){
+      cache.delete(room.id);cache.set(room.id,rig);
       active=rig;
       renderer.shadowMap.needsUpdate=true;
       layout='';
@@ -130,7 +152,8 @@ function createRenderer(canvas){
     }
     const sideways=document.body.classList.contains('sideways');
     const key=[w,h,turn,tilt,web,sideways].join('/');
-    if(layout!==key){
+    if(layout!==key||placedPins!==pins){
+      placedPins=pins;
       const reserved=[];
       const rect=canvas.getBoundingClientRect();
       for(const el of [$('#theme'),$('#test')]){
@@ -159,5 +182,11 @@ function createRenderer(canvas){
     const {calls,triangles}=renderer.info.render;
     return {webgl:true,frames,calls,triangles,width,height,dpr,built:[...cache.keys()]};
   }
-  return {draw,info,pick};
+  function dispose(){
+    for(const rig of cache.values())disposeScene(rig.scene,maps);
+    cache.clear();
+    for(const map of Object.values(maps))if(map.isTexture)map.dispose();
+    renderer.dispose();
+  }
+  return {draw,info,pick,dispose};
 }

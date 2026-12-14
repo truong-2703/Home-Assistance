@@ -630,7 +630,6 @@ nav button[aria-current] svg { fill: currentColor; filter: drop-shadow(0 0 9px r
 .danger, #test.danger, .danger small, .weather.danger svg { color:#ffb5a6 }
 #test.danger,.detector.danger,#notice.danger { background:#852e29a6; border-color:#ffa08988 }
 #rooms { max-height:min(380px,100dvh - 190px); overflow:auto; z-index:5 }
-[data-room="phong-ngu-master"] #tabs,[data-room="bep"] #tabs { grid-template-columns:repeat(3,minmax(0,1fr)) }
 #plugs,#sensors { grid-template-columns:repeat(2,minmax(0,1fr)) }
 .binary,.binary button { touch-action:manipulation }
 .tile.binary button { padding:clamp(10px,2dvh,24px) 9%; grid-template-rows:auto minmax(0,1fr) auto; gap:4px }
@@ -650,14 +649,13 @@ span.pin:not(.danger) span { color:#b7eccb }
 [data-room="phong-ngu-master"] .choices { grid-template-columns:1fr 1fr }
 [data-room="phong-ngu-master"] .window { cursor:default; touch-action:auto }
 [data-room="phong-ngu-master"] .handle svg { display:none }
-[data-room="bep"] #lights { grid-template-columns:1fr }
-[data-room="bep"] #lights .binary button { padding-inline:5% }
-[data-room="bep"] #lights .tile::after {
+#lights:has(>:only-child) { grid-template-columns:1fr }
+#lights .tile:only-child::after,#heat .tile::after {
   content:""; position:absolute; inset:0; pointer-events:none;
   background:repeating-radial-gradient(circle at 83% -42%,transparent 0 16px,rgba(var(--rgb),.13) 17px,transparent 18px 28px);
   mask-image:linear-gradient(to right,transparent 5%,black);
 }
-[data-room="bep"] #lights .binary button { z-index:1 }
+#lights .tile:only-child button,#lights .tile:only-child .dimmer,#heat .tile button { z-index:1; padding-inline:5% }
 [data-room="bep"] .aura::before { filter:saturate(.85) }
 [data-room="phong-ngu-master"] .aura { background:radial-gradient(ellipse at 61% 14%,#526c9145,transparent 66%) }
 body:not(.web) header h1 { font-size:clamp(18px,5.9vw,25px) }
@@ -674,7 +672,7 @@ dialog::backdrop { background:#0c0a0ac4; backdrop-filter:blur(6px) }
 dialog h2 { display:block; font-size:21px; margin:0 }
 dialog p { color:var(--dim); font-size:14px; line-height:1.52 }
 dialog button { width:100%; margin-top:6px; background:var(--line); font-weight:600; font-size:15px }
-dialog button:hover,#cancel { color:var(--primary); background:rgba(var(--rgb),.14) }
+dialog button:hover { color:var(--primary); background:rgba(var(--rgb),.14) }
 
 /* Dashboard */
 #dashboard {
@@ -728,7 +726,8 @@ dialog button:hover,#cancel { color:var(--primary); background:rgba(var(--rgb),.
 [data-room="nha"] .pin svg { width:18px; height:18px }
 [data-room="nha"] .hero::before { bottom:2%; height:51%; background:radial-gradient(ellipse,#070505ba,#0b070863 48%,transparent 73%) }
 body:not(.web):not(.sideways)[data-room="nha"] main { grid-template-rows:minmax(0,43%) minmax(0,1fr) 74px }
-body:not(.web) #dashboard { --pad:9px; mask-image:linear-gradient(black calc(100% - 10px),transparent); padding-bottom:14px }
+body:not(.web) #dashboard { --pad:9px; scrollbar-width:none; mask-image:linear-gradient(black calc(100% - 17px),transparent); padding-bottom:20px }
+body:not(.web) #dashboard::-webkit-scrollbar { display:none }
 body:not(.web) #dashboard h1 { font-size:clamp(19px,5.6vw,23px) }
 body:not(.web) #actions button { min-height:70px }
 body:not(.web) #stats { border-radius:16px }
@@ -772,11 +771,6 @@ body:not(.web)[data-room="nha"] .pin svg { width:15px; height:15px }
   .web[data-room="phong-ngu-master"] .panels { grid-template-rows:clamp(148px,16dvh,182px) 80px }
   .web[data-room="bep"] .panels { grid-template-rows:114px 138px }
   .web[data-room="bep"] #lights { grid-column:1/-1 }
-  .web[data-room="bep"] #lights .binary button { grid-template:1fr auto / auto 1fr auto; padding:10px 24px; column-gap:16px }
-  .web[data-room="bep"] #lights .binary .disc { grid-row:1/3 }
-  .web[data-room="bep"] #lights .binary .switch { grid-area:1/3/3/4 }
-  .web[data-room="bep"] #lights .binary strong { grid-area:1/2 }
-  .web[data-room="bep"] #lights .binary small { grid-area:2/2; padding-bottom:16px }
   .web .detector { padding:10px; gap:4px }
   .web .detector .disc { margin-bottom:0 }
   .web #plugs .binary button { padding:10px }
@@ -809,12 +803,107 @@ body:not(.web)[data-room="nha"] .pin svg { width:15px; height:15px }
 }
 @media (prefers-reduced-motion:reduce) {
   .hero,.panels,#dashboard { scroll-behavior:auto }
-}</style>
+}
+
+/* Single-device cards and room-specific controls */
+body.web dialog h2 { display:block }
+#options .recommended { background:var(--primary); color:var(--ink) }
+#options button { padding:6px 9px }
+#cancel { background:transparent; color:var(--dim) }
+.pin.dimmable span {
+  background:color-mix(in srgb,var(--primary) var(--brightness),#423128);
+  box-shadow:0 1px 6px #120f1070,0 0 0 3px rgba(var(--rgb),.19),0 0 15px color-mix(in srgb,var(--primary) var(--brightness),transparent);
+}
+body[data-theme=brand] .pin.dimmable[aria-pressed=true] span { background:color-mix(in srgb,var(--light) var(--brightness),#453517) }
+.pin.dimmable span svg { stroke-width:2.1 }
+body[data-theme] .pin.dimmable.faint span { color:#fffaf2 }
+.sideways[data-room="hanh-lang"] .weather { font-size:11px }
+[data-room="nha"] #notice.danger:has(button) { padding:0 }
+[data-room="nha-tam"] .aura { background:radial-gradient(ellipse at 48% 35%,#5c97ae47,transparent 64%) }
+[data-room="phong-be"] .aura { background:radial-gradient(ellipse at 60% 26%,#71989240,transparent 62%) }
+[data-room="phong-tro"] .aura::after {
+  opacity:calc(.38 * var(--radiance)); background:radial-gradient(ellipse at 41% 40%,var(--led),transparent 65%)
+}
+[data-room="phong-tro"] #led::before { background:radial-gradient(ellipse at 0 0,var(--led),transparent 94%); opacity:calc(.06 + .62 * var(--level)) }
+[data-room="phong-tro"] .track>i { background:var(--led) }
+[data-room="phong-tro"] .pin.dimmable span { background:color-mix(in srgb,var(--led) var(--brightness),#fff7ed) }
+#threshold { --spectrum:linear-gradient(to right,var(--primary) var(--pct),var(--line) var(--pct)) }
+#entry { grid-template-rows:minmax(62px,1.5fr) minmax(44px,1fr); gap:7px }
+#bolt,.entry-status { padding:0 5%; display:flex; gap:10px; align-items:center; justify-content:flex-start; font-size:14px; text-align:left }
+#bolt .disc { color:var(--primary); background:rgba(var(--rgb),.12); flex-shrink:0 }
+#bolt span { display:grid; gap:2px }
+#bolt small { color:var(--dim); font-size:12px }
+#bolt b,.entry-status strong { margin-left:auto; font-weight:600; font-size:14px; white-space:nowrap }
+#bolt b { color:var(--primary); background:rgba(var(--rgb),.13); padding:10px 13px; border-radius:17px }
+.entry-status.danger { background:#852e29a6 }
+.entry-status svg { width:21px; margin-inline:9px }
+#color,#auto { padding:0 5%; align-content:center; gap:0; grid-template-columns:minmax(0,1fr) }
+#auto { grid-template-rows:minmax(44px,1fr) auto 44px }
+#automatic,#auto label { justify-content:flex-start; gap:9px; font-size:15px; font-weight:600; border-radius:0 }
+#automatic { border-bottom:1px solid var(--line) }
+#automatic .switch,#auto label b { margin-left:auto }
+#automatic svg,#auto label b { color:var(--primary) }
+#auto label { display:flex; padding-top:7px; font-size:13px; color:var(--dim); font-weight:500 }
+#swatches { display:flex; justify-content:space-between }
+#swatches button { border-radius:50%; width:44px; height:44px }
+#swatches button::before { content:""; width:29px; height:29px; border-radius:50%; background:var(--sample); box-shadow:inset 0 1px 3px #fff6 }
+#swatches [aria-pressed=true]::before { outline:2px solid white; outline-offset:3px }
+#color { gap:6px }
+.panels input { appearance:none; background:transparent; height:44px; margin:0; width:100%; cursor:ew-resize; accent-color:var(--primary) }
+.panels input:focus-visible { border-radius:14px }
+.panels input::-webkit-slider-runnable-track { background:var(--spectrum,var(--line)); height:9px; border-radius:8px }
+.panels input::-moz-range-track { background:var(--spectrum,var(--line)); height:9px; border-radius:8px }
+.panels input::-webkit-slider-thumb { appearance:none; width:19px; height:19px; margin-top:-5px; border-radius:50%; background:white; box-shadow:0 1px 6px #0008 }
+.panels input::-moz-range-thumb { width:19px; height:19px; border:0; border-radius:50%; background:white; box-shadow:0 1px 6px #0008 }
+#hue { --spectrum:linear-gradient(90deg,#ff5555,#ffd750,#63ed71,#58e9ff,#5656ff,#ff5efd,#ff5555) }
+@media (min-width:1024px) {
+  .web:is([data-room="phong-be"],[data-room="nha-tam"]) .panels { align-content:safe center }
+  .web[data-room="nha-tam"] .panels { grid-template-rows:auto clamp(155px,28dvh,288px) auto clamp(146px,25dvh,250px) }
+  .web[data-room="phong-be"] .panels { grid-template-rows:auto clamp(155px,28dvh,288px) clamp(146px,25dvh,250px) }
+  .web[data-room="hanh-lang"] .panels { grid-template-rows:auto minmax(136px,1fr) auto minmax(128px,.93fr) auto minmax(127px,.87fr) }
+  .web[data-room="phong-tro"] .panels {
+    grid-template-rows:auto minmax(133px,1fr) auto minmax(104px,.74fr) auto minmax(125px,.86fr) auto minmax(110px,.77fr);
+    gap:clamp(7px,1.16dvh,16px); overflow-y:auto; scrollbar-width:thin;
+  }
+  .web[data-room="phong-tro"] .detector { padding:6%; gap:3px }
+  .web[data-room="phong-tro"] #scenes+h2 { padding-top:0 }
+  .web[data-room="phong-tro"] h2 { font-size:clamp(17px,1.31vw,22px) }
+  .web #lights .tile:only-child button { grid-template-rows:1fr; grid-template-columns:auto 1fr auto; padding-block:10px 43px; column-gap:14px }
+  .web #lights .tile:only-child strong { grid-area:1/2; align-self:center }
+  .web #lights .tile:only-child .switch { grid-column:3 }
+}
+@media (min-width:700px) and (max-width:1023px) {
+  .web:is([data-room="phong-be"],[data-room="nha-tam"]) .panels { grid-template-rows:155px }
+  .web[data-room="phong-be"] #ac { grid-column:auto; grid-template:53px 1fr / 1fr; gap:0 }
+  .web[data-room="phong-be"] .degrees { border:0; padding:0 }
+  .web:is([data-room="hanh-lang"],[data-room="phong-tro"]) .panels { grid-template-rows:142px 134px }
+  .web[data-room="hanh-lang"] #sensors { grid-column:1/-1 }
+  .web[data-room="bep"] #lights .tile button { grid-template:1fr / auto 1fr auto; padding-block:6px 42px; column-gap:14px }
+  .web[data-room="bep"] #lights strong { grid-area:1/2; align-self:center }
+  .web[data-room="bep"] #lights .switch { grid-column:3 }
+}
+@media (max-width:375px),(max-height:500px),(min-width:700px) and (max-width:830px) {
+  #color { padding-inline:0 }
+  #swatches { justify-content:space-evenly }
+  #hue { width:88%; margin:auto }
+  #bolt,.entry-status { padding:0 9px; gap:6px; border-radius:17px }
+  #bolt .disc { width:32px; height:32px }
+  #bolt b { padding:9px; font-size:12px }
+  #bolt strong { font-size:14px }
+  #bolt small { font-size:11px }
+  .entry-status svg { margin-inline:5px }
+  .weather { gap:5px; font-size:11px }
+  .weather span+span::before { margin-right:2px }
+}
+#snapshot { position:relative; margin:12px auto; overflow:hidden; border-radius:14px }
+#snapshot svg { display:block; width:100%; height:auto; stroke:none }
+#snapshot small { position:absolute; left:8px; bottom:6px; border-radius:8px; font-size:11px; background:#161313cf; padding:4px 8px }
+</style>
 </head>
 <body>
   <div class="wordmark"><i data-icon="brand"></i>TruongHA</div>
   <div class="tools">
-    <button id="test" aria-label="Thử cảnh báo" title="Thử cảnh báo" aria-haspopup="dialog"><i data-icon="alert"></i><span>Thử cảnh báo</span></button>
+    <button id="test" aria-label="Thử tình huống" title="Thử tình huống" aria-haspopup="dialog"><i data-icon="alert"></i><span>Thử tình huống</span></button>
     <div class="views" role="group" aria-label="Giao diện">
       <button data-view="web">Web</button>
       <button data-view="phone">Điện thoại</button>
@@ -863,6 +952,24 @@ body:not(.web)[data-room="nha"] .pin svg { width:15px; height:15px }
       <section id="lights" role="tabpanel"></section>
       <h2 id="plugTitle">Ổ cắm</h2>
       <section id="plugs" hidden></section>
+      <h2 data-title="heat">Nước nóng</h2>
+      <section id="heat" hidden></section>
+      <h2 data-title="entry">Cửa chính</h2>
+      <section id="entry" hidden>
+        <button class="glass" id="bolt"><i class="disc"></i><span><strong></strong><small></small></span><b></b></button>
+        <div class="glass entry-status"><i data-icon="siren"></i><span>Còi báo động</span><strong id="alarmStatus"></strong></div>
+      </section>
+      <h2 data-title="color">Màu ánh sáng</h2>
+      <section id="color" class="glass" hidden>
+        <div id="swatches" role="group" aria-label="Màu ánh sáng"></div>
+        <input id="hue" type="range" min="0" max="359" aria-label="Sắc độ">
+      </section>
+      <h2 data-title="auto">Tự động hóa</h2>
+      <section id="auto" class="glass" hidden>
+        <button id="automatic"><i data-icon="auto"></i>Đèn tự động<i class="switch"></i></button>
+        <label for="threshold">Bật khi dưới <b></b></label>
+        <input id="threshold" type="range" min="0" max="200" step="5" aria-label="Ngưỡng sáng">
+      </section>
       <h2 id="sensorTitle">Cảm biến</h2>
       <section id="sensors" aria-live="polite" hidden></section>
       <section id="curtain" role="tabpanel" hidden>
@@ -891,8 +998,20 @@ body:not(.web)[data-room="nha"] .pin svg { width:15px; height:15px }
     <nav aria-label="Điều hướng chính"></nav>
     <div class="toast" role="status"></div>
   </main>
-  <dialog aria-labelledby="question">
+  <dialog aria-labelledby="question" aria-describedby="detail">
     <h2 id="question"></h2>
+    <div id="snapshot" hidden role="img" aria-label="Ảnh giả lập có người ở cửa chính">
+      <svg viewBox="0 0 260 94" aria-hidden="true">
+        <path fill="#594c45" d="M0 0H260V94H0Z"/>
+        <path fill="#928276" d="M0 0H260L187 24H65ZM0 94L65 71H187L260 94Z"/>
+        <path fill="#322e30" d="M65 24H187V71H65Z"/>
+        <path fill="#d9b58a" d="M76 27H97V71H76ZM111 27H132V71H111Z"/>
+        <path fill="#2d2422" d="M19 16L48 24V78L19 89ZM201 23L236 14V88L201 78Z"/>
+        <circle fill="#18171b" cx="161" cy="40" r="14"/>
+        <path fill="#18171b" d="M127 94Q128 51 161 51T195 94Z"/>
+      </svg>
+      <small>Cửa chính · Ảnh giả lập</small>
+    </div>
     <p id="detail"></p>
     <div id="options"></div>
     <button id="cancel">Đóng</button>
@@ -2672,8 +2791,17 @@ const BUILDERS = {
 // ---------------------------------------------------------------- tường
 
 return {BUILDERS, MAT};})();
-const MODEL = {"name": "Căn hộ nhà anh Minh", "base": 150, "areas": {"living_room": {"name": "Phòng khách", "floor": "wood", "rects": [[-6, -4.5, -0.8, 0.8]]}, "master_bedroom": {"name": "Phòng ngủ master", "floor": "wood", "rects": [[-0.8, -4.5, 6, -0.4]]}, "kids_room": {"name": "Phòng bé", "floor": "wood_light", "rects": [[2.6, -0.4, 6, 4.5]]}, "kitchen": {"name": "Bếp", "floor": "tile", "rects": [[-6, 0.8, -2.4, 4.5]]}, "bathroom": {"name": "Nhà tắm", "floor": "tile_small", "rects": [[-0.8, 0.8, 2.6, 4.5]]}, "hallway": {"name": "Hành lang", "floor": "stone", "rects": [[-0.8, -0.4, 2.6, 0.8], [-2.4, 0.8, -0.8, 4.5]]}}, "features": {"movie": {"lights_off": ["light.living_room_main_light"], "lights_on": ["light.living_room_accent_light"], "curtains": ["cover.living_room_curtain"], "tv": "media_player.living_room_tv"}, "leave_home": {"turn_off": ["media_player.living_room_tv", "switch.bathroom_water_heater"], "ask_before_off": ["switch.kitchen_kettle_plug", "switch.kitchen_rice_cooker_plug"]}, "bedtime": {"acs_sleep": ["climate.master_bedroom_ac", "climate.kids_room_ac"], "tv": "media_player.living_room_tv"}}, "devices": {"light.living_room_main_light": {"name": "Đèn chính", "watts": 18, "twin": {"x": -3.4, "z": -2}}, "light.living_room_accent_light": {"name": "Đèn trang trí", "watts": 12, "twin": {"wall": "e", "x": -0.8, "z": -2, "w": 2.4}}, "cover.living_room_curtain": {"name": "Rèm", "twin": {"wall": "n", "x": -3.4, "z": -4.5, "w": 3}}, "sensor.living_room_temperature": {"name": "Nhiệt độ", "initial": 29}, "sensor.living_room_humidity": {"name": "Độ ẩm", "initial": 68}, "climate.living_room_ac": {"name": "Điều hòa", "watts": 1100, "fan_watts": 40, "temperature_sensor": "sensor.living_room_temperature", "target_temp": 25, "twin": {"wall": "w", "x": -6, "z": -2.4}}, "media_player.living_room_tv": {"name": "TV", "watts": 120, "twin": {"wall": "e", "x": -0.8, "z": -2, "w": 1.4}}, "light.master_bedroom_ceiling_light": {"name": "Đèn trần", "watts": 15, "twin": {"x": 2.4, "z": -2.5}}, "light.master_bedroom_night_light": {"name": "Đèn ngủ", "watts": 6, "twin": {"x": 5.65, "z": -3.75}}, "cover.master_bedroom_curtain": {"name": "Rèm", "twin": {"wall": "n", "x": 2.6, "z": -4.5, "w": 2.4}}, "sensor.master_bedroom_temperature": {"name": "Nhiệt độ", "initial": 26.5}, "climate.master_bedroom_ac": {"name": "Điều hòa", "watts": 800, "fan_watts": 40, "temperature_sensor": "sensor.master_bedroom_temperature", "target_temp": 26, "twin": {"wall": "n", "x": 5, "z": -4.5}}, "light.kids_room_light": {"name": "Đèn", "watts": 15, "twin": {"x": 4.3, "z": 2.1}}, "sensor.kids_room_temperature": {"name": "Nhiệt độ", "initial": 26.5}, "climate.kids_room_ac": {"name": "Điều hòa", "watts": 800, "fan_watts": 40, "temperature_sensor": "sensor.kids_room_temperature", "target_temp": 26, "twin": {"wall": "n", "x": 4, "z": -0.4}}, "light.kitchen_light": {"name": "Đèn", "watts": 12, "twin": {"x": -4.2, "z": 2.5}}, "switch.kitchen_kettle_plug": {"name": "Ổ cắm ấm siêu tốc", "watts": 1800, "twin": {"x": -4.3, "z": 4.12, "y": 0.9}}, "switch.kitchen_rice_cooker_plug": {"name": "Ổ cắm nồi cơm", "watts": 650, "twin": {"x": -3.6, "z": 4.12, "y": 0.9}}, "binary_sensor.kitchen_smoke": {"name": "Khói", "sim_initial": false, "twin": {"x": -4.2, "z": 1.4}}, "binary_sensor.kitchen_gas": {"name": "Gas", "sim_initial": false, "twin": {"x": -5.8, "z": 4.25, "y": 0.3}}, "light.bathroom_light": {"name": "Đèn", "watts": 9, "twin": {"x": 0.9, "z": 2.7}}, "switch.bathroom_water_heater": {"name": "Bình nóng lạnh", "watts": 2500, "twin": {"wall": "e", "x": 2.6, "z": 3.7}}, "light.hallway_light": {"name": "Đèn", "watts": 9, "twin": {"x": 0.9, "z": 0.2}}, "binary_sensor.hallway_motion": {"name": "Chuyển động", "sim_initial": false, "twin": {"x": 1.9, "z": 0.2}}, "lock.front_door_lock": {"name": "Khóa", "sim_initial": true, "twin": {"wall": "s", "x": -1.6, "z": 4.5, "w": 1}}, "binary_sensor.front_door_contact": {"name": "Cảm biến cửa", "sim_initial": false}, "switch.apartment_siren": {"name": "Còi báo động", "twin": {"wall": "e", "x": -0.8, "z": 3.4, "readonly": true}}, "sensor.outdoor_temperature": {"name": "Nhiệt độ", "initial": 27}}};
+const MODEL = {"name": "Căn hộ nhà anh Minh", "base": 150, "areas": {"living_room": {"name": "Phòng khách", "floor": "wood", "rects": [[-6, -4.5, -0.8, 0.8]]}, "master_bedroom": {"name": "Phòng ngủ master", "floor": "wood", "rects": [[-0.8, -4.5, 6, -0.4]]}, "kids_room": {"name": "Phòng bé", "floor": "wood_light", "rects": [[2.6, -0.4, 6, 4.5]]}, "kitchen": {"name": "Bếp", "floor": "tile", "rects": [[-6, 0.8, -2.4, 4.5]]}, "bathroom": {"name": "Nhà tắm", "floor": "tile_small", "rects": [[-0.8, 0.8, 2.6, 4.5]]}, "hallway": {"name": "Hành lang", "floor": "stone", "rects": [[-0.8, -0.4, 2.6, 0.8], [-2.4, 0.8, -0.8, 4.5]]}}, "features": {"movie": {"lights_off": ["light.living_room_main_light"], "lights_on": ["light.living_room_accent_light"], "curtains": ["cover.living_room_curtain"], "tv": "media_player.living_room_tv"}, "leave_home": {"turn_off": ["media_player.living_room_tv", "switch.bathroom_water_heater"], "ask_before_off": ["switch.kitchen_kettle_plug", "switch.kitchen_rice_cooker_plug"]}, "bedtime": {"acs_sleep": ["climate.master_bedroom_ac", "climate.kids_room_ac"], "tv": "media_player.living_room_tv"}, "security": {"lock": "lock.front_door_lock", "door": "binary_sensor.front_door_contact", "siren": "switch.apartment_siren", "flash_lights": ["light.living_room_main_light", "light.hallway_light"], "camera_image": "/local/camera/person_detected.png"}, "night_path": {"motion": "binary_sensor.hallway_motion", "lights": ["light.hallway_light", "light.bathroom_light"], "off_after": "00:00:20"}, "rental_room": true}, "devices": {"light.living_room_main_light": {"name": "Đèn chính", "watts": 18, "twin": {"x": -3.4, "z": -2}}, "light.living_room_accent_light": {"name": "Đèn trang trí", "watts": 12, "twin": {"wall": "e", "x": -0.8, "z": -2, "w": 2.4}}, "cover.living_room_curtain": {"name": "Rèm", "twin": {"wall": "n", "x": -3.4, "z": -4.5, "w": 3}}, "sensor.living_room_temperature": {"name": "Nhiệt độ", "initial": 29}, "sensor.living_room_humidity": {"name": "Độ ẩm", "initial": 68}, "climate.living_room_ac": {"name": "Điều hòa", "watts": 1100, "fan_watts": 40, "temperature_sensor": "sensor.living_room_temperature", "target_temp": 25, "twin": {"wall": "w", "x": -6, "z": -2.4}}, "media_player.living_room_tv": {"name": "TV", "watts": 120, "twin": {"wall": "e", "x": -0.8, "z": -2, "w": 1.4}}, "light.master_bedroom_ceiling_light": {"name": "Đèn trần", "watts": 15, "twin": {"x": 2.4, "z": -2.5}}, "light.master_bedroom_night_light": {"name": "Đèn ngủ", "watts": 6, "twin": {"x": 5.65, "z": -3.75}}, "cover.master_bedroom_curtain": {"name": "Rèm", "twin": {"wall": "n", "x": 2.6, "z": -4.5, "w": 2.4}}, "sensor.master_bedroom_temperature": {"name": "Nhiệt độ", "initial": 26.5}, "climate.master_bedroom_ac": {"name": "Điều hòa", "watts": 800, "fan_watts": 40, "temperature_sensor": "sensor.master_bedroom_temperature", "target_temp": 26, "twin": {"wall": "n", "x": 5, "z": -4.5}}, "light.kids_room_light": {"name": "Đèn", "watts": 15, "twin": {"x": 4.3, "z": 2.1}}, "sensor.kids_room_temperature": {"name": "Nhiệt độ", "initial": 26.5}, "climate.kids_room_ac": {"name": "Điều hòa", "watts": 800, "fan_watts": 40, "temperature_sensor": "sensor.kids_room_temperature", "target_temp": 26, "twin": {"wall": "n", "x": 4, "z": -0.4}}, "light.kitchen_light": {"name": "Đèn", "watts": 12, "twin": {"x": -4.2, "z": 2.5}}, "switch.kitchen_kettle_plug": {"name": "Ổ cắm ấm siêu tốc", "watts": 1800, "twin": {"x": -4.3, "z": 4.12, "y": 0.9}}, "switch.kitchen_rice_cooker_plug": {"name": "Ổ cắm nồi cơm", "watts": 650, "twin": {"x": -3.6, "z": 4.12, "y": 0.9}}, "binary_sensor.kitchen_smoke": {"name": "Khói", "sim_initial": false, "twin": {"x": -4.2, "z": 1.4}}, "binary_sensor.kitchen_gas": {"name": "Gas", "sim_initial": false, "twin": {"x": -5.8, "z": 4.25, "y": 0.3}}, "light.bathroom_light": {"name": "Đèn", "watts": 9, "twin": {"x": 0.9, "z": 2.7}}, "switch.bathroom_water_heater": {"name": "Bình nóng lạnh", "watts": 2500, "twin": {"wall": "e", "x": 2.6, "z": 3.7}}, "light.hallway_light": {"name": "Đèn", "watts": 9, "twin": {"x": 0.9, "z": 0.2}}, "binary_sensor.hallway_motion": {"name": "Chuyển động", "sim_initial": false, "twin": {"x": 1.9, "z": 0.2}}, "lock.front_door_lock": {"name": "Khóa", "sim_initial": true, "twin": {"wall": "s", "x": -1.6, "z": 4.5, "w": 1}}, "binary_sensor.front_door_contact": {"name": "Cảm biến cửa", "sim_initial": false}, "switch.apartment_siren": {"name": "Còi báo động", "twin": {"wall": "e", "x": -0.8, "z": 3.4, "readonly": true}}, "sensor.outdoor_temperature": {"name": "Nhiệt độ", "initial": 27}}};
 const paths = {
+  led:'M3 8h18v8H3zM7 12h.1M12 12h.1M17 12h.1M6 5l-1-2m13 2 1-2M6 19l-1 2m13-2 1 2',
+  siren:'M3 20h18M6 17v-6a6 6 0 0 1 12 0v6ZM12 2v1M3 5l2 2m16-2-2 2M9 12q0-3 3-3',
+  lock:'M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3',
+  unlock:'M7 10V7a5 5 0 0 1 10 0M5 10h14v11H5zM12 14v3',
+  motion:'M10 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4ZM3 13l4-4h4l2 4h3M10 9l-2 6 5 2v5M7 15l-1 4-4 2M17 6q3 3 0 5M20 4q4 5 0 9',
+  presence:'M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0ZM4 21q0-6 8-6t8 6',
+  lux:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0Z',
+  heater:'M5 18V6q0-3 3-3h8q3 0 3 3v12ZM9 18v3m6-3v3M9 14q-2-2 0-4t0-3m5 7q-2-2 0-4t0-3',
+  auto:'M2 12a10 10 0 0 1 18-6l1 2m0-5v5h-5M22 12a10 10 0 0 1-18 6l-1-2m0 5v-5h5M9 15l3-7 3 7m-5-2h4',
   alert:'M10 4a2.3 2.3 0 0 1 4 0l8 14a2 2 0 0 1-2 3H4a2 2 0 0 1-2-3ZM12 9v4m0 4h.1',
   away:'M11 21H4V9l8-6 8 6v2m-7 5h9m-4-4 4 4-4 4',
   bed:'M2 20V6m0 12h20v2m0-2v-4q0-3-3-3H2m3 0V8h6v3m2 0V8h6v3',
@@ -2717,6 +2845,7 @@ const paths = {
   snow: 'M12 2v20M9 4l3 3 3-3M9 20l3-3 3 3M3.4 7l17.2 10M4 11l3.6-1.5L7 5.6M17 18.4l-.6-3.9L20 13M3.4 17 20.6 7M4 13l3.6 1.5L7 18.4M17 5.6l-.6 3.9L20 11',
   plus: 'M5 12h14M12 5v14', minus: 'M5 12h14', check: 'M5 12l4.5 4.5L19 7'
 };
+Object.assign(paths,{contact:paths.door,entry:paths.door,color:paths.palette,heat:paths.heater});
 const icon = name => `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[name]}"/></svg>`;
 
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
@@ -2736,17 +2865,22 @@ const homeScenes={home:'Ở nhà',away:'Đi vắng',movie:'Xem phim',sleep:'Đi 
 const tabLabels={lights:'Đèn',curtain:'Rèm',ac:'Điều hòa',scenes:'Ngữ cảnh',plugs:'Ổ cắm',sensors:'Cảm biến'};
 const modes={home:'Ở nhà',away:'Đi vắng',night:'Ban đêm'};
 const security={disarmed:'Tắt',armed_away:'Đi vắng',armed_night:'Ban đêm',triggered:'Báo động'};
+const ledId='light.rental_room_bed_led_strip',presenceId='binary_sensor.rental_room_bed_presence';
+const luxId='sensor.rental_room_bed_illuminance',autoId='input_boolean.rental_room_auto_light';
+const thresholdId='input_number.rental_room_lux_threshold',contactId=features.security.door;
+const pathMotion=features.night_path.motion,flashLights=features.security.flash_lights;
+const rentalNames={[ledId]:'Đèn LED',[presenceId]:'Hiện diện',[luxId]:'Độ sáng phòng',[autoId]:'Đèn tự động',[thresholdId]:'Ngưỡng sáng'};
+Object.assign(tabLabels,{heat:'Bình nóng lạnh',entry:'Cửa chính',color:'Màu sắc',auto:'Tự động'});
 const state={
   [modeId]:'home',[securityId]:'disarmed',
-  'light.rental_room_bed_led_strip':false,'binary_sensor.rental_room_bed_presence':false,
-  'sensor.rental_room_bed_illuminance':200
+  [ledId]:80,[presenceId]:true,[luxId]:8,[autoId]:true,[thresholdId]:30,ledColor:[255,200,140]
 };
 const ui={room:'nha',tab:'lights',theme:'warm',view:'web',scene:'evening'};
-const remembered={main:80,accent:55};
+const remembered={[ledId]:80};
 const domain=type=>Object.keys(devices).filter(id=>id.startsWith(type+'.'));
 const lights=domain('light'), acs=domain('climate'), covers=domain('cover');
 for(const [id,d] of Object.entries(devices)){
-  state[id]=d.target_temp?{on:false,target:d.target_temp,sleep:false}:d.initial??d.sim_initial??false;
+  state[id]=lights.includes(id)?0:d.target_temp?{on:false,target:d.target_temp,sleep:false}:d.initial??d.sim_initial??false;
 }
 function estimate(){
   return Object.entries(devices).reduce((sum,[id,d])=>{
@@ -2780,21 +2914,55 @@ function local(room=current()){
   }
   return out;
 }
-function assign(id,value){
+function assign(id,value,flashing=false){
   if(!Object.hasOwn(state,id))return;
-  if(id===modeId){if(Object.hasOwn(modes,value))state[id]=value;return}
-  if(id===securityId){if(Object.hasOwn(security,value))state[id]=value;return}
+  if(id===modeId){
+    if(Object.hasOwn(modes,value)){
+      state[id]=value;
+      if(value!=='night'){
+        pathLights.clear();cancelEvent('path');
+        if(events.delete('walk'))state[pathMotion]=false;
+      }
+    }
+    return;
+  }
+  if(id===securityId){
+    if(Object.hasOwn(security,value)){
+      state[id]=value;
+      if(value!=='triggered'){
+        cancelEvent('alarm');
+        cancelEvent('flash');
+        flashingLights.clear();
+        if(!hazards().length)state[sirenId]=false;
+      }
+    }
+    return;
+  }
+  if(id===sirenId)return;
+  if(id==='ledColor'){
+    if(Array.isArray(value)&&value.length===3&&value.every(Number.isFinite))
+      state[id]=value.map(n=>clamp(Math.round(n),0,255));
+    return;
+  }
+  if(id===thresholdId||id===luxId){
+    if(id===luxId&&value===null)state[id]=null;
+    else if(Number.isFinite(value))state[id]=id===luxId?clamp(value,0,1000):clamp(Math.round(value/5)*5,0,200);
+    return;
+  }
   if(acs.includes(id)){
     const old=state[id],v=typeof value==='object'&&value?value:{on:value};
     state[id]={on:v.on===undefined?old.on:!!v.on,
       target:Number.isFinite(v.target)?clamp(Math.round(v.target),16,30):old.target,
       sleep:v.sleep??(v.target!==undefined||v.on===false?false:old.sleep)};
-  }else if(id===living.bindings.main||id===living.bindings.accent||id===living.bindings.curtain){
-    const key=id===living.bindings.main?'main':id===living.bindings.accent?'accent':'curtain';
-    if(typeof value==='boolean')value=value?(remembered[key]||100):0;
+  }else if(lights.includes(id)||id===ledId||id===living.bindings.curtain){
+    if(typeof value==='boolean')value=value?(remembered[id]||100):0;
     if(!Number.isFinite(value))return;
+    // A newer command supersedes pending changes to this lamp only.
+    if(pathLights.delete(id)&&!pathLights.size)cancelEvent('path');
+    if(!flashing&&flashingLights.delete(id)&&!flashingLights.size)cancelEvent('flash');
     state[id]=clamp(Math.round(value),0,100);
-    if(state[id]&&key!=='curtain')remembered[key]=state[id];
+    if(id===ledId)ledRate=0;
+    if(state[id]&&id!==living.bindings.curtain)remembered[id]=state[id];
   }else if(id.startsWith('sensor.')){
     if(Number.isFinite(value))state[id]=value;
   }else state[id]=!!value;
@@ -2810,19 +2978,26 @@ function livingScene(name){
   applyLocal(living,presets[name]);
   ui.scene=name;
 }
+function startEvening(){
+  livingScene('evening');
+  applyLocal(master,{main:true,night:true,curtain:true});
+  applyLocal(kitchen,{main:true});
+  applyLocal(kids,{main:70});
+  applyLocal(hallway,{main:60});
+  applyLocal(bathroom,{main:70});
+}
 const bulk=(ids,value)=>ids.forEach(id=>assign(id,value));
 function homeScene(name){
   const movie=features.movie,bed=features.bedtime;
+  if(name!=='movie')assign(securityId,{home:'disarmed',away:'armed_away',sleep:'armed_night'}[name]);
   if(name==='home'){
-    state[modeId]='home';
-    state[securityId]='disarmed';
-    if(!hazards().length)state[sirenId]=false;
+    assign(modeId,'home');
     return;
   }
   ui.scene=null;
   if(name==='movie'){
     bulk(movie.lights_off,false);
-    bulk(movie.lights_on,true);
+    bulk(movie.lights_on,24);
     bulk(movie.curtains,false);
     assign(movie.tv,true);
     return;
@@ -2831,28 +3006,103 @@ function homeScene(name){
   bulk(covers,false);
   bulk(acs,false);
   if(name==='away'){
-    state[modeId]='away';
-    state[securityId]='armed_away';
+    assign(modeId,'away');
     bulk(features.leave_home.turn_off,false);
     state[lockId]=true;
   }else{
-    state[modeId]='night';
-    state[securityId]='armed_night';
+    assign(modeId,'night');
+    if(events.delete('walk'))state[pathMotion]=false;
     assign(bed.tv,false);
     bulk(bed.acs_sleep,{on:true,sleep:true,target:26});
   }
 }
+// Queue simulation events independently of animation frames. A time jump
+// advances all pending waits in order, including events created by callbacks.
+const events=new Map();
+const pathLights=new Set(),flashingLights=new Set();
+let ledRate=0,offsetMs=0,atEvent=null,quietMotion=false;
+const simNow=()=>atEvent??Date.now()+offsetMs;
+function later(key,ms,label,run){
+  events.set(key,{due:simNow()+ms,label,run});
+}
+function cancelEvent(key){events.delete(key)}
+function nextEvent(){
+  return [...events].sort((a,b)=>a[1].due-b[1].due)[0];
+}
+function advance(ms=0){
+  offsetMs+=ms;
+  const until=simNow();
+  while(events.size){
+    const [key,event]=nextEvent();
+    if(event.due>until)break;
+    events.delete(key);
+    atEvent=event.due;
+    try{event.run()}finally{atEvent=null}
+  }
+}
+const pathSeconds=features.night_path.off_after.split(':').reduce((sum,n)=>60*sum+Number(n),0);
+const dark=()=>state[luxId]===null||state[luxId]<state[thresholdId];
+function autoLed(date=new Date()){
+  if(!state[autoId]||!state[presenceId]||!dark()||state[ledId])return;
+  // The rental automation uses local wall time, independent of apartment scenes.
+  const minutes=date.getHours()*60+date.getMinutes(),night=minutes>=1350||minutes<360;
+  state.ledColor=night?[255,120,30]:[255,200,140];
+  assign(ledId,night?10:80);
+  ledRate=state[ledId]/100/(night?2000:1000);
+}
+function intrusion(){
+  assign(securityId,'triggered');
+  state[sirenId]=true;
+  ui.scene=null;
+  later('alarm',600000,'Trở lại an ninh Đi vắng',()=>assign(securityId,'armed_away'));
+  for(const id of flashLights)flashingLights.add(id);
+  function flash(i){
+    if(i===6||quietMotion){bulk(flashingLights,100);return}
+    for(const id of flashingLights)assign(id,state[id]?0:100,true);
+    later('flash',700,'Nháy đèn',()=>flash(i+1));
+  }
+  flash(0);
+}
 function patchEntities(patch){
+  const opened=state[contactId],moving=state[pathMotion],occupied=state[presenceId],low=state[luxId]!==null&&dark();
   const smokeBefore=state[smokeId],gasBefore=state[gasId];
+  if(Object.hasOwn(patch,luxId))cancelEvent('dusk');
+  if(Object.hasOwn(patch,pathMotion))cancelEvent('walk');
+  if(Object.hasOwn(patch,contactId))cancelEvent('door');
   for(const [id,value] of Object.entries(patch)){
     if(Object.values(living.bindings).includes(id)&&state[id]!==value)ui.scene=null;
     assign(id,value);
+  }
+  if(!opened&&state[contactId]&&state[securityId]==='armed_away')intrusion();
+  if(moving!==state[pathMotion]){
+    cancelEvent('path');
+    if(state[pathMotion]&&state[modeId]==='night'){
+      bulk(features.night_path.lights,35);
+      for(const id of features.night_path.lights)pathLights.add(id);
+    }else if(!state[pathMotion]&&pathLights.size){
+      later('path',pathSeconds*1000,'Tắt đèn lối đi',()=>bulk(pathLights,false));
+    }
+  }
+  if(occupied!==state[presenceId]){
+    cancelEvent('empty');
+    if(state[presenceId])autoLed();
+    else later('empty',180000,'Kiểm tra phòng vắng',()=>{
+      if(!state[autoId])return;
+      const from=state[ledId];
+      assign(ledId,false);
+      ledRate=from/100/3000;
+    });
+  }
+  if(Object.hasOwn(patch,luxId)){
+    if(!dark()||state[luxId]===null)cancelEvent('dark');
+    // A new crossing starts a fresh one-minute wait.
+    else if(!low)later('dark',60000,'Kiểm tra trời tối',()=>autoLed());
   }
   if((!smokeBefore&&state[smokeId])||(!gasBefore&&state[gasId])){
     state[sirenId]=true;
     state[lockId]=false;
     if(!smokeBefore&&state[smokeId]){
-      bulk(lights,true);
+      bulk(lights,100);
       bulk(acs,false);
       ui.scene=null;
     }
@@ -2860,8 +3110,40 @@ function patchEntities(patch){
     state[sirenId]=false;
   }
 }
+function simulate(name){
+  if(name==='door'){
+    if(state[securityId]!=='armed_away')return 'Chọn Đi vắng để bật an ninh trước khi thử';
+    if(state[contactId])return 'Cửa chính đang mở';
+    patchEntities({[outdoorId]:34,[contactId]:true});
+    later('door',4000,'Đóng cửa',()=>patchEntities({[contactId]:false}));
+    return '14:00 · Cửa bị mở 4 giây · Báo động 10 phút hoặc đến khi tắt';
+  }
+  if(name==='walk'){
+    if(state[modeId]!=='night')return 'Chọn Đi ngủ để bật chế độ Ban đêm trước khi thử';
+    patchEntities({[pathMotion]:true});
+    later('walk',4000,'Hết chuyển động',()=>patchEntities({[pathMotion]:false}));
+    return '02:00 · Đi lại 4 giây · Mô phỏng '+pathSeconds+' giây chờ tắt';
+  }
+  if(name==='enter'){
+    const wasOn=state[ledId];
+    patchEntities({[luxId]:8,[presenceId]:true});
+    return !state[autoId]?'Đèn tự động đang tắt':!dark()?'8 lx chưa thấp hơn ngưỡng':
+      wasOn?'Giữ nguyên đèn đang bật':state[ledId]?'Đã bật LED '+state[ledId]+'%':'Đang có người trong phòng';
+  }
+  if(name==='dusk'){
+    patchEntities({[ledId]:false,[luxId]:250,[presenceId]:true});
+    later('dusk',2000,'Giảm còn 15 lx',()=>patchEntities({[luxId]:15}));
+    return '250 → 15 lx · Chờ 1 phút nếu dưới ngưỡng';
+  }
+  if(name==='leave'){
+    cancelEvent('dusk');
+    patchEntities({[presenceId]:false});
+    return 'Vắng 3 phút sẽ tắt nếu bật tự động';
+  }
+}
 function getState(){
-  return JSON.parse(JSON.stringify({...state,[powerId]:estimate(),...ui}));
+  return JSON.parse(JSON.stringify({...state,[powerId]:estimate(),...ui,
+    'image.front_door_camera':state[securityId]==='triggered'?'person_detected':'hallway_empty'}));
 }
 // Convert the active room to animation targets, leaving device values intact.
 function levels(){
@@ -2876,8 +3158,9 @@ function levels(){
   }
   const out={};
   for(const [k,v] of Object.entries(local())){
-    out[k]=current()===living&&['main','accent','curtain'].includes(k)?v/100:+v;
+    out[k]=current().lamps.includes(k)||(current()===living&&k==='curtain')?v/100:+v;
   }
+  if(current()===rental)state.ledColor.forEach((n,i)=>out['rgb'+i]=n/255);
   return out;
 }
 
@@ -3342,9 +3625,10 @@ function studio(T,scene,maps){
     const frame=group(wall,center,0,0);
     box(frame,color,0,sill/2,-.071,w,sill,.14,0,false);
     box(frame,color,0,(top+h)/2,-.071,w,h-top,.14,0,false);
-    surface(frame,basic(maps.sky),0,(sill+top)/2,-.06,w,top-sill);
+    const sky=surface(frame,basic(maps.sky),0,(sill+top)/2,-.06,w,top-sill);
     for(const x of [-w/2,0,w/2])box(frame,charcoal,x,(sill+top)/2,0,.045,top-sill,.105);
     for(const y of [top,sill])box(frame,walnut,0,y,.034,w+.13,.068,.193,.012);
+    return level=>sky.material.color.setRGB(.095+.905*level,.14+.86*level,.34+.66*level);
   }
   function tube(parent,mat,r,...points){
     const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
@@ -3373,6 +3657,8 @@ function studio(T,scene,maps){
     fill.position.set(-3,5,4);
     scene.add(sky,key,key.target,fill);
     return (ambient,bounce,intensity)=>{
+      const day=clamp((ambient-.27)*1.6,0,1);
+      sky.color.setHex(0x9dbfff).lerp(new T.Color(0xe1e5ff),day);
       sky.intensity=ambient;fill.intensity=bounce;key.intensity=intensity;
     };
   }
@@ -3422,10 +3708,10 @@ function airflow(T,scene,unit) {
 
 
 // Fit the silhouette in camera space. The two cut sides have no high corners.
-function projection(T,{w,d,h,yaw,pitch,anchors,center=[0,0],full=false}){
+function projection(T,{w,d,h,yaw,pitch,anchors,center=[0,0],full=false,hull}){
   const camera=new T.OrthographicCamera(-5,5,5,-5,.1,65);
-  const corners=[];
-  for(const x of [-w/2,w/2])for(const z of [-d/2,d/2]){
+  const corners=hull?hull.map(point=>new T.Vector3(...point)):[];
+  if(!hull)for(const x of [-w/2,w/2])for(const z of [-d/2,d/2]){
     corners.push(new T.Vector3(x,-.27,z));
     if(full||x>0||z<0)corners.push(new T.Vector3(x,h,z));
   }
@@ -3476,6 +3762,22 @@ function pinPositions(positions,w,h,reserved){
   }
   return results;
 }
+function disposeScene(scene,maps){
+  const shared=new Set(Object.values(maps)),owned=new Set();
+  scene.traverse(obj=>{
+    // Three reuses a single quad for every Sprite.
+    if(obj.isMesh)owned.add(obj.geometry);
+    if(obj.shadow)owned.add(obj.shadow);
+    if(!obj.material)return;
+    for(const mat of [obj.material].flat()){
+      owned.add(mat);
+      for(const value of Object.values(mat))
+        if(value?.isTexture&&!shared.has(value))owned.add(value);
+    }
+  });
+  for(const resource of owned)resource.dispose();
+  scene.clear();
+}
 function createRenderer(canvas){
   const T=THREE;
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
@@ -3490,17 +3792,23 @@ function createRenderer(canvas){
   Object.assign(maps,finishes(maps));
   // A bounded cache of four scenes reuses texture resources and compiled shaders.
   const cache=new Map();
-  let active,width,height,dpr,frames=0,layout='';
+  let active,placedPins,width,height,dpr,frames=0,layout='';
   function draw(v,turn,tilt,time,reduced){
     const w=canvas.clientWidth,h=canvas.clientHeight,room=current();
     if(!w||!h)return;
     if(!cache.has(room.id)){
+      if(cache.size>=4){
+        const [id,old]=cache.entries().next().value;
+        cache.delete(id);
+        disposeScene(old.scene,maps);
+      }
       const scene=new T.Scene();
       const rig=room.build(T,scene,maps,room.points);
       cache.set(room.id,{scene,...rig});
     }
     const rig=cache.get(room.id);
     if(rig!==active){
+      cache.delete(room.id);cache.set(room.id,rig);
       active=rig;
       renderer.shadowMap.needsUpdate=true;
       layout='';
@@ -3515,7 +3823,8 @@ function createRenderer(canvas){
     }
     const sideways=document.body.classList.contains('sideways');
     const key=[w,h,turn,tilt,web,sideways].join('/');
-    if(layout!==key){
+    if(layout!==key||placedPins!==pins){
+      placedPins=pins;
       const reserved=[];
       const rect=canvas.getBoundingClientRect();
       for(const el of [$('#theme'),$('#test')]){
@@ -3544,7 +3853,13 @@ function createRenderer(canvas){
     const {calls,triangles}=renderer.info.render;
     return {webgl:true,frames,calls,triangles,width,height,dpr,built:[...cache.keys()]};
   }
-  return {draw,info,pick};
+  function dispose(){
+    for(const rig of cache.values())disposeScene(rig.scene,maps);
+    cache.clear();
+    for(const map of Object.values(maps))if(map.isTexture)map.dispose();
+    renderer.dispose();
+  }
+  return {draw,info,pick,dispose};
 }
 
 // Fit the two high rear walls and the front edge, independent of screen aspect ratio.
@@ -3812,7 +4127,8 @@ function livingRig(T,scene,maps,devices){
     // A little cool ambient fill keeps silhouettes legible after master off.
     const {main,accent,curtain,tv,ac}=v;
     key.intensity=11.8*main;
-    sky.intensity=.32+.52*main+.24*curtain+.16*accent+.13*tv;
+    sky.color.setHex(0xa3bdff).lerp(new T.Color(0xe2e4ff),Math.max(main,accent,curtain));
+    sky.intensity=.28+.57*main+.24*curtain+.16*accent+.13*tv;
     bounce.intensity=.1+.88*main+.23*accent;
     led.intensity=2.6*accent;
     screen.intensity=5.6*tv;
@@ -3850,7 +4166,7 @@ function masterRig(T,scene,maps,p){
   const cloth=color=>standard(color,{map:maps.upholstery,roughness:.98});
   kit.plinth(6.8,4.1,maps.boards);
   const north=group(g,0,0,-2.05),east=group(g,3.4,0,0,-Math.PI/2);
-  glazing(north,6.8,H,p.curtain.w,.66,2.52,0,'#d3beaa');
+  const windowLight=glazing(north,6.8,H,p.curtain.w,.66,2.52,0,'#d3beaa');
   molding(north,6.8,H);
   box(east,'#879795',0,H/2,-.072,4.1,H,.14,0,false);
   molding(east,4.1,H);
@@ -3982,7 +4298,8 @@ function masterRig(T,scene,maps,p){
     ceiling(v.main);silk.emissiveIntensity=v.night*2.35;halo.opacity=v.night*.66;
     status.emissiveIntensity=v.ac*2.1;
     breeze(v.ac*clamp(v.temperature-v.target,0,1),time,reduced);
-    light(.41+.47*v.main+.21*v.curtain+.11*v.night,.16+.74*v.main+.17*v.curtain,10.8*v.main);
+    windowLight(Math.max(v.main,v.night,v.curtain));
+    light(.29+.59*v.main+.21*v.curtain+.11*v.night,.085+.815*v.main+.17*v.curtain,10.8*v.main);
     bedside.intensity=v.night*2.59;sunset.intensity=v.curtain*4.14;
   }};
 }
@@ -4003,7 +4320,7 @@ function kitchenRig(T,scene,maps,p){
   // Rotate the entire plan by π. The south counter now runs along the back.
   const south=group(g,0,0,-1.85),west=group(g,1.8,0,0,-Math.PI/2);
   box(south,'#dfc8af',0,H/2,-.072,3.6,H,.14,0,false);
-  kit.glazing(west,3.7,H,1.4,1.13,2.31,.15,'#d7bca1');
+  const windowLight=kit.glazing(west,3.7,H,1.4,1.13,2.31,.15,'#d7bca1');
   kit.molding(south,3.6,H);kit.molding(west,3.7,H);
   // Glossy staggered backsplash, oak reveals and recessed brass pulls.
   const glazes=['#9db3a4','#aac3b4','#aabeb3'].map(color=>standard(color,{roughness:.33}));
@@ -4136,8 +4453,9 @@ function kitchenRig(T,scene,maps,p){
     gas:[1.021,.323,-1.17],smoke:[0,2.783,-p.smoke.z]
   }}),update(v){
     ceiling(v.main);kettle(v.kettle);rice(v.rice);
-    light(.526+.438*v.main,.236+.492*v.main,7.96*v.main);
-    sunset.intensity=2.07;
+    light(.29+.674*v.main,.09+.638*v.main,7.96*v.main);
+    windowLight(v.main);beam.material.opacity=.135*v.main;
+    sunset.intensity=.12+1.95*v.main;
     smoke.emissiveIntensity=3*v.smoke;gas.emissiveIntensity=3*v.gas;
     alert.intensity=2.7*Math.max(v.gas,v.smoke);
   }};
@@ -4145,22 +4463,488 @@ function kitchenRig(T,scene,maps,p){
 
 const kids=roomData('kids_room','phong-be',{
   main:'light.kids_room_light',ac:'climate.kids_room_ac',temperature:'sensor.kids_room_temperature'
-},{icon:'kids',anchor:[4.32,.82,2.15]});
+},{icon:'kids',anchor:[4.32,.82,2.15],build:kidsRig,lamps:['main'],groups:['lights','ac'],markers:['main','ac']});
+
+function kidsRig(T,scene,maps,p){
+  // Rotate the plan: (x,z) -> (z,-x). South window on the right, north wall cut at the bed.
+  const k=studio(T,scene,maps);
+  const {fixed:g,box,group,cyl,ball,shadow,oak,walnut,brass,linen,charcoal,standard}=k;
+  const H=2.78,mint='#70b7af',ocean='#396372',melon='#de7051',honey='#f1bd57',cream='#fff2d5';
+  const cloth=color=>standard(color,{map:maps.upholstery});
+  k.plinth(4.9,3.4,maps.boards);
+  const east=group(g,0,0,-1.7),south=group(g,2.45,0,0,-Math.PI/2);
+  box(east,'#9bc4c0',0,H/2,-.07,4.9,H,.14,0,false);
+  const sky=k.glazing(south,3.4,H,1.6,.84,2.33,0,'#f1d7b3');
+  k.molding(east,4.9,H);k.molding(south,3.4,H);
+  // Layered hill mural, a balloon and cotton clouds in low relief.
+  for(const [x,r,color] of [[-1.24,1.19,'#598f8d'],[.24,.94,'#7aa898'],[1.48,.81,'#447677']]){
+    const hill=ball(east,color,x,.27,.025,r*2,r*1.56,.05);
+    const pos=hill.geometry.attributes.position;
+    for(let i=0;i<pos.count;i++)pos.setY(i,Math.max(-.26,pos.getY(i)));
+  }
+  for(const [x,y,s] of [[-1.58,1.99,.93],[-.47,2.29,.58],[1.69,1.98,.82]]){
+    const cloud=group(east,x,y,.08);cloud.scale.setScalar(s);
+    for(const i of [-1,0,1])ball(cloud,cream,i*.209,i?0:.073,0,.365,i?.216:.381,.08);
+  }
+  const balloon=group(east,.77,1.99,.08);
+  ball(balloon,melon,0,0,0,.68,.745,.117);
+  ball(balloon,honey,0,-.002,.021,.318,.735,.116);
+  for(const s of [-1,1])cyl(balloon,walnut,s*.103,-.398,0,.009,.009,.279,8).rotation.z=-s*.41;
+  box(balloon,oak,0,-.568,0,.193,.138,.088,.02);
+  box(south,walnut,0,2.41,.12,2.09,.084,.21,.015);
+  for(const s of [-1,1])for(let i=0;i<5;i++)
+    box(south,i%2?'#f6d081':honey,s*(.715+i*.068),1.584,.128+i%2*.055,.088,1.564,.081,.033);
+
+  const bed=group(g,-1.2,0,-1.05,Math.PI/2);
+  shadow(-1.2,-1.05,3.28,1.99);
+  for(const x of [-.47,.47])for(const z of [-.91,.91])cyl(bed,oak,x,.142,z,.053,.063,.28);
+  box(bed,oak,0,.263,0,1.108,.173,2.104,.055);
+  box(bed,mint,0,.59,-.99,1.116,.883,.136,.067);
+  box(bed,cloth(cream),0,.424,0,1.04,.224,1.98,.102);
+  box(bed,cloth('#f6b77d'),0,.552,.336,1.078,.193,1.392,.091);
+  box(bed,cloth(cream),0,.631,-.289,1.066,.113,.221,.054);
+  box(bed,cloth(mint),0,.651,.717,1.091,.065,.36,.03);
+  for(const z of [.607,.639,.797,.829])box(bed,linen,0,.685,z,1.036,.005,.013);
+  box(bed,cloth(cream),0,.671,-.643,.821,.368,.301,.145).rotation.x=-.43;
+  // Sleepy bear tucked into the pillow.
+  const bear=group(bed,.18,.814,-.398,-.35);
+  ball(bear,'#b17c54',0,0,0,.331,.322,.24);
+  for(const s of [-1,1]){
+    ball(bear,oak,s*.124,.115,0,.118,.118,.092);
+    ball(bear,charcoal,s*.062,.016,.11,.025,.026,.024);
+  }
+  ball(bear,linen,0,-.048,.112,.137,.099,.053);
+  ball(bear,walnut,0,-.026,.138,.041,.028,.025);
+
+  const rug=group(g,.55,0,.1);
+  cyl(rug,honey,0,.019,0,.85,.85,.032,72,false);
+  for(const r of [.59,.741,.796])k.mesh(rug,new T.TorusGeometry(r,.009,6,64),cream,0,.036,0,false).rotation.x=Math.PI/2;
+  for(let i=0;i<24;i++){
+    const ray=group(rug,0,0,0,i*Math.PI/12);
+    box(ray,cream,0,.037,.667,.022,.005,.081,0,false);
+  }
+  for(const [x,z,n] of [[-.24,.11,2],[.025,.174,1],[.199,-.18,3],[-.071,-.187,1]]){
+    shadow(.55+x,.1+z,.47,.37,.042,.61);
+    for(let i=0;i<n;i++)box(rug,[ocean,mint,melon,cream][(i+n)%4],x,.114+.15*i,z,.153,.15,.153,.016).rotation.y=n*.38+i*.25;
+  }
+  ball(rug,melon,-.376,.151,-.199,.224,.224,.224);
+  const chest=group(g,1.943,0,-1.19,-.16);
+  shadow(1.94,-1.19,1.39,1);
+  box(chest,melon,0,.206,0,.713,.39,.473,.052);
+  box(chest,honey,0,.427,0,.746,.071,.501,.031);
+  box(chest,walnut,0,.33,.234,.211,.047,.016,.008);
+  for(const s of [-1,1])box(chest,linen,s*.252,.207,.239,.036,.36,.013);
+  // Reading nook, spindle legs, open sketchbook and pencil cup.
+  const desk=group(g,1.35,0,1.34,Math.PI);
+  shadow(1.35,1.28,2.03,1.27);
+  box(desk,oak,0,.704,0,1.213,.091,.566,.032);
+  for(const x of [-.52,.52])for(const z of [-.201,.201])cyl(desk,walnut,x,.33,z,.035,.021,.66);
+  for(const s of [-1,1]){
+    box(desk,cream,s*.105,.769,.054,.21,.036,.28,.012).rotation.z=s*.086;
+    for(let j=0;j<3;j++)box(desk,s<0?mint:melon,s*.103,.792,.053+j*.041,.1,.007,.009);
+  }
+  cyl(desk,ocean,-.418,.831,-.104,.073,.064,.164);
+  for(let i=-2;i<=2;i++)cyl(desk,[honey,mint,melon,cream,oak][i+2],-.417+i*.023,.94,-.1,.009,.009,.211,8).rotation.z=-i*.119;
+  for(let i=0;i<3;i++)box(desk,[mint,cream,melon][i],.413,.78+i*.054,0,.248,.053,.32,.011).rotation.y=i*.107;
+  const chair=group(g,1.35,0,.786,-.2);
+  shadow(1.35,.786,.94,1,.039);
+  for(const x of [-.164,.164])for(const z of [-.153,.153])cyl(chair,oak,x,.21,z,.024,.018,.422);
+  box(chair,mint,0,.436,0,.448,.075,.426,.035);
+  for(const x of [-.174,.174])cyl(chair,oak,x,.616,-.178,.021,.024,.365);
+  box(chair,mint,0,.775,-.19,.467,.201,.067,.033);
+
+  const unit=group(g,p.ac.z+.163,2.391,-p.ac.x,Math.PI/2);
+  box(unit,cream,0,0,0,1.15,.38,.29,.064,false);
+  box(unit,charcoal,0,-.075,-.144,1.018,.077,.024,.011,false);
+  box(unit,'#b3c6c7',0,-.114,-.164,.99,.024,.061,.01,false);
+  const led=k.lightMat(ocean,'#8ffbff');
+  box(unit,led,.381,.056,-.15,.119,.032,.013,.006,false);
+  const breeze=airflow(T,group(scene,0,.16,0),{x:-2.24,z:-p.ac.x});
+  const lamp=k.pendant(p.main.z,2.114,-p.main.x,H,.279);
+  const light=k.illumination(.05,1.94,0,5.9),sun=k.pool(0xffb977,1.99,1.54,.05,3.7);
+  k.batch();
+  return {...projection(T,{w:5.2,d:3.72,h:2.86,yaw:.554,pitch:.493,anchors:{
+    main:[.05,2.73,0],ac:[-2.277,2.966,.32]
+  }}),update(v,time,reduced){
+    lamp(v.main);sky(v.main);led.emissiveIntensity=v.ac*2.2;
+    breeze(v.ac*clamp(v.temperature-v.target,0,1),time,reduced);
+    light(.316+.693*v.main,.11+.79*v.main,8.7*v.main);
+    sun.intensity=.16+2.36*v.main;
+  }};
+}
 
 const bathroom=roomData('bathroom','nha-tam',{
   main:'light.bathroom_light',heater:'switch.bathroom_water_heater'
-},{icon:'bath',anchor:[.9,.67,2.85]});
+},{icon:'bath',anchor:[.9,.67,2.85],build:bathRig,groups:['lights','heat'],lamps:['main'],
+  plugs:['heater'],markers:['main','heater']});
+
+function bathRig(T,scene,maps,p){
+  // Turn south to the back. Preserve a narrow return of the cut east wall for the tank.
+  const k=studio(T,scene,maps);
+  const {fixed:g,group,box,cyl,ball,shadow,standard,oak,walnut,brass,linen,charcoal,tube}=k;
+  const H=2.74,sea='#578d92',deep='#315865',towel='#83b7bc',white=standard('#faf7ed',{roughness:.24});
+  const metal=standard('#a5bebf',{metalness:.26,roughness:.32});
+  const glass=standard('#95cfda',{roughness:.1,transparent:true,opacity:.21,depthWrite:false});
+  k.plinth(3.4,3.7,maps.small);
+  const back=group(g,0,0,-1.85),side=group(g,1.7,0,0,-Math.PI/2);
+  const sky=k.glazing(back,3.4,H,.7,1.34,2.3,0,'#dfe4dc');
+  box(side,'#d9d6c8',0,H/2,-.071,3.7,H,.14,0,false);
+  k.molding(back,3.4,H);k.molding(side,3.7,H);
+  // Glazed vertical tiles in the wet zone and a matching lower band behind the sink.
+  const glaze=['#719fa2','#83b2af','#69989d','#8bb4b3'].map(color=>standard(color,{roughness:.31}));
+  for(const [wall,start,n,rows] of [[back,-1.625,8,9],[side,-1.775,24,4]])
+    for(let i=0;i<n;i++)for(let j=0;j<rows;j++)
+      box(wall,glaze[(i*7+j*j+Math.floor(i/3))%4],start+i*.15,.157+j*.289,.016,.145,.282,.028,.005,false);
+  box(side,brass,0,1.18,.031,3.68,.024,.032);
+  // Rimmed shower tray, linear drain, brass pivot hardware and rain shower.
+  box(g,white,-1.122,.038,-1.248,1.12,.071,1.158,.028);
+  box(g,'#afd0d1',-1.122,.076,-1.248,1.034,.012,1.078);
+  for(let j=0;j<4;j++)box(g,deep,-1.12,.084,-1.616+j*.017,.44,.006,.008);
+  for(const [x,z,a,w] of [[-1.12,-.674,0,1.093],[-.572,-1.246,-Math.PI/2,1.146]]){
+    const pane=group(g,x,0,z,a);
+    box(pane,glass,0,1.001,0,w,1.864,.013,0,false);
+    for(const y of [.098,1.936])box(pane,brass,0,y,0,w,.026,.024,.005,false);
+    for(const s of [-1,1])box(pane,metal,s*w/2,1.005,0,.016,1.861,.022,0,false);
+    for(const i of [-1,1])box(pane,glass,i*.061,1.14,.011,.054,.913,.006,0,false).rotation.z=-.32;
+    if(!a)box(pane,brass,.398,.99,.034,.028,.333,.044,.012);
+  }
+  tube(back,brass,.021,[-.879,.916,.12],[-.879,1.796,.12],[-.879,1.923,.231],[-.768,1.896,.913]);
+  cyl(back,brass,-.768,1.859,.915,.146,.15,.046,36);
+  box(back,deep,-.88,.918,.103,.314,.069,.132,.026);
+  tube(back,metal,.012,[-.99,.907,.151],[-.934,.469,.129],[-.715,.59,.137],[-.703,1.292,.127]);
+  // The amber pilot and its spill indicate power only.
+  box(g,sea,-1.713,2.298,-1.302,.078,.822,1.101,.019,false);
+  box(g,charcoal,-1.714,2.717,-1.302,.119,.063,1.146,.012,false);
+  const tank=group(g,-1.415,2.356,-p.heater.z);
+  box(tank,white,0,0,0,.475,.484,.822,.121);
+  box(tank,deep,0,.002,.397,.308,.151,.046,.023);
+  const pilot=k.lightMat('#403534','#ff8224');
+  box(tank,pilot,0,.004,.424,.183,.046,.014,.007);
+  for(const s of [-1,1])tube(tank,s>0?'#be633c':deep,.016,[s*.083,-.2,.19],[s*.083,-.365,.19],[-.263,-.412,.19]);
+  const glow=k.bloom(-1.425,2.36,-.592,'#ffa13d',1.07);
+  const amber=k.pool(0xff8829,-1.376,2.245,-.454,1.59);
+
+  const wc=group(side,-1.263,0,.066);
+  shadow(1.29,-1.25,1.374,.954);
+  box(wc,white,0,.519,.132,.472,.682,.227,.083);
+  box(wc,white,0,.866,.132,.481,.058,.239,.026);
+  cyl(wc,metal,0,.898,.142,.046,.046,.013);
+  cyl(wc,white,0,.204,.414,.202,.148,.403,40).scale.z=1.32;
+  ball(wc,white,0,.342,.427,.468,.235,.599);
+  ball(wc,metal,0,.45,.45,.42,.051,.531);
+  ball(wc,white,0,.477,.45,.452,.061,.565);
+  const vanity=group(side,.54,0,.048);
+  shadow(1.37,.54,1.33,2);
+  box(vanity,walnut,0,.486,.267,1.115,.617,.51,.035);
+  for(let i=-8;i<=8;i++)box(vanity,oak,i*.063,.49,.528,.055,.57,.043,.014);
+  box(vanity,brass,0,.693,.562,.318,.023,.026,.009);
+  box(vanity,white,0,.819,.286,1.161,.078,.584,.028);
+  cyl(vanity,white,0,.948,.324,.24,.192,.178,48).scale.z=.84;
+  cyl(vanity,'#b4c9c6',0,1.038,.324,.201,.192,.013,48).scale.z=.84;
+  cyl(vanity,metal,0,1.046,.324,.033,.033,.006);
+  tube(vanity,brass,.017,[0,.854,.072],[0,1.179,.072],[0,1.209,.209],[0,1.151,.254]);
+  k.vase(vanity,-.406,.861,.179,.765,sea);k.vase(vanity,.416,.861,.176,.656,linen);
+  // Round brass mirror with a hand-painted reflection and a folded towel.
+  cyl(vanity,brass,0,1.773,.031,.509,.509,.054,64).rotation.x=Math.PI/2;
+  const reflection=maps.paint(256,256,(c,w,h)=>{
+    c.fillStyle=maps.gradient(c,h,['#789597','#d6eff1','#9eb4b4','#587682']);c.fillRect(0,0,w,h);
+    c.fillStyle='#ffffff62';c.transform(1,0,-.5,1,0,0);c.fillRect(124,0,39,h);c.fillRect(174,0,11,h);
+  });
+  k.mesh(vanity,new T.CircleGeometry(.476,64),standard('#fff',{map:reflection,roughness:.22}),0,1.773,.062);
+  box(side,brass,1.46,1.401,.12,.519,.029,.041);
+  box(side,towel,1.46,1.147,.148,.396,.551,.072,.033);
+  for(const y of [.953,.992])box(side,linen,1.46,y,.185,.371,.018,.009);
+  // The washer turns towards the cut for a clear view of its drum.
+  const washer=group(g,-1.263,0,1.344,.223);
+  shadow(-1.26,1.344,1.267,1.407);
+  box(washer,white,0,.453,0,.671,.879,.64,.047);
+  box(washer,deep,0,.775,.324,.613,.119,.021,.008);
+  box(washer,towel,.168,.781,.341,.123,.041,.009);
+  for(const [m,r,y,z] of [[metal,.048,.774,.351],[metal,.232,.398,.324],[charcoal,.201,.398,.346],[deep,.159,.398,.365]])
+    cyl(washer,m,y>.7?-.182:0,y,z,r,r,.039,48).rotation.x=Math.PI/2;
+  for(let i=0;i<2;i++)box(washer,i?towel:linen,0,.94+i*.09,.024,.487,.093,.324,.042);
+  box(g,sea,-.012,.022,.269,.962,.031,.581,.015,false);
+  for(let j=-7;j<=7;j++)box(g,towel,j*.06,.043,.269,.041,.012,.564,.006,false);
+  const lamp=k.pendant(0,2.227,-p.main.z,H,.239);
+  const light=k.illumination(0,2.063,-p.main.z,5.1);
+  const vanityLight=k.pool(0xffdfa8,1.21,1.938,.47,2.66);
+  k.batch();
+  return {...projection(T,{w:3.73,d:4.02,h:2.82,yaw:.692,pitch:.58,anchors:{
+    main:[0,2.83,0],heater:[-1.474,2.934,-.897]
+  }}),update(v){
+    lamp(v.main);sky(v.main);
+    light(.269+.53*v.main,.091+.496*v.main,6.45*v.main);
+    vanityLight.intensity=.544*v.main;
+    pilot.emissiveIntensity=4.2*v.heater;glow.opacity=.91*v.heater;amber.intensity=.41*v.heater;
+  }};
+}
 
 const hallway=roomData('hallway','hanh-lang',{
-  main:'light.hallway_light',motion:'binary_sensor.hallway_motion',
-  lock:lockId,contact:'binary_sensor.front_door_contact',siren:sirenId
-},{icon:'door',anchor:[-1.57,.83,2.06]});
+  main:'light.hallway_light',motion:pathMotion,lock:lockId,contact:contactId,siren:sirenId
+},{icon:'door',anchor:[-1.57,.83,2.06],build:hallRig,groups:['lights','entry','sensors'],
+  lamps:['main'],markers:['main','motion','lock','siren']});
+
+function hallRig(T,scene,maps){
+  const k=studio(T,scene,maps);
+  const {fixed:g,group,box,cyl,ball,flat,shadow,walnut,oak,brass,linen,charcoal,lightMat}=k;
+  // (X,Z) -> (Z-2.05,.1-X). The rectangles meet at just one point.
+  // Show only the little patch of living-room oak that connects their open ends.
+  const stone='#d4c7b2',jade='#49665e',terracotta='#b65335',H=2.66;
+  function slab(x,z,w,d,n,m){
+    box(g,charcoal,x,-.081,z,w,.16,d,.014,false);
+    box(g,oak,x,-.177,z,w-.017,.032,d-.017,.009,false);
+    box(g,'#302329',x,-.221,z,w-.053,.062,d-.053,.019,false);
+    if(!n){flat(g,maps.boards,x,.005,z,w,d);return}
+    for(let i=0;i<n;i++)for(let j=0;j<m;j++)
+      box(g,[stone,'#ded4be','#cdbfac'][(i+2*j)%3],x-w/2+(i+.5)*w/n,.004,z-d/2+(j+.5)*d/m,
+        w/n-.007,.014,d/m-.007,.003,false);
+  }
+  slab(-1.85,-.8,1.2,3.4,2,6);
+  slab(.6,1.7,3.7,1.6,6,3);
+  slab(-1.85,1.7,1.2,1.6);
+  box(g,brass,-1.85,.015,.9,1.2,.015,.035);
+  box(g,brass,-1.25,.015,1.7,.035,.015,1.6);
+  // Rear wall facing the bathroom with a recessed door. The other two
+  // thresholds are represented by cut jambs on the near edge and far end.
+  const arm=group(g,-1.25,0,-.8,-Math.PI/2);
+  function panel(wall,x,width,height,paint){
+    box(wall,paint,x,height/2,-.055,width,height,.11,.008,false);
+    box(wall,walnut,x,.076,.013,width,.128,.044);
+    box(wall,charcoal,x,height,-.053,width,.066,.15,.011,false);
+    box(wall,oak,x,height-.058,.019,width,.05,.042);
+  }
+  panel(arm,0,3.4,2.414,'#ceb8a2');
+  const inner=group(arm,0,0,.048);
+  box(inner,walnut,0,1.05,0,.911,2.092,.063);
+  box(inner,jade,0,1.024,.036,.79,2.001,.038,.013);
+  for(let i=-2;i<=2;i++)box(inner,'#64857a',i*.15,1.503,.061,.029,.883,.016,.007);
+  box(inner,brass,-.27,.924,.099,.158,.034,.054,.014);
+  for(const s of [-1,1]){
+    const x=s*1.074;
+    for(let i=-3;i<=3;i++)box(arm,oak,x+i*.142,.568,.037,.129,1.088,.039,.009);
+    box(arm,walnut,x,1.123,.037,1.049,.055,.078,.014);
+    const print=group(arm,x,1.727,.054);
+    box(print,walnut,0,0,0,.57,.717,.046,.012);
+    box(print,linen,0,0,.028,.515,.661,.019);
+    cyl(print,s<0?terracotta:jade,.052,.071,.044,.153,.153,.012,40).rotation.x=Math.PI/2;
+    ball(print,s<0?jade:terracotta,-.06,-.118,.059,.318,.177,.018);
+    box(g,charcoal,-2.445,.138,-.8+s*1.076,.085,.256,1.248,.012);
+    box(g,oak,-2.445,.278,-.8+s*1.076,.096,.034,1.248,.009);
+    box(g,walnut,-1.85+s*.51,.341,-2.474,.173,.672,.092,.015);
+  }
+  box(g,brass,-2.424,.021,-.8,.128,.019,.9);
+  box(g,brass,-1.85,.021,-2.443,.85,.019,.108);
+  k.plant(-2.152,-2.161,.631);shadow(-2.135,-2.135,.596,.64,.018);
+  // Long entry wall. The timber rhythm stops at the green siren panel.
+  const entry=group(g,.6,0,.9);
+  panel(entry,0,3.7,H,'#d6c0a7');
+  box(entry,walnut,-.935,1.293,.039,1.775,2.567,.058);
+  for(let i=0;i<19;i++)box(entry,oak,-1.755+i*.091,1.305,.083,.056,2.552,.042,.009);
+  const mirror=group(entry,-.889,1.557,.134);
+  cyl(mirror,brass,0,0,0,.487,.487,.058,56).rotation.x=Math.PI/2;
+  cyl(mirror,'#9eaeb0',0,0,.035,.448,.448,.019,56).rotation.x=Math.PI/2;
+  for(const i of [-.115,.044])box(mirror,'#cdd7cd',i,0,.047,.068,.716,.007).rotation.z=-.45;
+  box(entry,jade,.946,1.353,.033,1.754,2.46,.044);
+  for(let i=0;i<4;i++){
+    const x=.36+i*.347;
+    cyl(entry,brass,x,1.482,.112,.032,.032,.117).rotation.x=Math.PI/2;
+    if(i!==1)continue;
+    k.tube(entry,walnut,.016,[x-.128,1.151,.18],[x,1.482,.18],[x+.128,1.151,.18]);
+    box(entry,terracotta,x,.974,.168,.432,.441,.127,.052);
+    box(entry,linen,x,1.03,.233,.267,.051,.012);
+  }
+  const beacon=lightMat('#cc5940','#ff2711');
+  const siren=group(g,1.35,2.066,1.037);
+  box(siren,linen,0,0,0,.404,.336,.156,.058);
+  box(siren,beacon,0,.069,.066,.358,.143,.118,.042);
+  for(let i=-2;i<=2;i++)box(siren,charcoal,i*.052,-.073,.081,.023,.073,.019,.007);
+  const alarm=k.pool(0xff321d,1.28,2.081,1.32,2.149);
+  const halo=k.bloom(1.321,2.105,1.228,'#ff3725',1.52);
+  // Front door. Hinge on the cabinet side. A luminous padlock is part of the moving leaf.
+  const end=group(g,2.45,0,1.7,-Math.PI/2);
+  for(const s of [-1,1]){
+    panel(end,s*.65,.3,H,'#d4b699');
+    box(end,walnut,s*.523,1.164,.039,.066,2.316,.108,.009);
+  }
+  box(end,jade,0,2.469,-.051,1,.367,.102);
+  box(end,walnut,0,2.297,.043,1.092,.082,.114,.012);
+  box(end,charcoal,0,H,-.05,1.003,.066,.149);
+  box(end,brass,0,.023,.019,1,.029,.157);
+  const pivot=group(scene,2.424,0,2.186,-Math.PI/2);
+  const leaf=group(pivot,-.484,0,0);
+  box(leaf,walnut,0,1.144,0,.966,2.214,.091,.018,false);
+  for(let i=-3;i<=3;i++)box(leaf,oak,i*.134,1.142,.05,.126,2.153,.019,.008,false);
+  for(const y of [.26,1.958])box(leaf,brass,0,y,.062,.933,.019,.011,0,false);
+  box(leaf,charcoal,-.282,1.133,.089,.228,.523,.074,.034,false);
+  box(leaf,brass,-.184,1.003,.174,.246,.046,.063,.016,false);
+  const bolt=lightMat('#69c9a4','#77ffe0');
+  box(leaf,bolt,-.282,1.208,.132,.124,.095,.022,.011,false);
+  const loop=group(leaf,-.282,1.253,.133);
+  k.tube(loop,bolt,.014,[-.041,0,0],[-.041,.067,0],[0,.093,0],[.041,.067,0],[.041,0,0]).castShadow=false;
+  const contact=lightMat('#dbc8af','#ff8136');
+  box(leaf,contact,-.42,2.098,.074,.066,.181,.046,.012,false);
+  box(end,linen,-.512,2.098,.096,.046,.181,.035,.011);
+  // Low shoe chest, catchall and mat along the open side.
+  const shoe=group(g,.246,0,2.281);
+  shoe.scale.y=.84;
+  shadow(.246,2.273,2.237,.44,.017);
+  box(shoe,walnut,0,.439,0,1.405,.774,.327,.027);
+  for(let i=-2;i<=2;i++){
+    box(shoe,oak,i*.273,.451,.168,.262,.72,.029,.013);
+    box(shoe,brass,i*.273,.716,.184,.113,.017,.017);
+  }
+  box(shoe,linen,0,.862,0,1.438,.069,.366,.019);
+  k.vase(shoe,-.463,.898,0,1.226,jade);
+  k.vase(shoe,-.249,.898,0,.756,terracotta);
+  cyl(shoe,oak,.381,.934,0,.139,.089,.078);
+  box(g,jade,1.922,.031,1.701,.556,.031,.883,.014,false);
+  for(let i=-3;i<=3;i++)box(g,linen,1.921,.05,1.702+i*.106,.489,.005,.018,0,false);
+
+  const lamp=k.pendant(-1.85,2.021,-.8,2.55,.22);
+  const sensor=lightMat('#55686e','#77ffcc');
+  cyl(g,linen,-1.85,2.236,-1.8,.13,.12,.091,32,false);
+  ball(g,sensor,-1.85,2.184,-1.8,.183,.134,.183).castShadow=false;
+  const light=k.illumination(-1.85,1.919,-.8,5.1);
+  const spill=k.pool(0xffc27b,.845,2.163,1.714,3.687);
+  k.batch();
+  const hull=[];
+  for(const [x,z] of [[-2.55,-2.56],[-1.09,-2.56],[-1.09,.74],[2.61,.74],[2.61,2.56],[-2.55,2.56]]){
+    hull.push([x,-.27,z],[x,x===-2.55?1:2.73,z]);
+  }
+  return {...projection(T,{hull,yaw:.79,pitch:.66,anchors:{
+    motion:[-1.85,2.689,-1.8],main:[-1.85,2.6,-.8],siren:[1.36,2.657,1.11],lock:[2.352,1.951,1.782]
+  }}),update(v){
+    pivot.rotation.y=-Math.PI/2+1.224*v.contact;
+    loop.position.x=-.282-.077*(1-v.lock);
+    bolt.color.setHex(v.lock>.5?0x69c9a4:0xffaa50);
+    bolt.emissive.setHex(v.lock>.5?0x77ffe0:0xff8330);bolt.emissiveIntensity=1.64;
+    contact.emissiveIntensity=3*v.contact;
+    beacon.emissiveIntensity=3.62*v.siren;halo.opacity=.83*v.siren;alarm.intensity=2.15*v.siren;
+    sensor.emissiveIntensity=2.51*v.motion;lamp(v.main);
+    light(.328+.571*v.main,.12+.616*v.main,6.59*v.main);
+    spill.intensity=4.37*v.main;
+  }};
+}
 
 const rental={
-  id:'phong-tro',name:'Phòng trọ',icon:'bed',
-  bindings:{led:'light.rental_room_bed_led_strip',presence:'binary_sensor.rental_room_bed_presence',
-    lux:'sensor.rental_room_bed_illuminance'}
+  id:'phong-tro',name:'Phòng trọ',icon:'bed',build:rentalRig,
+  groups:['lights','color','auto','sensors'],lamps:['led'],markers:['led','presence','lux'],
+  bindings:{led:ledId,presence:presenceId,lux:luxId,autoLight:autoId,threshold:thresholdId}
 };
+
+function rentalRig(T,scene,maps){
+  const k=studio(T,scene,maps);
+  const {fixed:g,group,box,cyl,ball,shadow,standard,walnut,oak,linen,charcoal,brass}=k;
+  const H=2.704,ink='#304453',denim='#657e91',rust='#bc6749',chalk='#fff1df';
+  const fabric=color=>standard(color,{map:maps.upholstery,roughness:1});
+  k.plinth(3.94,3.08,maps.boards);
+  const back=group(g,0,0,-1.54),side=group(g,1.97,0,0,-Math.PI/2);
+  box(back,'#d1c2b4',0,H/2,-.07,3.94,H,.14,0,false);
+  const sky=k.glazing(side,3.08,H,1.233,.932,2.34,.654,'#819899');
+  k.molding(back,3.94,H);k.molding(side,3.08,H);
+  box(side,walnut,.65,2.431,.114,1.562,.071,.204,.018);
+  for(let i=0;i<5;i++)box(side,linen,1.109+i*.064,1.685,.086+.04*(i%2),.084,1.483,.107,.04);
+  // A small platform bed, drawers and a single continuous strip in a recessed channel.
+  const bed=group(g,.695,0,-.679,-Math.PI/2);
+  shadow(.662,-.662,3.28,2.325);
+  box(bed,walnut,0,.174,0,1.306,.334,2.056,.038);
+  for(const s of [-1,1]){
+    box(bed,oak,.656,.169,s*.506,.042,.243,.972,.019);
+    box(bed,brass,.682,.212,s*.506,.021,.021,.166,.006);
+  }
+  box(bed,oak,0,.388,0,1.476,.091,2.187,.036);
+  box(bed,walnut,0,.684,-1.109,1.503,1.199,.108,.034);
+  for(let i=-6;i<=6;i++)box(bed,oak,i*.111,.925,-1.052,.082,.64,.052,.017);
+  box(bed,fabric(chalk),0,.541,0,1.413,.216,2.061,.104);
+  for(const s of [-1,1])box(bed,fabric(linen),s*.335,.81,-.786,.641,.421,.26,.124).rotation.x=-.42;
+  box(bed,fabric(ink),-.14,.774,-.514,.683,.303,.196,.089).rotation.x=-.302;
+  box(bed,fabric(rust),.37,.843,-.511,.37,.393,.16,.075).rotation.x=-.203;
+  box(bed,fabric(denim),0,.675,.337,1.446,.229,1.439,.109);
+  box(bed,fabric('#adbfca'),0,.756,-.271,1.418,.116,.209,.055);
+  box(bed,fabric('#d9a273'),0,.809,.751,1.454,.062,.441,.03);
+  for(let i=-2;i<=2;i++)box(bed,linen,0,.843,.751+.072*i,1.42,.008,.016);
+  box(bed,rust,.726,.637,.752,.034,.381,.431,.015);
+  const strip=k.lightMat('#c7beb4','#ffffff');
+  box(bed,strip,.728,.353,0,.028,.032,2.169,.011,false);
+  box(bed,strip,0,.353,1.079,1.476,.032,.028,.011,false);
+  box(bed,strip,0,1.289,-1.104,1.502,.037,.071,.015,false);
+  // Point sources colour adjacent surfaces. Soft luminous planes carry the
+  // continuous line between them without a long chain of real-time lights.
+  const sources=[[1.728,1.432,-.767,2.852,1.36],[-.487,.318,-.739,1.71,.52],
+    [.225,.264,.138,1.838,.49],[1.186,.264,.138,1.916,.49]].map(([x,y,z,r,power])=>[k.pool(0xffffff,x,y,z,r),power]);
+  const glow=new T.MeshBasicMaterial({map:maps.glow,transparent:true,depthWrite:false,
+    toneMapped:false,blending:T.AdditiveBlending});
+  k.surface(bed,glow,.751,.352,0,2.896,.489).rotation.y=Math.PI/2;
+  k.surface(bed,glow,0,.352,1.109,1.982,.489);
+  k.surface(bed,glow,0,1.302,-1.032,2.08,.592);
+  // Record collection and a floating shelf over the bed.
+  for(const s of [-1,1]){
+    const sleeve=group(back,.519+s*.409,1.971,.041);
+    box(sleeve,walnut,0,0,0,.759,.763,.057,.011);
+    box(sleeve,s<0?rust:linen,0,0,.031,.704,.707,.017);
+    for(const [m,r,z] of [[ink,.258,.044],[denim,.209,.048],[charcoal,.191,.052],[s<0?linen:rust,.079,.056]])
+      cyl(sleeve,m,0,0,z,r,r,.006,56).rotation.x=Math.PI/2;
+  }
+  const shelf=group(back,-1.148,0,.16);
+  for(const y of [1.416,2.038]){
+    box(shelf,oak,0,y,0,1.301,.054,.296,.012);
+    for(const s of [-1,1])box(shelf,charcoal,s*.451,y-.109,-.08,.034,.198,.034);
+  }
+  for(let i=0;i<6;i++){
+    const h=.246+.027*(i%4);
+    box(shelf,[linen,rust,denim,oak][i%4],-.452+i*.086,1.445+h/2,0,.081,h,.198,.006);
+  }
+  k.vase(shelf,.371,1.446,0,1.173,ink);
+  const speaker=group(shelf,-.27,2.223,0);
+  box(speaker,charcoal,0,0,0,.524,.311,.234,.041);
+  for(const s of [-1,1])cyl(speaker,denim,s*.133,0,.113,.098,.098,.024,32).rotation.x=Math.PI/2;
+  k.vase(shelf,.337,2.065,.02,1.061,rust);
+  // Worktop doubles as a dining table. Folded headphones beside the laptop.
+  const desk=group(g,-1.185,0,-1.146);
+  shadow(-1.18,-1.111,1.555,.831);
+  box(desk,oak,0,.738,0,1.253,.066,.644,.027);
+  for(const s of [-1,1]){
+    for(const j of [-1,1])box(desk,charcoal,.557*s,.354,j*.254,.047,.708,.047,.009);
+    box(desk,charcoal,.557*s,.041,0,.047,.054,.55);
+  }
+  const laptop=group(desk,.059,.792,.04,-.173);
+  box(laptop,'#acb7c0',0,0,0,.499,.026,.344,.011);
+  box(laptop,charcoal,0,.014,-.048,.441,.009,.166);
+  const lid=group(laptop,0,.156,-.196);lid.rotation.x=-.192;
+  box(lid,charcoal,0,0,0,.501,.302,.021,.009);
+  k.surface(lid,k.basic(maps.reflection),0,0,.014,.466,.263);
+  cyl(desk,linen,-.399,.859,.114,.077,.061,.173);
+  cyl(desk,walnut,-.399,.948,.114,.067,.067,.006);
+  k.tube(desk,ink,.014,[.348,.816,.11],[.329,.801,-.092],[.514,.799,-.089],[.526,.816,.11]);
+  for(const x of [.351,.526])cyl(desk,ink,x,.816,.114,.057,.057,.089);
+  const stool=group(g,-1.04,0,-.407);
+  shadow(-1.04,-.407,1.116,1);
+  for(const s of [-1,1])for(const t of [-1,1])cyl(stool,oak,s*.139,.219,t*.139,.023,.017,.426).rotation.z=s*.119;
+  cyl(stool,oak,0,.429,0,.246,.233,.069,40);
+  ball(stool,fabric(rust),0,.481,0,.488,.103,.488);
+  k.flat(g,maps.weave,.122,.017,.789,2.12,.913);
+  k.plant(1.568,1.056,.926);shadow(1.559,1.089,.81,.851);
+  const node=group(back,1.558,1.483,.076);
+  box(node,linen,0,0,0,.238,.187,.096,.026);
+  const eye=k.lightMat(ink,'#63ffd8');
+  ball(node,eye,0,0,.044,.114,.113,.057);
+  const light=k.illumination(-.491,2.63,-.141,5.5);
+  const windowGlow=k.pool(0xadc6ff,1.495,1.734,.797,3.31);
+  const tint=new T.Color();
+  k.batch();
+  return {...projection(T,{w:4.25,d:3.39,h:2.79,yaw:.713,pitch:.508,anchors:{
+    led:[.507,.87,.107],presence:[1.526,1.964,-1.37],lux:[1.867,2.036,.759]
+  }}),update(v){
+    const day=clamp(Math.sqrt(v.lux/200),0,1);
+    sky(day*.77);windowGlow.intensity=.18+day*1.45;
+    light(.269+.299*day+.171*v.led,.085+.249*day,.351*day);
+    tint.setRGB(v.rgb0,v.rgb1,v.rgb2,T.SRGBColorSpace);
+    strip.emissive.copy(tint);strip.emissiveIntensity=3.14*v.led;
+    for(const [source,power] of sources){source.color.copy(tint);source.intensity=power*v.led}
+    glow.color.copy(tint);glow.opacity=.78*v.led;
+    eye.emissiveIntensity=2*v.presence;
+  }};
+}
 
 const apartment=[living,master,kids,kitchen,bathroom,hallway];
 const rooms=[...apartment,rental];
@@ -4332,13 +5116,18 @@ function overviewRig(T,scene,maps){
   sun.shadow.bias=-.00036;sun.shadow.normalBias=.015;
   scene.add(sun,sky);
   const alarm=k.pool(0xff4622,-4.2,2.14,2.5,4.35);
+  const entry=k.pool(0xffca84,-1.6,1.91,3,3.45);
   const screen=k.pool(0x68bcff,-1.61,1.18,-2,3.48);
   const floorPlane=new T.Plane(new T.Vector3(0,1,0),-.39);
   return {...projection(T,{w:12.43,d:10.51,h:1.43,yaw:.548,pitch:.833,
     full:true,center:[0,-.53],anchors}),update(v){
     pools.forEach(fn=>fn(v));drapes.forEach(fn=>fn(v));furnish(v);
-    sky.intensity=.746+.13*v[living.bindings.curtain];
-    shellLights(v);
+    const day=clamp(lights.reduce((n,id)=>n+v[id],0)/4.35,0,1);
+    sky.color.setHex(0x95baff).lerp(new T.Color(0xf3eeff),day);
+    sky.intensity=.29+(.456+.13*v[living.bindings.curtain])*day;
+    sun.color.setHex(0xa8c5ff).lerp(new T.Color(0xffdec0),day);
+    sun.intensity=.13+1.19*day;
+    shellLights(v);entry.intensity=6*v[hallway.bindings.main];
     alarm.intensity=11*Math.max(v[smokeId],v[gasId]);
     screen.intensity=3.2*v[living.bindings.tv];
   },pick(ray){
@@ -4386,7 +5175,7 @@ function gesture(el,move,finish=()=>{}) {
 }
 function keyboardSlider(el,key) {
   el.onkeydown=e=>{
-    if(current()!==living)return;
+    if(key==='curtain'&&current()!==living)return;
     const value=local()[key];
     const n={ArrowLeft:value-1,ArrowRight:value+1,ArrowDown:value-1,ArrowUp:value+1,
       PageDown:value-10,PageUp:value+10,Home:0,End:100}[e.key];
@@ -4397,8 +5186,64 @@ function keyboardSlider(el,key) {
 
 
 const pressed=(el,on)=>el.setAttribute('aria-pressed',String(!!on));
-const isSensor=key=>key==='smoke'||key==='gas';
-const deviceName=(room,key)=>devices[room.bindings[key]].name;
+const isSensor=key=>['smoke','gas','contact','motion','siren','presence','lux'].includes(key);
+const sensorKeys=room=>Object.keys(room.bindings).filter(key=>isSensor(key)&&key!=='siren');
+function reading(key,value){
+  switch(key){
+    case 'siren':return value?'Đang kêu':'Tắt';
+    case 'contact':return value?'Đang mở':'Đã đóng';
+    case 'lock':return value?'Đã khóa':'Chưa khóa';
+    case 'motion':return value?'Có chuyển động':'Không phát hiện';
+    case 'presence':return value?'Có người':'Vắng';
+    case 'lux':return value===null?'Chưa có số đo':value+' lx';
+    default:return value?'Cảnh báo':'Bình thường';
+  }
+}
+function markLevel(pin,value){
+  pin.classList.toggle('dimmable',!!value);
+  pin.classList.toggle('faint',!!value&&value<17&&current()!==rental);
+  pin.style.setProperty('--brightness',Math.round(37+.63*value)+'%');
+}
+const swatches=[
+  ['Nến',[255,120,30]],['Mật ong',[255,200,140]],['Ngọc bích',[69,244,186]],
+  ['Biển',[70,166,255]],['Tử đinh hương',[186,122,255]]
+];
+function chooseColor(rgb){
+  setState({ledColor:rgb,[ledId]:state[ledId]||true});
+}
+function setupRental(){
+  const palette=$('#swatches');
+  palette.replaceChildren();
+  for(const [name,rgb] of swatches){
+    const btn=document.createElement('button');
+    btn.title=name;
+    btn.setAttribute('aria-label',name);
+    btn.style.setProperty('--sample','rgb('+rgb+')');
+    btn.onclick=()=>chooseColor(rgb);
+    palette.append(btn);
+  }
+  $('#hue').oninput=e=>{
+    const color=new THREE.Color().setHSL(+e.target.value/360,1,.62,THREE.SRGBColorSpace);
+    chooseColor(color.convertLinearToSRGB().toArray().map(n=>Math.round(n*255)));
+  };
+  $('#threshold').oninput=e=>setState({[thresholdId]:+e.target.value});
+  $('#automatic').onclick=()=>toggle('autoLight');
+}
+function updateRental(v){
+  const rgb=state.ledColor;
+  const hue=new THREE.Color().setRGB(...rgb.map(n=>n/255),THREE.SRGBColorSpace).getHSL({},THREE.SRGBColorSpace).h;
+  const angle=Math.round(360*hue)%360;
+  $('#hue').value=angle;
+  $('#hue').setAttribute('aria-valuetext',angle+' độ');
+  $('#threshold').value=v.threshold;
+  $('#threshold').style.setProperty('--pct',v.threshold/2+'%');
+  $('#threshold').setAttribute('aria-valuetext',v.threshold+' lx');
+  $('#auto b').textContent=v.threshold+' lx';
+  pressed($('#automatic'),v.autoLight);
+  all('#swatches button').forEach((btn,i)=>pressed(btn,rgb.join()===swatches[i][1].join()));
+  $('main').style.setProperty('--led','rgb('+rgb+')');
+}
+const deviceName=(room,key)=>devices[room.bindings[key]]?.name||rentalNames[room.bindings[key]];
 const degrees=value=>String(value).replace('.',',')+'°C';
 const hazardLabel=()=>hazards().map(id=>devices[id].name).join(' và ');
 function sceneButtons(labels,group){
@@ -4407,17 +5252,17 @@ function sceneButtons(labels,group){
      <strong>${label}</strong><i class="check">${icon('check')}</i></button>`).join('');
 }
 function tile(room,key){
-  const name=deviceName(room,key);
+  const name=deviceName(room,key),dimmer=room.lamps.includes(key);
   const label=room.plugs?.includes(key)?name.replace('Ổ cắm ấm','Ấm').replace('Ổ cắm nồi','Nồi'):name;
-  return `<div class="tile glass ${room===living?'':'binary'}" id="${key}">
+  return `<div class="tile glass ${dimmer?'':'binary'}" id="${key}">
     <button aria-label="${name}"><i class="disc">${icon(key)}</i><i class="switch"></i>
-    <strong>${label}</strong>${room!==living?'<small></small>':''}</button>
-    ${room===living?`<div class="dimmer" role="slider" aria-label="Độ sáng ${name}" tabindex="0"
+    <strong>${label}</strong>${dimmer?'':'<small></small>'}</button>
+    ${dimmer?`<div class="dimmer" role="slider" aria-label="Độ sáng ${name}" tabindex="0"
       aria-valuemin="0" aria-valuemax="100"><i class="track"><i></i></i><b></b></div>`:''}</div>`;
 }
 function bindTile(key){
   const el=$('#'+key);
-  if(current()===living){
+  if(current().lamps.includes(key)){
     keyboardSlider(el.querySelector('.dimmer'),key);
     gesture(el,(s,dx,dy,x)=>{
       const t=el.querySelector('.track').getBoundingClientRect();
@@ -4454,8 +5299,11 @@ function setupControls(room){
     showRooms(false);$('#switcher').focus();openRoom(btn.dataset.roomId);
   };
   $('#sceneTitle').hidden=room!==living;
-  $('#plugTitle').hidden=$('#sensorTitle').hidden=room!==kitchen;
-  $('#deviceTitle').textContent=room===kitchen?'Ánh sáng':'Thiết bị';
+  $('#plugTitle').hidden=room!==kitchen;
+  $('#sensorTitle').hidden=!room.groups.includes('sensors');
+  for(const title of all('[data-title]'))title.hidden=!room.groups.includes(title.dataset.title);
+  $('#tabs').style.gridTemplateColumns='repeat('+room.groups.length+',minmax(0,1fr))';
+  $('#deviceTitle').textContent=room.lamps.length===1?'Ánh sáng':'Thiết bị';
   $('#tabs').innerHTML=room.groups.map(key=>
     `<button role="tab" id="tab-${key}" aria-controls="${key}">${icon(key)}${tabLabels[key]}</button>`).join('');
   for(const btn of all('#tabs button')){
@@ -4468,11 +5316,14 @@ function setupControls(room){
     };
   }
   $('#lights').innerHTML=room.lamps.map(key=>tile(room,key)).join('');
-  $('#plugs').innerHTML=(room.plugs||[]).map(key=>tile(room,key)).join('');
+  $('#plugs').replaceChildren();$('#heat').replaceChildren();
+  $(room===bathroom?'#heat':'#plugs').innerHTML=(room.plugs||[]).map(key=>tile(room,key)).join('');
+  if(room===rental)setupRental();
+  if(room===hallway)$('#bolt').onclick=()=>toggle('lock');
   [...room.lamps,...(room.plugs||[])].forEach(bindTile);
   $('#scenes').innerHTML=sceneButtons(room.scenes||{},'scene');
   for(const el of all('[data-scene]'))el.onclick=()=>setState({scene:el.dataset.scene});
-  $('#sensors').innerHTML=room!==kitchen?'':['smoke','gas'].map(key=>
+  $('#sensors').innerHTML=sensorKeys(room).map(key=>
     `<div class="glass detector" id="${key}"><i class="disc">${icon(key)}</i>
     <strong>${deviceName(room,key)}</strong><small></small></div>`).join('');
   const continuous=room===living;
@@ -4489,40 +5340,53 @@ function setupControls(room){
 function updateControls(room){
   const v=local(room);
   for(const [key,pin] of Object.entries(pins)){
-    const detail=isSensor(key)?(v[key]?'Cảnh báo':'Bình thường'):
-      room===living&&room.lamps.includes(key)?v[key]+'%':
+    const detail=isSensor(key)||key==='lock'?reading(key,v[key]):
+      room.lamps.includes(key)?v[key]+'%':
       key==='curtain'?(room===living?'Mở '+v.curtain+'%':v.curtain?'Mở':'Đóng'):v[key]?'Bật':'Tắt';
-    if(isSensor(key))pin.classList.toggle('danger',v[key]);
+    if(isSensor(key))pin.classList.toggle('danger',['smoke','gas','siren'].includes(key)&&!!v[key]);
     else pressed(pin,v[key]);
+    if(room.lamps.includes(key))markLevel(pin,v[key]);
+    if(key==='lock')pin.firstElementChild.innerHTML=icon(v.lock?'lock':'unlock');
     pin.title=deviceName(room,key)+' · '+detail;
-    pin.setAttribute('aria-label',pin.title);
+    pin.setAttribute('aria-label',key==='lock'?'Khóa cửa chính':pin.title);
   }
   const measure=(key,text)=>'<span>'+icon(key)+text+'</span>';
-  $('.weather').innerHTML=room===kitchen?
+  $('.weather').innerHTML=room===bathroom?measure('heater',v.heater?'Đang bật · 2.500 W':'Bình nóng lạnh tắt'):
+    room===hallway?measure(v.siren?'alert':'door',v.siren?'Còi đang kêu':'Cửa '+(v.contact?'mở':'đóng'))+measure(v.lock?'lock':'unlock',reading('lock',v.lock)):
+    room===rental?measure('presence',reading('presence',v.presence))+measure('lux',reading('lux',v.lux)):
+    room===kitchen?
     measure(hazards().length?'alert':'sensors',hazards().length?'Cảnh báo · '+hazardLabel():'Bình thường'):
     measure('temp',degrees(v.temperature))+(room===living?measure('drop',v.humidity+'%'):'');
-  $('.weather').classList.toggle('danger',room===kitchen&&!!hazards().length);
+  $('.weather').classList.toggle('danger',room===kitchen&&!!hazards().length||!!v.siren);
   $('#off').classList.toggle('quiet',![...room.lamps,...(room.plugs||[]),'tv','ac'].some(key=>v[key]));
   for(const key of [...room.lamps,...(room.plugs||[])]){
     const el=$('#'+key);
     el.classList.toggle('on',!!v[key]);
     pressed(el.querySelector('button'),v[key]);
-    if(room===living){
+    if(room.lamps.includes(key)){
       const slider=el.querySelector('.dimmer');
       slider.setAttribute('aria-valuenow',v[key]);
       slider.setAttribute('aria-valuetext',v[key]+'%');
     }else{
       const watts=devices[room.bindings[key]].watts;
-      el.querySelector('small').textContent=v[key]?'Đang bật · '+watts+' W':'Đã tắt';
+      el.querySelector('small').textContent=v[key]?'Đang bật · '+watts.toLocaleString('vi-VN')+' W':'Đã tắt';
     }
   }
-  if(room===kitchen){
-    for(const key of ['smoke','gas']){
-      $('#'+key).classList.toggle('danger',v[key]);
-      $('#'+key+' small').textContent=v[key]?'Cảnh báo':'Bình thường';
-    }
-    return;
+  for(const key of sensorKeys(room)){
+    $('#'+key).classList.toggle('danger',room===kitchen&&!!v[key]);
+    $('#'+key+' small').textContent=reading(key,v[key]);
   }
+  if(room===hallway){
+    $('#bolt .disc').innerHTML=icon(v.lock?'lock':'unlock');
+    $('#bolt strong').textContent='Cửa chính';
+    $('#bolt small').textContent=reading('lock',v.lock)+' · '+(v.contact?'Cửa mở':'Cửa đóng');
+    $('#bolt b').textContent=v.lock?'Mở khóa':'Khóa cửa';
+    $('#bolt').setAttribute('aria-label',(v.lock?'Mở khóa':'Khóa')+' cửa chính · '+reading('lock',v.lock));
+    $('#alarmStatus').textContent=reading('siren',v.siren);
+    $('.entry-status').classList.toggle('danger',v.siren);
+  }
+  if(room===rental)updateRental(v);
+  if(!room.bindings.ac)return;
   if(room===living){
     $('#tvFallback').textContent='TV · '+(v.tv?'Bật':'Tắt');
     pressed($('#tvFallback'),v.tv);pressed($('#tv'),v.tv);
@@ -4543,7 +5407,7 @@ function updateControls(room){
 }
 function describe(room,v){
   const text=[];
-  if(room===rental)return [v.led?'LED bật':'LED tắt',v.presence?'Có người':'Vắng',v.lux+' lx'].join(' · ');
+  if(room===rental)return [v.led?'LED bật':'LED tắt',v.presence?'Có người':'Vắng',reading('lux',v.lux)].join(' · ');
   if(room===kitchen&&hazards().length)text.push('Cảnh báo '+hazardLabel().toLowerCase());
   if(room===hallway){
     if(v.siren)text.push('Còi báo');
@@ -4553,7 +5417,7 @@ function describe(room,v){
   const count=[v.main,v.accent,v.night].filter(Boolean).length;
   if(count)text.push(count===2?'2 đèn':v.night?'Đèn ngủ':v.accent?'Đèn trang trí':room===living?'Đèn chính':'Đèn');
   if(v.curtain)text.push(room===living&&v.curtain<100?'Rèm '+v.curtain+'%':'Rèm mở');
-  for(const [key,name] of Object.entries({tv:'TV',ac:'Điều hòa',heater:'Bình nóng lạnh',rice:'Nồi cơm',kettle:'Ấm'})){
+  for(const [key,name] of Object.entries({tv:'TV',ac:'Điều hòa',heater:'Bình nóng lạnh',rice:'Nồi cơm',kettle:'Ấm siêu tốc'})){
     if(v[key])text.push(name);
   }
   return text.join(' · ')||'Đã tắt hết';
@@ -4578,15 +5442,21 @@ function updateDashboard(){
     ['energy','Ước tính',estimate().toLocaleString('vi-VN')+' W']];
   $('#stats').innerHTML=stats.map(([key,label,value])=>
     `<div><small>${icon(key)}${label}</small><strong>${value}</strong></div>`).join('');
-  const alert=hazards().length>0;
+  const alert=hazards().length>0,intruder=state[securityId]==='triggered';
   const away=state[modeId]==='away'&&leftOn().length;
   const unlocked=state[modeId]==='night'&&!state[lockId];
   const notice=$('#notice');
-  notice.hidden=!(alert||away||unlocked);
-  notice.classList.toggle('danger',alert);
-  notice.innerHTML=alert?icon('alert')+'Bếp · Cảnh báo '+hazardLabel().toLowerCase()+(state[lockId]?' · Đã khóa':' · Đã mở khóa'):
+  notice.hidden=!(alert||intruder||away||unlocked);
+  notice.classList.toggle('danger',alert||intruder);
+  const message=alert?icon('alert')+'Bếp · Cảnh báo '+hazardLabel().toLowerCase()+(state[lockId]?' · Đã khóa':' · Đã mở khóa'):
+    intruder?'<button>Cửa chính · Tắt báo động'+icon('right')+'</button>':
     away||unlocked?'<button>'+(away?'Ổ cắm bếp vẫn bật':'Cửa chính chưa khóa')+icon('right')+'</button>':'';
-  if(notice.querySelector('button'))notice.querySelector('button').onclick=promptPending;
+  // Keep keyboard focus on the action during flash and sensor updates.
+  if(notice.dataset.message!==message){
+    notice.dataset.message=message;
+    notice.innerHTML=message;
+    if(notice.querySelector('button'))notice.querySelector('button').onclick=intruder?disarm:promptPending;
+  }
   for(const room of rooms){
     const row=$('#go-'+room.id),v=local(room);
     const on=!!(v.main||v.accent||v.night||v.led);
@@ -4597,8 +5467,11 @@ function updateDashboard(){
     row.querySelector('b').textContent=v.temperature!=null?degrees(v.temperature):room===rental?'Ngoài căn hộ' :'';
     if(pins[room.id]){
       const pin=pins[room.id];
-      pin.title=room.name+' · '+summary;
+      const detail=room.lamps.filter(key=>v[key]).map(key=>deviceName(room,key)+' '+v[key]+'%');
+      pin.title=[room.name,summary,...detail].join(' · ');
       pin.setAttribute('aria-label',pin.title);
+      const lit=room.lamps.map(key=>v[key]);
+      markLevel(pin,Math.hypot(...lit)/Math.sqrt(lit.length));
       pin.classList.toggle('lit',on);pin.classList.toggle('danger',danger);
     }
   }
@@ -4620,28 +5493,31 @@ let pins={},renderer,frame={},raf=0,lastTime=0,dragging=false,toastTimer;
 let airStart=0,airUntil=0,flowing=false;
 const lastTab={};
 
-function toast(message='Chưa có trong bản mẫu'){
+function toast(message='Chưa có trong bản mẫu',duration=2100){
   const el=$('.toast');
   el.textContent=message;
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>el.classList.remove('show'),2100);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),duration);
 }
 function ask(title,detail,choices,cancel='Đóng'){
   const dialog=$('dialog');
+  $('#snapshot').hidden=true;
   $('#question').textContent=title;
   $('#detail').textContent=detail;
   $('#options').replaceChildren();
   for(const [label,action] of choices){
     const btn=document.createElement('button');
     btn.textContent=label;
+    if(['Tắt ngay','Khóa cửa'].includes(label))btn.className='recommended';
     btn.onclick=()=>{dialog.close();action()};
     $('#options').append(btn);
   }
   $('#cancel').textContent=cancel;
   $('#cancel').onclick=()=>dialog.close();
   if(!dialog.open)dialog.showModal();
-  $('#cancel').focus();
+  if(cancel==='Đóng')$('#options button').focus();
+  else $('#cancel').focus();
 }
 function promptPending(){
   if(hazards().length)return;
@@ -4654,12 +5530,68 @@ function promptPending(){
     ask('Cửa chính chưa khóa','Bạn có muốn khóa cửa không?',[['Khóa cửa',()=>setState({[lockId]:true})]],'Để sau');
   }
 }
-function testHazard(){
-  ask('Thử cảnh báo','Chỉ mô phỏng trong bản mẫu. Kết thúc thử sẽ giữ nguyên trạng thái đèn, điều hòa và khóa.',[
+let timer;
+function syncTimer(){
+  clearTimeout(timer);
+  const alarm=state[securityId]==='triggered';
+  if(!alarm)$('#snapshot').hidden=true;
+  const next=nextEvent();
+  if(!next)return;
+  timer=setTimeout(()=>{
+    const previous=state[securityId];
+    const ended=next[0];
+    advance();
+    syncUI();
+    if(ended==='walk'&&events.has('path'))toast('Hết chuyển động · Chờ '+pathSeconds+' giây mô phỏng',3200);
+    if(ended==='path'&&!events.has('path'))toast('Đã tắt đèn lối đi tự động');
+    if(ended==='empty'&&!state[ledId])toast('Phòng vắng 3 phút · LED tắt');
+    if(previous==='triggered'&&state[securityId]!=='triggered')toast('An ninh trở lại Đi vắng');
+  },Math.max(0,next[1].due-simNow()));
+}
+function disarm(){
+  if(state[securityId]!=='triggered'){toast('Báo động an ninh đã kết thúc');return}
+  setState({[securityId]:'disarmed'});
+  toast(state[sirenId]?'Đã tắt an ninh · Còi vẫn kêu do khói hoặc gas':'Đã tắt báo động an ninh');
+}
+function runTest(name){
+  const message=simulate(name);
+  if(current()===hallway)ui.tab=name==='door'?'entry':'sensors';
+  if(current()===overview)$('#dashboard').scrollTop=0;
+  syncLayout();syncUI();toast(message,3900);
+}
+function testSituation(){
+  const alarm=state[securityId]==='triggered';
+  const actions=[
     ['Có khói',()=>setState({[smokeId]:true,[gasId]:false})],
     ['Rò rỉ gas',()=>setState({[smokeId]:false,[gasId]:true})],
-    ['Hết sự cố',()=>setState({[smokeId]:false,[gasId]:false})]
-  ]);
+    ['Hết sự cố',()=>setState({[smokeId]:false,[gasId]:false})],
+    ['Cửa bị mở khi đi vắng',()=>runTest('door')],
+    ['Đi lại ban đêm',()=>runTest('walk')]
+  ];
+  const hints=['Chỉ mô phỏng. Chọn Đi vắng trước khi thử cửa hoặc Đi ngủ trước khi thử đi lại.'];
+  if(hazards().length)hints.push('Hết sự cố chỉ xóa khói và gas.');
+  if(alarm){
+    actions.unshift(['Tắt báo động an ninh',disarm]);
+    hints[0]='Ảnh giả lập có người ở cửa. Cửa đóng lại sau 4 giây. An ninh trở lại Đi vắng sau 10 phút nếu chưa tắt.';
+  }
+  if(current()===rental){
+    actions.unshift(['Có người vào phòng trọ khi trời tối',()=>runTest('enter')],
+      ['Đang ngồi thì trời tối dần',()=>runTest('dusk')],['Người rời phòng',()=>runTest('leave')]);
+    hints.push('LED dùng giờ máy. Từ 22:30 đến trước 06:00, đèn tự bật ở 10%.');
+  }
+  const wait=[...events].filter(([id])=>['walk','path','empty','dark','alarm','dusk'].includes(id))
+    .sort((a,b)=>a[1].due-b[1].due)[0];
+  if(wait){
+    const event=wait[1],seconds=Math.max(0,Math.ceil((event.due-simNow())/1000));
+    actions.unshift(['Mô phỏng thêm '+seconds+' giây · '+event.label,()=>{
+      if(events.get(wait[0])!==event){toast('Đã qua mốc chờ');return}
+      const delta=Math.max(0,event.due-simNow());
+      advance(delta);syncUI();
+      toast('Mô phỏng thêm '+Math.ceil(delta/1000)+' giây · '+event.label);
+    }]);
+  }
+  ask('Thử tình huống',hints.join(' '),actions);
+  $('#snapshot').hidden=!alarm;
 }
 function showRooms(open){
   $('#switcher').setAttribute('aria-expanded',String(open));
@@ -4691,20 +5623,22 @@ function syncLayout(){
       panel.setAttribute('aria-labelledby',btn.id);
       btn.setAttribute('aria-selected',String(active));
     }
+    if(key==='sensors')panel.tabIndex=web?-1:0;
     btn.tabIndex=!web&&active?0:-1;
   }
 }
 function syncUI(){
+  syncTimer();
   const room=current();
   document.body.dataset.theme=ui.theme;
   $('meta[name="theme-color"]').content=ui.theme==='brand'?'#102420':'#211b19';
   for(const el of all('.palettes button'))pressed(el,ui.theme===el.dataset.theme);
   $('#theme').setAttribute('aria-label',ui.theme==='brand'?'Đổi sang bảng màu Ấm':'Đổi sang bảng màu TruongHA');
-  const alert=hazards().length>0;
+  const alert=hazards().length>0||state[securityId]==='triggered',label=hazardLabel()||'Cửa chính';
   $('#test').classList.toggle('danger',alert);
-  $('#test span').textContent=alert?'Cảnh báo · '+hazardLabel():'Thử cảnh báo';
+  $('#test span').textContent=alert?'Cảnh báo · '+label:'Thử tình huống';
   $('#test').title=$('#test span').textContent;
-  $('#test').setAttribute('aria-label',alert?'Thử cảnh báo · '+hazardLabel():'Thử cảnh báo');
+  $('#test').setAttribute('aria-label',$('#test').title+(alert?' · Thử tình huống':''));
   if(room===overview)updateDashboard();
   else updateControls(room);
   const v=local();
@@ -4727,7 +5661,13 @@ function draw(time){
     busy=true;
     return end+(value-end)*Math.exp(-dt/ms);
   }
-  for(const [k,v] of Object.entries(levels()))frame[k]=ease(frame[k],v,dragging?35:k==='curtain'?182:96);
+  for(const [k,v] of Object.entries(levels())){
+    if(k==='led'&&ledRate&&frame[k]!==undefined&&!reduced.matches){
+      const step=dt*ledRate;
+      frame[k]=Math.abs(v-frame[k])<=step?v:frame[k]+Math.sign(v-frame[k])*step;
+      if(frame[k]!==v)busy=true;
+    }else frame[k]=ease(frame[k],v,dragging?35:k==='curtain'?182:96);
+  }
   motion.turn=ease(motion.turn,motion.x,dragging?45:140,.00015);
   motion.tilt=ease(motion.tilt,motion.y,dragging?45:140,.00015);
   const room=current();
@@ -4735,16 +5675,18 @@ function draw(time){
     for(const key of [...room.lamps,...(room.plugs||[])]){
       const el=$('#'+key);
       el.style.setProperty('--level',frame[key]);
-      if(room===living)el.querySelector('b').textContent=Math.round(frame[key]*100)+'%';
+      if(room.lamps.includes(key))el.querySelector('b').textContent=Math.round(frame[key]*100)+'%';
     }
-    if(room!==kitchen){
+    if(room.bindings.curtain){
       $('.window').style.setProperty('--open',frame.curtain);
       $('.handle b').textContent=room===living?Math.round(frame.curtain*100)+'%':state[room.bindings.curtain]?'Mở':'Đóng';
     }
   }
-  const warmth=room===overview? 0.35+lights.reduce((n,id)=>n+frame[id],0)*.122:
+  const warmth=room===overview? .045+lights.reduce((n,id)=>n+frame[id],0)*.193:
+    room===rental? .06+frame.led*.18:
     room===living? 0.06+frame.main*.67+frame.accent*.29+frame.curtain*.16:
-    room===master? 0.12+frame.main*.51+frame.night*.31+frame.curtain*.13:.24+frame.main*.67;
+    room===master? 0.12+frame.main*.51+frame.night*.31+frame.curtain*.13:.075+frame.main*.835;
+  $('main').style.setProperty('--radiance',frame.led||0);
   $('main').style.setProperty('--warmth',Math.min(1,warmth));
   $('main').style.setProperty('--movie',(frame.tv||frame[living.bindings.tv]||0)*.58);
   const air=renderer&&flowing&&!reduced.matches&&time<airUntil;
@@ -4757,7 +5699,7 @@ function draw(time){
 }
 function unavailable(error){
   console.warn('Không hiển thị được mô hình 3D',error);
-  renderer=null;
+  renderer?.dispose();renderer=null;
   canvas.hidden=$('#pins').hidden=true;
   $('.fallback').hidden=false;
 }
@@ -4788,7 +5730,7 @@ function setState(patch={}){
   if(patch.tab||patch.view||before!==hazardLabel())syncLayout();
   syncUI();
   if(action==='away'||action==='sleep')promptPending();
-  if(before!==hazardLabel())toast(hazards().length?'Cảnh báo '+hazardLabel()+' ở bếp · Còi đang bật':'Đã hết sự cố');
+  if(before!==hazardLabel())toast(hazards().length?'Cảnh báo '+hazardLabel()+' ở bếp · Còi đang bật':state[sirenId]?'Bếp bình thường · An ninh vẫn báo động':'Đã hết sự cố');
   return getState();
 }
 function setLocal(patch){
@@ -4797,8 +5739,7 @@ function setLocal(patch){
 }
 function toggle(key){
   const value=local()[key];
-  const next=current()===living&&remembered[key]?(value?0:remembered[key]):!value;
-  setLocal({[key]:next});
+  setLocal({[key]:!value});
 }
 function mount(room,initial=false){
   if(!initial&&room===current())return;
@@ -4824,7 +5765,6 @@ function resolveRoom(id){
 }
 function openRoom(id){
   const room=resolveRoom(id);
-  if(!room.build){toast('Sẽ dựng ở đợt 2');return}
   if(room===current()){
     if(room===overview)$('#dashboard').scrollTop=0;
     return;
@@ -4834,8 +5774,7 @@ function openRoom(id){
 }
 function route(initial=false){
   const room=resolveRoom(location.hash);
-  mount(room.build?room:overview,initial);
-  if(!room.build)toast('Sẽ dựng ở đợt 2');
+  mount(room,initial);
 }
 
 for(const el of all('[data-icon]'))el.innerHTML=icon(el.dataset.icon);
@@ -4863,7 +5802,7 @@ $('#theme').onclick=()=>{
   setState({theme:ui.theme==='warm'?'brand':'warm'});
   toast(ui.theme==='warm'?'Ấm':'TruongHA');
 };
-$('#test').onclick=testHazard;
+$('#test').onclick=testSituation;
 for(const el of all('[data-open]'))el.onclick=()=>setLocal({curtain:+el.dataset.open});
 for(const el of all('[data-step]'))el.onclick=()=>setLocal({target:local().target+Number(el.dataset.step)});
 $('#acPower').onclick=()=>toggle('ac');
@@ -4890,11 +5829,10 @@ window.addEventListener('hashchange',()=>route());
 window.addEventListener('resize',schedule);
 document.addEventListener('visibilitychange',schedule);
 for(const media of [tablet,wide,sideways])media.addEventListener('change',()=>{syncLayout();schedule()});
-reduced.addEventListener('change',schedule);
+quietMotion=reduced.matches;
+reduced.addEventListener('change',()=>{quietMotion=reduced.matches;schedule()});
 new ResizeObserver(schedule).observe($('.hero'));
-livingScene('evening');
-applyLocal(master,{main:true,night:true,curtain:true});
-applyLocal(kitchen,{main:true});
+startEvening();
 setupDashboard();
 route(true);
 enableRenderer();

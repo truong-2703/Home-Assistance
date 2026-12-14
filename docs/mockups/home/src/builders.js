@@ -223,9 +223,10 @@ function studio(T,scene,maps){
     const frame=group(wall,center,0,0);
     box(frame,color,0,sill/2,-.071,w,sill,.14,0,false);
     box(frame,color,0,(top+h)/2,-.071,w,h-top,.14,0,false);
-    surface(frame,basic(maps.sky),0,(sill+top)/2,-.06,w,top-sill);
+    const sky=surface(frame,basic(maps.sky),0,(sill+top)/2,-.06,w,top-sill);
     for(const x of [-w/2,0,w/2])box(frame,charcoal,x,(sill+top)/2,0,.045,top-sill,.105);
     for(const y of [top,sill])box(frame,walnut,0,y,.034,w+.13,.068,.193,.012);
+    return level=>sky.material.color.setRGB(.095+.905*level,.14+.86*level,.34+.66*level);
   }
   function tube(parent,mat,r,...points){
     const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
@@ -254,6 +255,8 @@ function studio(T,scene,maps){
     fill.position.set(-3,5,4);
     scene.add(sky,key,key.target,fill);
     return (ambient,bounce,intensity)=>{
+      const day=clamp((ambient-.27)*1.6,0,1);
+      sky.color.setHex(0x9dbfff).lerp(new T.Color(0xe1e5ff),day);
       sky.intensity=ambient;fill.intensity=bounce;key.intensity=intensity;
     };
   }

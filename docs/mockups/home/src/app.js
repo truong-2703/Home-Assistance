@@ -10,28 +10,31 @@ let pins={},renderer,frame={},raf=0,lastTime=0,dragging=false,toastTimer;
 let airStart=0,airUntil=0,flowing=false;
 const lastTab={};
 
-function toast(message='Chưa có trong bản mẫu'){
+function toast(message='Chưa có trong bản mẫu',duration=2100){
   const el=$('.toast');
   el.textContent=message;
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>el.classList.remove('show'),2100);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),duration);
 }
 function ask(title,detail,choices,cancel='Đóng'){
   const dialog=$('dialog');
+  $('#snapshot').hidden=true;
   $('#question').textContent=title;
   $('#detail').textContent=detail;
   $('#options').replaceChildren();
   for(const [label,action] of choices){
     const btn=document.createElement('button');
     btn.textContent=label;
+    if(['Tắt ngay','Khóa cửa'].includes(label))btn.className='recommended';
     btn.onclick=()=>{dialog.close();action()};
     $('#options').append(btn);
   }
   $('#cancel').textContent=cancel;
   $('#cancel').onclick=()=>dialog.close();
   if(!dialog.open)dialog.showModal();
-  $('#cancel').focus();
+  if(cancel==='Đóng')$('#options button').focus();
+  else $('#cancel').focus();
 }
 function promptPending(){
   if(hazards().length)return;
@@ -44,12 +47,68 @@ function promptPending(){
     ask('Cửa chính chưa khóa','Bạn có muốn khóa cửa không?',[['Khóa cửa',()=>setState({[lockId]:true})]],'Để sau');
   }
 }
-function testHazard(){
-  ask('Thử cảnh báo','Chỉ mô phỏng trong bản mẫu. Kết thúc thử sẽ giữ nguyên trạng thái đèn, điều hòa và khóa.',[
+let timer;
+function syncTimer(){
+  clearTimeout(timer);
+  const alarm=state[securityId]==='triggered';
+  if(!alarm)$('#snapshot').hidden=true;
+  const next=nextEvent();
+  if(!next)return;
+  timer=setTimeout(()=>{
+    const previous=state[securityId];
+    const ended=next[0];
+    advance();
+    syncUI();
+    if(ended==='walk'&&events.has('path'))toast('Hết chuyển động · Chờ '+pathSeconds+' giây mô phỏng',3200);
+    if(ended==='path'&&!events.has('path'))toast('Đã tắt đèn lối đi tự động');
+    if(ended==='empty'&&!state[ledId])toast('Phòng vắng 3 phút · LED tắt');
+    if(previous==='triggered'&&state[securityId]!=='triggered')toast('An ninh trở lại Đi vắng');
+  },Math.max(0,next[1].due-simNow()));
+}
+function disarm(){
+  if(state[securityId]!=='triggered'){toast('Báo động an ninh đã kết thúc');return}
+  setState({[securityId]:'disarmed'});
+  toast(state[sirenId]?'Đã tắt an ninh · Còi vẫn kêu do khói hoặc gas':'Đã tắt báo động an ninh');
+}
+function runTest(name){
+  const message=simulate(name);
+  if(current()===hallway)ui.tab=name==='door'?'entry':'sensors';
+  if(current()===overview)$('#dashboard').scrollTop=0;
+  syncLayout();syncUI();toast(message,3900);
+}
+function testSituation(){
+  const alarm=state[securityId]==='triggered';
+  const actions=[
     ['Có khói',()=>setState({[smokeId]:true,[gasId]:false})],
     ['Rò rỉ gas',()=>setState({[smokeId]:false,[gasId]:true})],
-    ['Hết sự cố',()=>setState({[smokeId]:false,[gasId]:false})]
-  ]);
+    ['Hết sự cố',()=>setState({[smokeId]:false,[gasId]:false})],
+    ['Cửa bị mở khi đi vắng',()=>runTest('door')],
+    ['Đi lại ban đêm',()=>runTest('walk')]
+  ];
+  const hints=['Chỉ mô phỏng. Chọn Đi vắng trước khi thử cửa hoặc Đi ngủ trước khi thử đi lại.'];
+  if(hazards().length)hints.push('Hết sự cố chỉ xóa khói và gas.');
+  if(alarm){
+    actions.unshift(['Tắt báo động an ninh',disarm]);
+    hints[0]='Ảnh giả lập có người ở cửa. Cửa đóng lại sau 4 giây. An ninh trở lại Đi vắng sau 10 phút nếu chưa tắt.';
+  }
+  if(current()===rental){
+    actions.unshift(['Có người vào phòng trọ khi trời tối',()=>runTest('enter')],
+      ['Đang ngồi thì trời tối dần',()=>runTest('dusk')],['Người rời phòng',()=>runTest('leave')]);
+    hints.push('LED dùng giờ máy. Từ 22:30 đến trước 06:00, đèn tự bật ở 10%.');
+  }
+  const wait=[...events].filter(([id])=>['walk','path','empty','dark','alarm','dusk'].includes(id))
+    .sort((a,b)=>a[1].due-b[1].due)[0];
+  if(wait){
+    const event=wait[1],seconds=Math.max(0,Math.ceil((event.due-simNow())/1000));
+    actions.unshift(['Mô phỏng thêm '+seconds+' giây · '+event.label,()=>{
+      if(events.get(wait[0])!==event){toast('Đã qua mốc chờ');return}
+      const delta=Math.max(0,event.due-simNow());
+      advance(delta);syncUI();
+      toast('Mô phỏng thêm '+Math.ceil(delta/1000)+' giây · '+event.label);
+    }]);
+  }
+  ask('Thử tình huống',hints.join(' '),actions);
+  $('#snapshot').hidden=!alarm;
 }
 function showRooms(open){
   $('#switcher').setAttribute('aria-expanded',String(open));
@@ -81,20 +140,22 @@ function syncLayout(){
       panel.setAttribute('aria-labelledby',btn.id);
       btn.setAttribute('aria-selected',String(active));
     }
+    if(key==='sensors')panel.tabIndex=web?-1:0;
     btn.tabIndex=!web&&active?0:-1;
   }
 }
 function syncUI(){
+  syncTimer();
   const room=current();
   document.body.dataset.theme=ui.theme;
   $('meta[name="theme-color"]').content=ui.theme==='brand'?'#102420':'#211b19';
   for(const el of all('.palettes button'))pressed(el,ui.theme===el.dataset.theme);
   $('#theme').setAttribute('aria-label',ui.theme==='brand'?'Đổi sang bảng màu Ấm':'Đổi sang bảng màu TruongHA');
-  const alert=hazards().length>0;
+  const alert=hazards().length>0||state[securityId]==='triggered',label=hazardLabel()||'Cửa chính';
   $('#test').classList.toggle('danger',alert);
-  $('#test span').textContent=alert?'Cảnh báo · '+hazardLabel():'Thử cảnh báo';
+  $('#test span').textContent=alert?'Cảnh báo · '+label:'Thử tình huống';
   $('#test').title=$('#test span').textContent;
-  $('#test').setAttribute('aria-label',alert?'Thử cảnh báo · '+hazardLabel():'Thử cảnh báo');
+  $('#test').setAttribute('aria-label',$('#test').title+(alert?' · Thử tình huống':''));
   if(room===overview)updateDashboard();
   else updateControls(room);
   const v=local();
@@ -117,7 +178,13 @@ function draw(time){
     busy=true;
     return end+(value-end)*Math.exp(-dt/ms);
   }
-  for(const [k,v] of Object.entries(levels()))frame[k]=ease(frame[k],v,dragging?35:k==='curtain'?182:96);
+  for(const [k,v] of Object.entries(levels())){
+    if(k==='led'&&ledRate&&frame[k]!==undefined&&!reduced.matches){
+      const step=dt*ledRate;
+      frame[k]=Math.abs(v-frame[k])<=step?v:frame[k]+Math.sign(v-frame[k])*step;
+      if(frame[k]!==v)busy=true;
+    }else frame[k]=ease(frame[k],v,dragging?35:k==='curtain'?182:96);
+  }
   motion.turn=ease(motion.turn,motion.x,dragging?45:140,.00015);
   motion.tilt=ease(motion.tilt,motion.y,dragging?45:140,.00015);
   const room=current();
@@ -125,16 +192,18 @@ function draw(time){
     for(const key of [...room.lamps,...(room.plugs||[])]){
       const el=$('#'+key);
       el.style.setProperty('--level',frame[key]);
-      if(room===living)el.querySelector('b').textContent=Math.round(frame[key]*100)+'%';
+      if(room.lamps.includes(key))el.querySelector('b').textContent=Math.round(frame[key]*100)+'%';
     }
-    if(room!==kitchen){
+    if(room.bindings.curtain){
       $('.window').style.setProperty('--open',frame.curtain);
       $('.handle b').textContent=room===living?Math.round(frame.curtain*100)+'%':state[room.bindings.curtain]?'Mở':'Đóng';
     }
   }
-  const warmth=room===overview? 0.35+lights.reduce((n,id)=>n+frame[id],0)*.122:
+  const warmth=room===overview? .045+lights.reduce((n,id)=>n+frame[id],0)*.193:
+    room===rental? .06+frame.led*.18:
     room===living? 0.06+frame.main*.67+frame.accent*.29+frame.curtain*.16:
-    room===master? 0.12+frame.main*.51+frame.night*.31+frame.curtain*.13:.24+frame.main*.67;
+    room===master? 0.12+frame.main*.51+frame.night*.31+frame.curtain*.13:.075+frame.main*.835;
+  $('main').style.setProperty('--radiance',frame.led||0);
   $('main').style.setProperty('--warmth',Math.min(1,warmth));
   $('main').style.setProperty('--movie',(frame.tv||frame[living.bindings.tv]||0)*.58);
   const air=renderer&&flowing&&!reduced.matches&&time<airUntil;
@@ -147,7 +216,7 @@ function draw(time){
 }
 function unavailable(error){
   console.warn('Không hiển thị được mô hình 3D',error);
-  renderer=null;
+  renderer?.dispose();renderer=null;
   canvas.hidden=$('#pins').hidden=true;
   $('.fallback').hidden=false;
 }
@@ -178,7 +247,7 @@ function setState(patch={}){
   if(patch.tab||patch.view||before!==hazardLabel())syncLayout();
   syncUI();
   if(action==='away'||action==='sleep')promptPending();
-  if(before!==hazardLabel())toast(hazards().length?'Cảnh báo '+hazardLabel()+' ở bếp · Còi đang bật':'Đã hết sự cố');
+  if(before!==hazardLabel())toast(hazards().length?'Cảnh báo '+hazardLabel()+' ở bếp · Còi đang bật':state[sirenId]?'Bếp bình thường · An ninh vẫn báo động':'Đã hết sự cố');
   return getState();
 }
 function setLocal(patch){
@@ -187,8 +256,7 @@ function setLocal(patch){
 }
 function toggle(key){
   const value=local()[key];
-  const next=current()===living&&remembered[key]?(value?0:remembered[key]):!value;
-  setLocal({[key]:next});
+  setLocal({[key]:!value});
 }
 function mount(room,initial=false){
   if(!initial&&room===current())return;
@@ -214,7 +282,6 @@ function resolveRoom(id){
 }
 function openRoom(id){
   const room=resolveRoom(id);
-  if(!room.build){toast('Sẽ dựng ở đợt 2');return}
   if(room===current()){
     if(room===overview)$('#dashboard').scrollTop=0;
     return;
@@ -224,8 +291,7 @@ function openRoom(id){
 }
 function route(initial=false){
   const room=resolveRoom(location.hash);
-  mount(room.build?room:overview,initial);
-  if(!room.build)toast('Sẽ dựng ở đợt 2');
+  mount(room,initial);
 }
 
 for(const el of all('[data-icon]'))el.innerHTML=icon(el.dataset.icon);
@@ -253,7 +319,7 @@ $('#theme').onclick=()=>{
   setState({theme:ui.theme==='warm'?'brand':'warm'});
   toast(ui.theme==='warm'?'Ấm':'TruongHA');
 };
-$('#test').onclick=testHazard;
+$('#test').onclick=testSituation;
 for(const el of all('[data-open]'))el.onclick=()=>setLocal({curtain:+el.dataset.open});
 for(const el of all('[data-step]'))el.onclick=()=>setLocal({target:local().target+Number(el.dataset.step)});
 $('#acPower').onclick=()=>toggle('ac');
@@ -280,11 +346,10 @@ window.addEventListener('hashchange',()=>route());
 window.addEventListener('resize',schedule);
 document.addEventListener('visibilitychange',schedule);
 for(const media of [tablet,wide,sideways])media.addEventListener('change',()=>{syncLayout();schedule()});
-reduced.addEventListener('change',schedule);
+quietMotion=reduced.matches;
+reduced.addEventListener('change',()=>{quietMotion=reduced.matches;schedule()});
 new ResizeObserver(schedule).observe($('.hero'));
-livingScene('evening');
-applyLocal(master,{main:true,night:true,curtain:true});
-applyLocal(kitchen,{main:true});
+startEvening();
 setupDashboard();
 route(true);
 enableRenderer();

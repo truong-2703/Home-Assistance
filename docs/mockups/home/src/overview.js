@@ -168,13 +168,18 @@ function overviewRig(T,scene,maps){
   sun.shadow.bias=-.00036;sun.shadow.normalBias=.015;
   scene.add(sun,sky);
   const alarm=k.pool(0xff4622,-4.2,2.14,2.5,4.35);
+  const entry=k.pool(0xffca84,-1.6,1.91,3,3.45);
   const screen=k.pool(0x68bcff,-1.61,1.18,-2,3.48);
   const floorPlane=new T.Plane(new T.Vector3(0,1,0),-.39);
   return {...projection(T,{w:12.43,d:10.51,h:1.43,yaw:.548,pitch:.833,
     full:true,center:[0,-.53],anchors}),update(v){
     pools.forEach(fn=>fn(v));drapes.forEach(fn=>fn(v));furnish(v);
-    sky.intensity=.746+.13*v[living.bindings.curtain];
-    shellLights(v);
+    const day=clamp(lights.reduce((n,id)=>n+v[id],0)/4.35,0,1);
+    sky.color.setHex(0x95baff).lerp(new T.Color(0xf3eeff),day);
+    sky.intensity=.29+(.456+.13*v[living.bindings.curtain])*day;
+    sun.color.setHex(0xa8c5ff).lerp(new T.Color(0xffdec0),day);
+    sun.intensity=.13+1.19*day;
+    shellLights(v);entry.intensity=6*v[hallway.bindings.main];
     alarm.intensity=11*Math.max(v[smokeId],v[gasId]);
     screen.intensity=3.2*v[living.bindings.tv];
   },pick(ray){

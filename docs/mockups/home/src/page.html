@@ -10,7 +10,7 @@
 <body>
   <div class="wordmark"><i data-icon="brand"></i>TruongHA</div>
   <div class="tools">
-    <button id="test" aria-label="Thử cảnh báo" title="Thử cảnh báo" aria-haspopup="dialog"><i data-icon="alert"></i><span>Thử cảnh báo</span></button>
+    <button id="test" aria-label="Thử tình huống" title="Thử tình huống" aria-haspopup="dialog"><i data-icon="alert"></i><span>Thử tình huống</span></button>
     <div class="views" role="group" aria-label="Giao diện">
       <button data-view="web">Web</button>
       <button data-view="phone">Điện thoại</button>
@@ -59,6 +59,24 @@
       <section id="lights" role="tabpanel"></section>
       <h2 id="plugTitle">Ổ cắm</h2>
       <section id="plugs" hidden></section>
+      <h2 data-title="heat">Nước nóng</h2>
+      <section id="heat" hidden></section>
+      <h2 data-title="entry">Cửa chính</h2>
+      <section id="entry" hidden>
+        <button class="glass" id="bolt"><i class="disc"></i><span><strong></strong><small></small></span><b></b></button>
+        <div class="glass entry-status"><i data-icon="siren"></i><span>Còi báo động</span><strong id="alarmStatus"></strong></div>
+      </section>
+      <h2 data-title="color">Màu ánh sáng</h2>
+      <section id="color" class="glass" hidden>
+        <div id="swatches" role="group" aria-label="Màu ánh sáng"></div>
+        <input id="hue" type="range" min="0" max="359" aria-label="Sắc độ">
+      </section>
+      <h2 data-title="auto">Tự động hóa</h2>
+      <section id="auto" class="glass" hidden>
+        <button id="automatic"><i data-icon="auto"></i>Đèn tự động<i class="switch"></i></button>
+        <label for="threshold">Bật khi dưới <b></b></label>
+        <input id="threshold" type="range" min="0" max="200" step="5" aria-label="Ngưỡng sáng">
+      </section>
       <h2 id="sensorTitle">Cảm biến</h2>
       <section id="sensors" aria-live="polite" hidden></section>
       <section id="curtain" role="tabpanel" hidden>
@@ -87,8 +105,20 @@
     <nav aria-label="Điều hướng chính"></nav>
     <div class="toast" role="status"></div>
   </main>
-  <dialog aria-labelledby="question">
+  <dialog aria-labelledby="question" aria-describedby="detail">
     <h2 id="question"></h2>
+    <div id="snapshot" hidden role="img" aria-label="Ảnh giả lập có người ở cửa chính">
+      <svg viewBox="0 0 260 94" aria-hidden="true">
+        <path fill="#594c45" d="M0 0H260V94H0Z"/>
+        <path fill="#928276" d="M0 0H260L187 24H65ZM0 94L65 71H187L260 94Z"/>
+        <path fill="#322e30" d="M65 24H187V71H65Z"/>
+        <path fill="#d9b58a" d="M76 27H97V71H76ZM111 27H132V71H111Z"/>
+        <path fill="#2d2422" d="M19 16L48 24V78L19 89ZM201 23L236 14V88L201 78Z"/>
+        <circle fill="#18171b" cx="161" cy="40" r="14"/>
+        <path fill="#18171b" d="M127 94Q128 51 161 51T195 94Z"/>
+      </svg>
+      <small>Cửa chính · Ảnh giả lập</small>
+    </div>
     <p id="detail"></p>
     <div id="options"></div>
     <button id="cancel">Đóng</button>

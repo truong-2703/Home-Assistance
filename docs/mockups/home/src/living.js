@@ -263,7 +263,8 @@ function livingRig(T,scene,maps,devices){
     // A little cool ambient fill keeps silhouettes legible after master off.
     const {main,accent,curtain,tv,ac}=v;
     key.intensity=11.8*main;
-    sky.intensity=.32+.52*main+.24*curtain+.16*accent+.13*tv;
+    sky.color.setHex(0xa3bdff).lerp(new T.Color(0xe2e4ff),Math.max(main,accent,curtain));
+    sky.intensity=.28+.57*main+.24*curtain+.16*accent+.13*tv;
     bounce.intensity=.1+.88*main+.23*accent;
     led.intensity=2.6*accent;
     screen.intensity=5.6*tv;

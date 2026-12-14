@@ -36,7 +36,8 @@ def refresh():
         "base": site["settings"]["base_load_watts"],
         "areas": {key: {"name": area["name"], **area["twin"]}
                   for key, area in site["areas"].items() if "twin" in area},
-        "features": {k: site["features"][k] for k in ("movie", "leave_home", "bedtime")},
+        "features": {k: site["features"][k] for k in ("movie", "leave_home", "bedtime",
+                                                     "security", "night_path", "rental_room")},
         "devices": {d["id"]: {k: d[k] for k in (
             "name", "watts", "fan_watts", "temperature_sensor", "target_temp",
             "initial", "sim_initial", "twin") if k in d} for d in site["devices"]}

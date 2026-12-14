@@ -110,7 +110,26 @@
         "climate.kids_room_ac"
       ],
       "tv": "media_player.living_room_tv"
-    }
+    },
+    "security": {
+      "lock": "lock.front_door_lock",
+      "door": "binary_sensor.front_door_contact",
+      "siren": "switch.apartment_siren",
+      "flash_lights": [
+        "light.living_room_main_light",
+        "light.hallway_light"
+      ],
+      "camera_image": "/local/camera/person_detected.png"
+    },
+    "night_path": {
+      "motion": "binary_sensor.hallway_motion",
+      "lights": [
+        "light.hallway_light",
+        "light.bathroom_light"
+      ],
+      "off_after": "00:00:20"
+    },
+    "rental_room": true
   },
   "devices": {
     "light.living_room_main_light": {

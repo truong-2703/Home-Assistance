@@ -15,17 +15,22 @@ const homeScenes={home:'Ở nhà',away:'Đi vắng',movie:'Xem phim',sleep:'Đi 
 const tabLabels={lights:'Đèn',curtain:'Rèm',ac:'Điều hòa',scenes:'Ngữ cảnh',plugs:'Ổ cắm',sensors:'Cảm biến'};
 const modes={home:'Ở nhà',away:'Đi vắng',night:'Ban đêm'};
 const security={disarmed:'Tắt',armed_away:'Đi vắng',armed_night:'Ban đêm',triggered:'Báo động'};
+const ledId='light.rental_room_bed_led_strip',presenceId='binary_sensor.rental_room_bed_presence';
+const luxId='sensor.rental_room_bed_illuminance',autoId='input_boolean.rental_room_auto_light';
+const thresholdId='input_number.rental_room_lux_threshold',contactId=features.security.door;
+const pathMotion=features.night_path.motion,flashLights=features.security.flash_lights;
+const rentalNames={[ledId]:'Đèn LED',[presenceId]:'Hiện diện',[luxId]:'Độ sáng phòng',[autoId]:'Đèn tự động',[thresholdId]:'Ngưỡng sáng'};
+Object.assign(tabLabels,{heat:'Bình nóng lạnh',entry:'Cửa chính',color:'Màu sắc',auto:'Tự động'});
 const state={
   [modeId]:'home',[securityId]:'disarmed',
-  'light.rental_room_bed_led_strip':false,'binary_sensor.rental_room_bed_presence':false,
-  'sensor.rental_room_bed_illuminance':200
+  [ledId]:80,[presenceId]:true,[luxId]:8,[autoId]:true,[thresholdId]:30,ledColor:[255,200,140]
 };
 const ui={room:'nha',tab:'lights',theme:'warm',view:'web',scene:'evening'};
-const remembered={main:80,accent:55};
+const remembered={[ledId]:80};
 const domain=type=>Object.keys(devices).filter(id=>id.startsWith(type+'.'));
 const lights=domain('light'), acs=domain('climate'), covers=domain('cover');
 for(const [id,d] of Object.entries(devices)){
-  state[id]=d.target_temp?{on:false,target:d.target_temp,sleep:false}:d.initial??d.sim_initial??false;
+  state[id]=lights.includes(id)?0:d.target_temp?{on:false,target:d.target_temp,sleep:false}:d.initial??d.sim_initial??false;
 }
 function estimate(){
   return Object.entries(devices).reduce((sum,[id,d])=>{
@@ -59,21 +64,55 @@ function local(room=current()){
   }
   return out;
 }
-function assign(id,value){
+function assign(id,value,flashing=false){
   if(!Object.hasOwn(state,id))return;
-  if(id===modeId){if(Object.hasOwn(modes,value))state[id]=value;return}
-  if(id===securityId){if(Object.hasOwn(security,value))state[id]=value;return}
+  if(id===modeId){
+    if(Object.hasOwn(modes,value)){
+      state[id]=value;
+      if(value!=='night'){
+        pathLights.clear();cancelEvent('path');
+        if(events.delete('walk'))state[pathMotion]=false;
+      }
+    }
+    return;
+  }
+  if(id===securityId){
+    if(Object.hasOwn(security,value)){
+      state[id]=value;
+      if(value!=='triggered'){
+        cancelEvent('alarm');
+        cancelEvent('flash');
+        flashingLights.clear();
+        if(!hazards().length)state[sirenId]=false;
+      }
+    }
+    return;
+  }
+  if(id===sirenId)return;
+  if(id==='ledColor'){
+    if(Array.isArray(value)&&value.length===3&&value.every(Number.isFinite))
+      state[id]=value.map(n=>clamp(Math.round(n),0,255));
+    return;
+  }
+  if(id===thresholdId||id===luxId){
+    if(id===luxId&&value===null)state[id]=null;
+    else if(Number.isFinite(value))state[id]=id===luxId?clamp(value,0,1000):clamp(Math.round(value/5)*5,0,200);
+    return;
+  }
   if(acs.includes(id)){
     const old=state[id],v=typeof value==='object'&&value?value:{on:value};
     state[id]={on:v.on===undefined?old.on:!!v.on,
       target:Number.isFinite(v.target)?clamp(Math.round(v.target),16,30):old.target,
       sleep:v.sleep??(v.target!==undefined||v.on===false?false:old.sleep)};
-  }else if(id===living.bindings.main||id===living.bindings.accent||id===living.bindings.curtain){
-    const key=id===living.bindings.main?'main':id===living.bindings.accent?'accent':'curtain';
-    if(typeof value==='boolean')value=value?(remembered[key]||100):0;
+  }else if(lights.includes(id)||id===ledId||id===living.bindings.curtain){
+    if(typeof value==='boolean')value=value?(remembered[id]||100):0;
     if(!Number.isFinite(value))return;
+    // A newer command supersedes pending changes to this lamp only.
+    if(pathLights.delete(id)&&!pathLights.size)cancelEvent('path');
+    if(!flashing&&flashingLights.delete(id)&&!flashingLights.size)cancelEvent('flash');
     state[id]=clamp(Math.round(value),0,100);
-    if(state[id]&&key!=='curtain')remembered[key]=state[id];
+    if(id===ledId)ledRate=0;
+    if(state[id]&&id!==living.bindings.curtain)remembered[id]=state[id];
   }else if(id.startsWith('sensor.')){
     if(Number.isFinite(value))state[id]=value;
   }else state[id]=!!value;
@@ -89,19 +128,26 @@ function livingScene(name){
   applyLocal(living,presets[name]);
   ui.scene=name;
 }
+function startEvening(){
+  livingScene('evening');
+  applyLocal(master,{main:true,night:true,curtain:true});
+  applyLocal(kitchen,{main:true});
+  applyLocal(kids,{main:70});
+  applyLocal(hallway,{main:60});
+  applyLocal(bathroom,{main:70});
+}
 const bulk=(ids,value)=>ids.forEach(id=>assign(id,value));
 function homeScene(name){
   const movie=features.movie,bed=features.bedtime;
+  if(name!=='movie')assign(securityId,{home:'disarmed',away:'armed_away',sleep:'armed_night'}[name]);
   if(name==='home'){
-    state[modeId]='home';
-    state[securityId]='disarmed';
-    if(!hazards().length)state[sirenId]=false;
+    assign(modeId,'home');
     return;
   }
   ui.scene=null;
   if(name==='movie'){
     bulk(movie.lights_off,false);
-    bulk(movie.lights_on,true);
+    bulk(movie.lights_on,24);
     bulk(movie.curtains,false);
     assign(movie.tv,true);
     return;
@@ -110,28 +156,103 @@ function homeScene(name){
   bulk(covers,false);
   bulk(acs,false);
   if(name==='away'){
-    state[modeId]='away';
-    state[securityId]='armed_away';
+    assign(modeId,'away');
     bulk(features.leave_home.turn_off,false);
     state[lockId]=true;
   }else{
-    state[modeId]='night';
-    state[securityId]='armed_night';
+    assign(modeId,'night');
+    if(events.delete('walk'))state[pathMotion]=false;
     assign(bed.tv,false);
     bulk(bed.acs_sleep,{on:true,sleep:true,target:26});
   }
 }
+// Queue simulation events independently of animation frames. A time jump
+// advances all pending waits in order, including events created by callbacks.
+const events=new Map();
+const pathLights=new Set(),flashingLights=new Set();
+let ledRate=0,offsetMs=0,atEvent=null,quietMotion=false;
+const simNow=()=>atEvent??Date.now()+offsetMs;
+function later(key,ms,label,run){
+  events.set(key,{due:simNow()+ms,label,run});
+}
+function cancelEvent(key){events.delete(key)}
+function nextEvent(){
+  return [...events].sort((a,b)=>a[1].due-b[1].due)[0];
+}
+function advance(ms=0){
+  offsetMs+=ms;
+  const until=simNow();
+  while(events.size){
+    const [key,event]=nextEvent();
+    if(event.due>until)break;
+    events.delete(key);
+    atEvent=event.due;
+    try{event.run()}finally{atEvent=null}
+  }
+}
+const pathSeconds=features.night_path.off_after.split(':').reduce((sum,n)=>60*sum+Number(n),0);
+const dark=()=>state[luxId]===null||state[luxId]<state[thresholdId];
+function autoLed(date=new Date()){
+  if(!state[autoId]||!state[presenceId]||!dark()||state[ledId])return;
+  // The rental automation uses local wall time, independent of apartment scenes.
+  const minutes=date.getHours()*60+date.getMinutes(),night=minutes>=1350||minutes<360;
+  state.ledColor=night?[255,120,30]:[255,200,140];
+  assign(ledId,night?10:80);
+  ledRate=state[ledId]/100/(night?2000:1000);
+}
+function intrusion(){
+  assign(securityId,'triggered');
+  state[sirenId]=true;
+  ui.scene=null;
+  later('alarm',600000,'Trở lại an ninh Đi vắng',()=>assign(securityId,'armed_away'));
+  for(const id of flashLights)flashingLights.add(id);
+  function flash(i){
+    if(i===6||quietMotion){bulk(flashingLights,100);return}
+    for(const id of flashingLights)assign(id,state[id]?0:100,true);
+    later('flash',700,'Nháy đèn',()=>flash(i+1));
+  }
+  flash(0);
+}
 function patchEntities(patch){
+  const opened=state[contactId],moving=state[pathMotion],occupied=state[presenceId],low=state[luxId]!==null&&dark();
   const smokeBefore=state[smokeId],gasBefore=state[gasId];
+  if(Object.hasOwn(patch,luxId))cancelEvent('dusk');
+  if(Object.hasOwn(patch,pathMotion))cancelEvent('walk');
+  if(Object.hasOwn(patch,contactId))cancelEvent('door');
   for(const [id,value] of Object.entries(patch)){
     if(Object.values(living.bindings).includes(id)&&state[id]!==value)ui.scene=null;
     assign(id,value);
+  }
+  if(!opened&&state[contactId]&&state[securityId]==='armed_away')intrusion();
+  if(moving!==state[pathMotion]){
+    cancelEvent('path');
+    if(state[pathMotion]&&state[modeId]==='night'){
+      bulk(features.night_path.lights,35);
+      for(const id of features.night_path.lights)pathLights.add(id);
+    }else if(!state[pathMotion]&&pathLights.size){
+      later('path',pathSeconds*1000,'Tắt đèn lối đi',()=>bulk(pathLights,false));
+    }
+  }
+  if(occupied!==state[presenceId]){
+    cancelEvent('empty');
+    if(state[presenceId])autoLed();
+    else later('empty',180000,'Kiểm tra phòng vắng',()=>{
+      if(!state[autoId])return;
+      const from=state[ledId];
+      assign(ledId,false);
+      ledRate=from/100/3000;
+    });
+  }
+  if(Object.hasOwn(patch,luxId)){
+    if(!dark()||state[luxId]===null)cancelEvent('dark');
+    // A new crossing starts a fresh one-minute wait.
+    else if(!low)later('dark',60000,'Kiểm tra trời tối',()=>autoLed());
   }
   if((!smokeBefore&&state[smokeId])||(!gasBefore&&state[gasId])){
     state[sirenId]=true;
     state[lockId]=false;
     if(!smokeBefore&&state[smokeId]){
-      bulk(lights,true);
+      bulk(lights,100);
       bulk(acs,false);
       ui.scene=null;
     }
@@ -139,8 +260,40 @@ function patchEntities(patch){
     state[sirenId]=false;
   }
 }
+function simulate(name){
+  if(name==='door'){
+    if(state[securityId]!=='armed_away')return 'Chọn Đi vắng để bật an ninh trước khi thử';
+    if(state[contactId])return 'Cửa chính đang mở';
+    patchEntities({[outdoorId]:34,[contactId]:true});
+    later('door',4000,'Đóng cửa',()=>patchEntities({[contactId]:false}));
+    return '14:00 · Cửa bị mở 4 giây · Báo động 10 phút hoặc đến khi tắt';
+  }
+  if(name==='walk'){
+    if(state[modeId]!=='night')return 'Chọn Đi ngủ để bật chế độ Ban đêm trước khi thử';
+    patchEntities({[pathMotion]:true});
+    later('walk',4000,'Hết chuyển động',()=>patchEntities({[pathMotion]:false}));
+    return '02:00 · Đi lại 4 giây · Mô phỏng '+pathSeconds+' giây chờ tắt';
+  }
+  if(name==='enter'){
+    const wasOn=state[ledId];
+    patchEntities({[luxId]:8,[presenceId]:true});
+    return !state[autoId]?'Đèn tự động đang tắt':!dark()?'8 lx chưa thấp hơn ngưỡng':
+      wasOn?'Giữ nguyên đèn đang bật':state[ledId]?'Đã bật LED '+state[ledId]+'%':'Đang có người trong phòng';
+  }
+  if(name==='dusk'){
+    patchEntities({[ledId]:false,[luxId]:250,[presenceId]:true});
+    later('dusk',2000,'Giảm còn 15 lx',()=>patchEntities({[luxId]:15}));
+    return '250 → 15 lx · Chờ 1 phút nếu dưới ngưỡng';
+  }
+  if(name==='leave'){
+    cancelEvent('dusk');
+    patchEntities({[presenceId]:false});
+    return 'Vắng 3 phút sẽ tắt nếu bật tự động';
+  }
+}
 function getState(){
-  return JSON.parse(JSON.stringify({...state,[powerId]:estimate(),...ui}));
+  return JSON.parse(JSON.stringify({...state,[powerId]:estimate(),...ui,
+    'image.front_door_camera':state[securityId]==='triggered'?'person_detected':'hallway_empty'}));
 }
 // Convert the active room to animation targets, leaving device values intact.
 function levels(){
@@ -155,7 +308,8 @@ function levels(){
   }
   const out={};
   for(const [k,v] of Object.entries(local())){
-    out[k]=current()===living&&['main','accent','curtain'].includes(k)?v/100:+v;
+    out[k]=current().lamps.includes(k)||(current()===living&&k==='curtain')?v/100:+v;
   }
+  if(current()===rental)state.ledColor.forEach((n,i)=>out['rgb'+i]=n/255);
   return out;
 }

@@ -15,7 +15,7 @@ function masterRig(T,scene,maps,p){
   const cloth=color=>standard(color,{map:maps.upholstery,roughness:.98});
   kit.plinth(6.8,4.1,maps.boards);
   const north=group(g,0,0,-2.05),east=group(g,3.4,0,0,-Math.PI/2);
-  glazing(north,6.8,H,p.curtain.w,.66,2.52,0,'#d3beaa');
+  const windowLight=glazing(north,6.8,H,p.curtain.w,.66,2.52,0,'#d3beaa');
   molding(north,6.8,H);
   box(east,'#879795',0,H/2,-.072,4.1,H,.14,0,false);
   molding(east,4.1,H);
@@ -147,7 +147,8 @@ function masterRig(T,scene,maps,p){
     ceiling(v.main);silk.emissiveIntensity=v.night*2.35;halo.opacity=v.night*.66;
     status.emissiveIntensity=v.ac*2.1;
     breeze(v.ac*clamp(v.temperature-v.target,0,1),time,reduced);
-    light(.41+.47*v.main+.21*v.curtain+.11*v.night,.16+.74*v.main+.17*v.curtain,10.8*v.main);
+    windowLight(Math.max(v.main,v.night,v.curtain));
+    light(.29+.59*v.main+.21*v.curtain+.11*v.night,.085+.815*v.main+.17*v.curtain,10.8*v.main);
     bedside.intensity=v.night*2.59;sunset.intensity=v.curtain*4.14;
   }};
 }
