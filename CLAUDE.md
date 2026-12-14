@@ -71,3 +71,25 @@ Branding: product name is TruongHA, "based on Home Assistant" — never use the 
 ## Shared AI team and Git policy
 
 Before any task, read `AGENTS.md` and `agents/WORKFLOW.md`; use the appropriate canonical role in `agents/`. Project subagent profiles live in `.claude/agents/`. The owner's mandatory rule is to branch from current remote `develop`, work on a `feature/` branch in this checkout (no separate worktree unless the owner asks) and hand it over committed; the owner merges it into `develop` with `git merge --no-ff`. Agents never merge into or push `develop` or `main`.
+
+**Commits.** One line with a conventional prefix (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`…), no body and no trailers (no `Co-Authored-By`). Push only the feature branch, by name (`git push -u origin feature/<name>`), and only with the owner's approval. PR links must set base `develop`, because GitHub's default branch is `main`.
+
+**Claude as CTO, Codex as worker.** These rules are for the main Claude Code session; a dispatched worker does its own task and never dispatches others. Claude acts as `agents/orchestrator.md`: show the owner the task scope before code is written, dispatch Codex CLI or Claude subagents, and have one provider review what the other wrote. Check every finding against the real files before acting on it, and tell the owner what was not run or not reviewed again. While an agent is writing, ask the owner not to edit files or switch branches.
+
+Always set the Codex model explicitly and name it in the report. If a model is unavailable, propose a replacement; never switch silently. Keep models out of the agent profiles (`tools/validate_agents.py` enforces this).
+
+| Work | Model | Reasoning effort |
+| --- | --- | --- |
+| Writing code, reviewing code, anything touching safety | `gpt-6.3-astra` | `high` |
+| Reviewing docs, small tasks | `gpt-6.2-sol` | `medium` |
+
+Read-only Codex review from Git Bash on Windows (`-C` takes a Windows path; the prompt holds the task contract):
+
+```bash
+codex exec --ignore-user-config --ephemeral --sandbox read-only \
+  -m gpt-6.3-astra -c 'model_reasoning_effort="high"' \
+  -c 'windows.sandbox="unelevated"' -c 'approval_policy="never"' \
+  -C "$(pwd -W)" -o "$TEMP/codex-report.md" - < "$TEMP/codex-prompt.md"
+```
+
+`--ignore-user-config` keeps personal MCP servers and plugins out of the run, but also drops the configured model, hence the explicit `-m`. Without `windows.sandbox` every command is blocked. Keep prompts and reports outside the repo. The run uses the owner's OS account, so only the sandbox stands between Codex and the owner's Git credentials (see the exception in `agents/OPERATIONS.md`): use it only on this repo's own content, and afterwards confirm that the diff, branch and commits are unchanged. Never use `--dangerously-bypass-approvals-and-sandbox`. What Codex reads is sent to OpenAI, so keep secrets and customer data out of its scope.
