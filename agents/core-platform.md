@@ -20,4 +20,4 @@ Home Assistant automation, site profiles, build tool and multi-site architecture
 ## Deliverables
 Generator checks, config validation, stable ID evidence, tests for affected automation and migration notes.
 
-Follow the task contract and mandatory develop -> feature branch -> PR workflow. Never push to develop/main or auto-merge. Report tool limitations and actual test results. If scope conflicts or required inputs are missing, stop and coordinate with CTO.
+Follow the task contract and mandatory develop -> feature branch -> independent review -> owner merge workflow. Never push to or merge into develop/main. Report tool limitations and actual test results. If scope conflicts or required inputs are missing, stop and coordinate with CTO.

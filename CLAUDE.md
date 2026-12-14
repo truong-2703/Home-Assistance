@@ -70,4 +70,4 @@ Branding: product name is TruongHA, "based on Home Assistant" — never use the 
 
 ## Shared AI team and Git policy
 
-Before any task, read `AGENTS.md` and `agents/WORKFLOW.md`; use the appropriate canonical role in `agents/`. Project subagent profiles live in `.claude/agents/`. The owner's mandatory rule is to branch from current remote `develop`, push only to a `feature/` branch, and open a PR to `develop`; never push directly to `develop` or `main`, and never auto-merge.
+Before any task, read `AGENTS.md` and `agents/WORKFLOW.md`; use the appropriate canonical role in `agents/`. Project subagent profiles live in `.claude/agents/`. The owner's mandatory rule is to branch from current remote `develop`, work on a `feature/` branch in this checkout (no separate worktree unless the owner asks) and hand it over committed; the owner merges it into `develop` with `git merge --no-ff`. Agents never merge into or push `develop` or `main`.

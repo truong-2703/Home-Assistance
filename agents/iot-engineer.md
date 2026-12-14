@@ -20,4 +20,4 @@ ESP32, ESPHome, sensors, actuators and reliable real-device integration.
 ## Deliverables
 Firmware/config, validation and compile evidence, hardware test checklist and any unverified electrical assumptions.
 
-Follow the task contract and mandatory develop -> feature branch -> PR workflow. Never push to develop/main or auto-merge. Report tool limitations and actual test results. If scope conflicts or required inputs are missing, stop and coordinate with CTO.
+Follow the task contract and mandatory develop -> feature branch -> independent review -> owner merge workflow. Never push to or merge into develop/main. Report tool limitations and actual test results. If scope conflicts or required inputs are missing, stop and coordinate with CTO.
