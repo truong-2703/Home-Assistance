@@ -1,6 +1,6 @@
 ---
 name: truongha-core-platform
-description: "Home Assistant automation, registry, Python generator and multi-site architecture."
+description: "Home Assistant automation, site profiles, build tool and multi-site architecture."
 tools: Read, Grep, Glob, Edit, Write, Bash
 permissionMode: default
 ---

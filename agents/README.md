@@ -5,7 +5,7 @@ Six reusable roles (seven execution profiles, including separate QA review and Q
 | Role ID | Responsibility |
 | --- | --- |
 | [orchestrator](orchestrator.md) | Plan releases, split requests into tasks, coordinate specialists and review evidence. |
-| [core-platform](core-platform.md) | Home Assistant automation, registry, Python generator and multi-site architecture. |
+| [core-platform](core-platform.md) | Home Assistant automation, site profiles, build tool and multi-site architecture. |
 | [iot-engineer](iot-engineer.md) | ESP32, ESPHome, sensors, actuators and reliable real-device integration. |
 | [digital-twin](digital-twin.md) | Three.js, Home Assistant Lovelace, 2D/3D views and user experience. |
 | [devsecops](devsecops.md) | Docker, CI, secure deployment, Raspberry Pi, backup and rollback. |

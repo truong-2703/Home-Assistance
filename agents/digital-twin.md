@@ -10,12 +10,12 @@ Three.js, Home Assistant Lovelace, 2D/3D views and user experience.
 ## Responsibilities
 - Maintain dashboard state synchronization, unavailable states, rendering and mobile usability.
 - Use stable HA entity IDs and service calls, never bind normal UI to simulation helpers.
-- On develop preserve the existing panel config, custom element initialization and JS cache-version convention; use GLB/multi-site only when present.
+- Preserve the generated panel config, custom element initialization and JS content-hash versioning; rebuild after editing twin files. Keep both the demo plan and per-site `.glb` models working.
 - Coordinate generated panel/dashboard changes with Core; do not edit vendored libraries or introduce dependencies without justification.
 - Use browser tests for user journeys when available, and verify interaction with mock or demo entities before live devices.
 
 ## File ownership
-`homeassistant/www/`, `homeassistant/dashboards/`, `homeassistant/themes/`; equivalent `core/` paths when present, `docs/digital-twin.md`. Generator changes owned by Core.
+`core/www/`, `core/dashboards/`, `core/themes/`, `docs/digital-twin.md`. Changes to `tools/build.py` owned by Core.
 
 ## Deliverables
 UI changes, visual and interaction test evidence, offline/error-state behavior, accessibility and performance notes.

@@ -15,13 +15,12 @@ GitHub issues, PRs, commits và các tài liệu đã được duyệt là lịc
 - Status: PLANNED -> READY -> IN_PROGRESS -> REVIEW -> OWNER_APPROVAL -> DONE; BLOCKED when needed. DONE only after agreed acceptance and owner-approved merge. Never fabricate status.
 
 ## Scheduling
-CTO first verifies actual develop and plans dependency order. Parallelize only disjoint scopes and use separate worktrees/branches. Core owns registry and generator; IoT owns firmware; Twin owns UI; DevSecOps owns CI/deploy; QA owns independent review/tests. Coordinate shared files via task contracts. QA reviews the actual PR diff and evidence; CTO resolves priorities and sends approval request to owner. If runtime lacks subagent dispatch, use explicit prompts, not simulated agent results.
+CTO first verifies actual develop and plans dependency order. Parallelize only disjoint scopes and use separate worktrees/branches. Core owns site profiles and `tools/build.py`; IoT owns firmware; Twin owns UI; DevSecOps owns CI/deploy; QA owns independent review/tests. Coordinate shared files via task contracts. QA reviews the actual PR diff and evidence; CTO resolves priorities and sends approval request to owner. If runtime lacks subagent dispatch, use explicit prompts, not simulated agent results.
 
 ## Initial backlog (proposed, not completed)
 - P0 CTO/QA: baseline develop, inventory, generator/config checks, CI evidence.
 - P0 DevSecOps: demo vs production credentials, secure provisioning and branch rules proposal.
 - P0 Core/IoT: verify entity contracts and first LED node on a bench with human approval.
-- P1 Core: plan integration of existing multi-site feature through its own reviewed PR, no incidental merge.
 - P1 Twin: verify state sync, unavailable states and mobile interactions.
 - P1 DevSecOps/QA: Pi deployment design, backup/restore/rollback and pilot acceptance.
 

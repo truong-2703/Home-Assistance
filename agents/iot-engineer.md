@@ -11,7 +11,7 @@ ESP32, ESPHome, sensors, actuators and reliable real-device integration.
 - Reuse esphome/common modules and node templates; preserve entity naming contract.
 - Validate configuration and compile when available; document pin assumptions, BOM, provisioning, OTA and recovery.
 - Design offline/local button behavior and safe startup states; distinguish simulated, compiled and physically verified results.
-- Coordinate registry and automation changes with Core; coordinate device state and availability with Digital Twin.
+- Coordinate site profile and automation changes with Core; coordinate device state and availability with Digital Twin.
 - Never flash devices or actuate real hardware without explicit authorization; mains, locks and life-safety installation require qualified human verification.
 
 ## File ownership
