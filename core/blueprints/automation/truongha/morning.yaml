@@ -1,8 +1,9 @@
 blueprint:
   name: "TruongHA · Chào buổi sáng"
   description: >
-    Đúng giờ: tắt an ninh ban đêm, chuyển chế độ Ở nhà, bật đèn, mở rèm, tắt điều hòa phòng ngủ,
-    gửi lời chào kèm nhiệt độ ngoài trời. Build sinh automation này từ features.morning của hồ sơ nhà.
+    Chỉ chạy khi nhà ở chế độ Ở nhà hoặc Ban đêm và an ninh (nếu có) đang tắt hoặc ở chế độ đêm.
+    Tắt an ninh đêm và chuyển sang Ở nhà. Chỉ bật đèn, mở rèm, tắt điều hòa và gửi lời chào
+    khi mọi cảm biến khói và gas đã cấu hình đều báo bình thường.
   domain: automation
   input:
     at:
@@ -12,6 +13,10 @@ blueprint:
       name: Hệ thống an ninh
       default: []
       selector: {entity: {multiple: true, domain: alarm_control_panel}}
+    hazards:
+      name: Cảm biến khói và gas
+      default: []
+      selector: {entity: {multiple: true, domain: binary_sensor}}
     lights:
       name: Đèn bật
       default: []
@@ -42,6 +47,8 @@ triggers:
 
 variables:
   alarm: !input alarm
+  hazards: !input hazards
+  clear_at_start: "{{ hazards | reject('is_state', 'off') | list | count == 0 }}"
   lights: !input lights
   curtains: !input curtains
   acs_off: !input acs_off
@@ -56,27 +63,45 @@ variables:
     {% if acs_off %}{% set parts = parts + ['tắt điều hòa ' ~ rooms] %}{% endif %}
     {{ parts | join(', ') }}
 
+conditions:
+  - "{{ is_state('input_select.home_mode', ['home', 'night']) }}"
+  - "{{ alarm | reject('is_state', ['armed_night', 'disarmed']) | list | count == 0 }}"
+
 actions:
-  - if: "{{ alarm | count > 0 }}"
+  - if: "{{ alarm | select('is_state', 'armed_night') | list | count > 0 }}"
     then:
       - action: alarm_control_panel.alarm_disarm
-        target: {entity_id: "{{ alarm }}"}
+        target: {entity_id: "{{ alarm | select('is_state', 'armed_night') | list }}"}
+  - condition: template
+    value_template: >-
+      {{ is_state('input_select.home_mode', ['home', 'night'])
+         and alarm | reject('is_state', 'disarmed') | list | count == 0 }}
   - action: input_select.select_option
     target: {entity_id: input_select.home_mode}
     data: {option: home}
+  # Mỗi lệnh có thể mất thời gian. Kiểm tra lại ngay trước từng bước.
+  - &can_continue
+    condition: template
+    value_template: >-
+      {{ clear_at_start and hazards | reject('is_state', 'off') | list | count == 0
+         and is_state('input_select.home_mode', 'home')
+         and alarm | reject('is_state', 'disarmed') | list | count == 0 }}
   - if: "{{ lights | count > 0 }}"
     then:
       - action: light.turn_on
         target: {entity_id: "{{ lights }}"}
+  - *can_continue
   - if: "{{ curtains | count > 0 }}"
     then:
       - action: cover.open_cover
         target: {entity_id: "{{ curtains }}"}
+  - *can_continue
   - if: "{{ acs_off | count > 0 }}"
     then:
       - action: climate.set_hvac_mode
         target: {entity_id: "{{ acs_off }}"}
         data: {hvac_mode: "off"}
+  - *can_continue
   - action: script.truongha_notify
     data:
       title: "Chào buổi sáng nhà {{ states('input_text.owner_name') }}!"

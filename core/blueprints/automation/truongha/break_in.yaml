@@ -1,8 +1,10 @@
 blueprint:
   name: "TruongHA · Đột nhập"
   description: >
-    Cửa mở khi an ninh đang ở chế độ đi vắng: kích hoạt báo động, bật còi, nháy đèn, gửi thông báo khẩn
-    (kèm ảnh camera nếu có). Build sinh automation này từ features.security của hồ sơ nhà.
+    Cửa mở khi bật an ninh Đi vắng hoặc Ban đêm sẽ kích hoạt báo động, bật còi, nháy đèn và gửi
+    thông báo khẩn kèm ảnh nếu có. Tắt báo động lúc đèn đang nháy thì đèn trở về trạng thái cũ.
+    Khi có khói hoặc gas, bỏ qua cửa mở và ngừng điều khiển đèn ngay.
+    Nếu mất tín hiệu khói hoặc gas, vẫn báo đột nhập nhưng không điều khiển đèn.
   domain: automation
   input:
     door:
@@ -11,6 +13,10 @@ blueprint:
     alarm:
       name: Hệ thống an ninh
       selector: {entity: {domain: alarm_control_panel}}
+    hazards:
+      name: Cảm biến khói và gas
+      default: []
+      selector: {entity: {multiple: true, domain: binary_sensor}}
     siren:
       name: Còi báo động
       default: []
@@ -24,6 +30,9 @@ blueprint:
       default: ""
       selector: {text: {}}
 
+# Hai cửa có thể cùng mở trước khi bảng báo động kịp đổi trạng thái.
+# Xếp hàng để lượt sau không hủy còi và thông báo của lượt đầu.
+mode: queued
 triggers:
   - trigger: state
     entity_id: !input door
@@ -31,40 +40,73 @@ triggers:
 
 variables:
   alarm: !input alarm
+  armed: "{{ states(alarm) }}"
+  hazards: !input hazards
   siren: !input siren
   flash_lights: !input flash_lights
   camera_image: !input camera_image
-  done: >
-    {% set parts = [] %}
-    {% if camera_image %}{% set parts = parts + ['chụp ảnh camera'] %}{% endif %}
-    {% if siren %}{% set parts = parts + ['bật còi'] %}{% endif %}
-    {% if flash_lights %}{% set parts = parts + ['nháy đèn'] %}{% endif %}
-    {{ parts | join(', ') }}
+  opened_at: "{{ states('sensor.home_clock') }}"
 
 conditions:
-  - "{{ is_state(alarm, 'armed_away') }}"
+  - "{{ armed in ['armed_away', 'armed_night'] }}"
+  - "{{ hazards | select('is_state', 'on') | list | count == 0 }}"
 
 actions:
+  # Điều kiện ở trên được xét khi vào hàng. Bỏ sự kiện cũ nếu đã đổi chế độ.
+  - condition: template
+    value_template: >-
+      {{ is_state(alarm, armed) and states[alarm].last_changed <= trigger.to_state.last_changed
+         and hazards | select('is_state', 'on') | list | count == 0 }}
   - action: alarm_control_panel.alarm_trigger
     target: {entity_id: "{{ alarm }}"}
-  - if: "{{ siren | count > 0 }}"
+  # Không chờ hàng đợi thông báo điện thoại trước khi bật còi và nháy đèn.
+  - action: script.turn_on
+    continue_on_error: true
+    target: {entity_id: script.truongha_notify}
+    data:
+      variables:
+        title: "CẢNH BÁO: cửa chính bị mở!"
+        message: >-
+          Cửa chính bị mở lúc {{ opened_at }} khi cả nhà {{ 'đang ngủ' if armed == 'armed_night' else 'đi vắng' }}.
+        level: critical
+        image: "{{ camera_image }}"
+  - if: "{{ siren | count > 0 and is_state(alarm, 'triggered') and hazards | select('is_state', 'on') | list | count == 0 }}"
     then:
       - action: homeassistant.turn_on
+        continue_on_error: true
         target: {entity_id: "{{ siren }}"}
-  - action: script.truongha_notify
-    data:
-      title: "CẢNH BÁO: cửa chính bị mở!"
-      message: >-
-        Cửa chính bị mở lúc {{ states('sensor.home_clock') }} khi cả nhà đi vắng.{{ (' Đã ' ~ done ~ '.') if done else '' }}
-      level: critical
-      image: "{{ camera_image }}"
-  - if: "{{ flash_lights | count > 0 }}"
+  - variables:
+      was_on: "{{ flash_lights | select('is_state', 'on') | list }}"
+      was_off: "{{ flash_lights | select('is_state', 'off') | list }}"
+  - if: "{{ (was_on + was_off) | count > 0 and is_state(alarm, 'triggered') }}"
     then:
       - repeat:
-          count: 6
+          while:
+            - "{{ repeat.index <= 6 and is_state(alarm, 'triggered') }}"
+            # Kể cả sự cố đã hết trong lúc chờ lệnh trước, không nháy hay khôi phục nữa.
+            - &lights_safe >-
+              {{ hazards | reject('is_state', 'off') | list | count == 0
+                 and expand(hazards) | selectattr('last_changed', 'gt', trigger.to_state.last_changed) | list | count == 0 }}
           sequence:
             - action: light.toggle
-              target: {entity_id: "{{ flash_lights }}"}
-            - delay: {milliseconds: 700}
-      - action: light.turn_on
-        target: {entity_id: "{{ flash_lights }}"}
+              target: {entity_id: "{{ was_on + was_off }}"}
+            - wait_template: >-
+                {{ not is_state(alarm, 'triggered') or hazards | reject('is_state', 'off') | list | count > 0 }}
+              timeout: {milliseconds: 700}
+      - condition: template
+        value_template: *lights_safe
+      - if: "{{ is_state(alarm, 'triggered') }}"
+        then:
+          - action: light.turn_on
+            target: {entity_id: "{{ was_on + was_off }}"}
+        else:
+          - if: "{{ was_on | count > 0 }}"
+            then:
+              - action: light.turn_on
+                target: {entity_id: "{{ was_on }}"}
+          - condition: template
+            value_template: *lights_safe
+          - if: "{{ was_off | count > 0 }}"
+            then:
+              - action: light.turn_off
+                target: {entity_id: "{{ was_off }}"}

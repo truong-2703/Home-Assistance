@@ -62,7 +62,7 @@ function syncTimer(){
     if(ended==='walk'&&events.has('path'))toast('Hết chuyển động · Chờ '+pathSeconds+' giây mô phỏng',3200);
     if(ended==='path'&&!events.has('path'))toast('Đã tắt đèn lối đi tự động');
     if(ended==='empty'&&!state[ledId])toast('Phòng vắng 3 phút · LED tắt');
-    if(previous==='triggered'&&state[securityId]!=='triggered')toast('An ninh trở lại Đi vắng');
+    if(previous==='triggered'&&armed())toast('An ninh trở lại '+security[state[securityId]]);
   },Math.max(0,next[1].due-simNow()));
 }
 function disarm(){
@@ -82,14 +82,14 @@ function testSituation(){
     ['Có khói',()=>setState({[smokeId]:true,[gasId]:false})],
     ['Rò rỉ gas',()=>setState({[smokeId]:false,[gasId]:true})],
     ['Hết sự cố',()=>setState({[smokeId]:false,[gasId]:false})],
-    ['Cửa bị mở khi đi vắng',()=>runTest('door')],
+    ['Cửa bị mở khi đi vắng hoặc ban đêm',()=>runTest('door')],
     ['Đi lại ban đêm',()=>runTest('walk')]
   ];
-  const hints=['Chỉ mô phỏng. Chọn Đi vắng trước khi thử cửa hoặc Đi ngủ trước khi thử đi lại.'];
+  const hints=['Chỉ mô phỏng. Chọn Đi vắng hoặc Đi ngủ trước khi thử cửa. Chọn Đi ngủ trước khi thử đi lại.'];
   if(hazards().length)hints.push('Hết sự cố chỉ xóa khói và gas.');
   if(alarm){
     actions.unshift(['Tắt báo động an ninh',disarm]);
-    hints[0]='Ảnh giả lập có người ở cửa. Cửa đóng lại sau 4 giây. An ninh trở lại Đi vắng sau 10 phút nếu chưa tắt.';
+    hints[0]='Ảnh giả lập có người ở cửa. Cửa đóng lại sau 4 giây. Sau 10 phút, an ninh tự trở về chế độ cũ nếu chưa tắt.';
   }
   if(current()===rental){
     actions.unshift(['Có người vào phòng trọ khi trời tối',()=>runTest('enter')],

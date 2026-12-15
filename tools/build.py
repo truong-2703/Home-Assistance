@@ -787,9 +787,10 @@ def features_file(features, devices):
                             "use_blueprint": {"path": f"truongha/{blueprint}.yaml", "input": inputs}})
 
     if sec:
-        automation("truongha_break_in", "TruongHA break in", "An ninh: cửa mở khi cả nhà đi vắng", "break_in", {
-            "door": [sec["door"]], "alarm": ALARM, "siren": siren, "flash_lights": sec.get("flash_lights", []),
-            "camera_image": sec.get("camera_image", "")})
+        automation("truongha_break_in", "TruongHA break in",
+                   "Cửa mở khi đi vắng hoặc ban đêm sẽ báo động, trừ khi có khói hoặc gas", "break_in", {
+                       "door": [sec["door"]], "alarm": ALARM, "siren": siren, "hazards": hazards,
+                       "flash_lights": sec.get("flash_lights", []), "camera_image": sec.get("camera_image", "")})
         if siren:
             automation("truongha_alarm_disarmed", "TruongHA alarm disarmed",
                        "An ninh: tắt còi khi chủ nhà tắt báo động", "alarm_disarmed",
@@ -822,9 +823,11 @@ def features_file(features, devices):
         extra = ""
         if "water_heater" in f:
             extra = f"Bình nóng lạnh đã bật từ {f['water_heater']['at'].lstrip('0')}, nước nóng sẵn sàng."
-        automation("truongha_good_morning", "TruongHA good morning", f"Buổi sáng: chào buổi sáng lúc {m['at']}",
+        automation("truongha_good_morning", "TruongHA good morning",
+                   f"Chào buổi sáng lúc {m['at']} trừ khi đi vắng hoặc đang báo động cửa. "
+                   "Nếu có khói hoặc gas, chỉ tắt an ninh đêm và chuyển về Ở nhà",
                    "morning", {
-                       "at": m["at"], "alarm": alarm, "lights": m.get("lights", []),
+                       "at": m["at"], "alarm": alarm, "hazards": hazards, "lights": m.get("lights", []),
                        "curtains": covers if m.get("open_curtains") else [], "acs_off": m.get("acs_off", []),
                        "outdoor_temperature": _one(m.get("outdoor_temperature")), "extra_message": extra})
     if "leave_home" in f:

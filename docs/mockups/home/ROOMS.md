@@ -37,8 +37,9 @@ Hai dải sàn đá chỉ chạm nhau ở góc. Bản cắt giữ 1,2 × 1,6 m s
 - `light.hallway_light` Đèn 9 W, `binary_sensor.hallway_motion` Chuyển động. Chỉ chế độ Ban đêm bật hai đèn trong `features.night_path` ở 35%. Cảnh 6c lúc 02:00 có chuyển động 4 giây. Chờ tắt 20 giây liên tục kể từ lúc hết chuyển động, đi tiếp sẽ tính lại.
 - `lock.front_door_lock` Khóa có khóa/mở khóa, `binary_sensor.front_door_contact` Cảm biến cửa đóng/mở độc lập. `image.front_door_camera` Hình minh họa tĩnh giả lập trong hộp Thử tình huống khi báo động, không truy cập camera.
 - `switch.apartment_siren` Còi báo động thuộc căn hộ, đặt ở sảnh, tự động bật/tắt, chỉ đọc trên mô hình.
-- Cảnh 3d lúc 14:00 đặt ngoài trời 34 °C và mở cửa 4 giây. Chỉ `armed_away` mới kích hoạt báo động. Không đổi khóa. Đảo trạng thái đèn chính phòng khách và hành lang 6 lần cách nhau 700 ms rồi bật 100%. Giảm chuyển động bỏ nháy.
-- Đóng cửa không tắt còi. Tắt báo động an ninh riêng hoặc chờ 600 giây để trở lại `armed_away`. Còi còn kêu nếu vẫn có khói hoặc gas. Hết sự cố bếp không hủy báo động cửa.
+- Thử mở cửa 4 giây khi đi vắng (14:00, ngoài trời 34 °C) hoặc ban đêm (02:00). Khi an ninh ở `armed_away` hoặc `armed_night`, cửa mở gây báo động một lần, không đổi khóa. Có khói hoặc gas thì mở cửa thoát hiểm không gây báo động đột nhập.
+- Đèn chính phòng khách và hành lang đảo trạng thái 6 lần cách nhau 700 ms rồi sáng 100%. Tắt báo động lúc còn nháy sẽ khôi phục mức sáng cũ. Có khói hoặc gas thì ngừng nháy ngay, không khôi phục. Giảm chuyển động bỏ nháy.
+- Đóng cửa không tắt còi. Sau 600 giây, an ninh trở về chế độ đã bật trước đó. Nếu tắt báo động cửa khi còn khói hoặc gas, còi vẫn kêu. Hết sự cố bếp không hủy báo động cửa.
 
 ## Phòng trọ · ngoài căn hộ
 Demo không có mặt bằng phòng trọ. Bố trí 3,94 × 3,08 m do người thiết kế tự dựng, gồm giường bục có ngăn kéo, bàn nhỏ, kệ đĩa và cửa sổ. Node ESP32 ở giường nằm ngoài danh sách devices.
@@ -58,7 +59,9 @@ Demo không có mặt bằng phòng trọ. Bố trí 3,94 × 3,08 m do người 
 
 Mã tạm tính cả phút đầu và phút cuối, không kích hoạt Về nhà. Bản mẫu mở cửa ngay và đóng sau 3 giây. Khi khách ra về, cửa khóa lại và an ninh theo chế độ nhà hiện tại. Chọn lại chế độ nhà kết thúc lượt khách đang mô phỏng.
 
-Chủ nhà mở khóa khi Đi vắng, điện thoại cách nhà dưới 0,5 km và không có cảnh báo mới kích hoạt Về nhà. Từ 18:00 đến trước 06:00 bật thêm đèn hành lang và đèn chính phòng khách. Bản mẫu ưu tiên cảnh báo đang hoạt động, kể cả khi thử mã tạm hoặc Chào buổi sáng. Đây là quy tắc riêng của bản mẫu, các luồng YAML tương ứng vẫn có bước tắt an ninh.
+Chủ nhà mở khóa khi Đi vắng, điện thoại cách nhà dưới 0,5 km và không có cảnh báo mới kích hoạt Về nhà. Từ 18:00 đến trước 06:00 bật thêm đèn hành lang và đèn chính phòng khách. Bản mẫu chặn cả Về nhà và thử mã tạm khi đang báo động cửa.
+
+Chào buổi sáng bỏ qua khi nhà hoặc an ninh ở chế độ Đi vắng hay đang báo động cửa. Nếu có khói hoặc gas lúc gia đình ở nhà, lịch chỉ tắt an ninh đêm và chuyển về Ở nhà.
 
 ## Phạm vi và điểm dễ nhầm
 - `input_select.home_mode` Chế độ nhà, `alarm_control_panel.apartment_security` An ninh, `sensor.outdoor_temperature` Nhiệt độ ngoài trời 27 °C. `sensor.apartment_power` Công suất ước tính từ 150 W nền cộng tải bật, điều hòa nghỉ máy nén tính quạt 40 W. Phòng trọ không cộng vào căn hộ.

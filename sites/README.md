@@ -36,11 +36,11 @@ Gói Cơ bản / Nâng cao = danh sách tính năng khai báo. Trường có d�
 
 | Tính năng | Trường | Làm gì |
 |---|---|---|
-| `security` | `lock`, `door`, `siren?`, `flash_lights?`, `camera_image?` | Hệ thống an ninh (tab An ninh). Cửa mở khi đi vắng: báo động, còi, nháy đèn, thông báo khẩn. Tắt báo động thì tắt còi. Nút "Khóa cửa từ xa", thẻ "Cửa chính chưa khóa" ban đêm |
+| `security` | `lock`, `door`, `siren?`, `flash_lights?`, `camera_image?` | Khi bật an ninh Đi vắng hoặc Ban đêm, mở cửa sẽ báo động và gửi thông báo khẩn. Nếu có, còi kêu, đèn đảo trạng thái 6 lần rồi sáng. Tắt báo động giữa chừng thì khôi phục trạng thái bật/tắt cũ. Khi có khói hoặc gas, bỏ qua cửa mở, dừng nháy và giữ còi cho sự cố. Nếu mất tín hiệu khói/gas, vẫn báo đột nhập nhưng không điều khiển đèn. |
 | `temp_code: true` | | Mã mở cửa tạm cho người giúp việc (cần `security`) |
-| `safety` | `smoke?`, `gas?` (danh sách) | Khói: còi, bật toàn bộ đèn, mở khóa, tắt điều hòa. Gas: còi, mở khóa, không đụng công tắc điện. Hết sự cố thì tắt còi |
+| `safety` | `smoke?`, `gas?` (danh sách) | Khói bật còi, bật toàn bộ đèn, mở khóa và tắt điều hòa. Cảnh báo gas bật còi và mở khóa. Các automation khác vẫn có thể điều khiển thiết bị. Hết sự cố thì tắt còi trừ khi đang báo động cửa. |
 | `water_heater` | `switch`, `at` | Bật bình nóng lạnh lúc `at` (`"06:00"`) |
-| `morning` | `at`, `lights?`, `open_curtains?`, `acs_off?`, `outdoor_temperature?` | Lúc `at`: tắt an ninh đêm, chế độ Ở nhà, bật đèn, mở mọi rèm, tắt điều hòa, lời chào buổi sáng |
+| `morning` | `at`, `lights?`, `open_curtains?`, `acs_off?`, `outdoor_temperature?` | Chỉ chạy khi nhà ở chế độ Ở nhà hoặc Ban đêm và an ninh (nếu có) đang tắt hoặc bật Ban đêm. Bỏ qua thì không chạy bù. Tắt an ninh đêm và chuyển về Ở nhà. Chỉ bật đèn, mở rèm, tắt điều hòa và gửi lời chào khi mọi cảm biến khói và gas đã cấu hình đều báo bình thường. |
 | `leave_home` | `turn_off?`, `ask_before_off?` | Chế độ Đi vắng: tắt mọi đèn, điều hòa và `turn_off`, đóng rèm, khóa cửa, bật an ninh. Thiết bị `ask_before_off` (nồi cơm hẹn giờ…) không tự tắt: hỏi chủ nhà |
 | `precool` | `ac`, `temperature`, `distance_km`, `temperature_sensor?` | Đang đi vắng, chủ nhà còn cách `distance_km`: bật trước điều hòa |
 | `arrive_home` | `lights_when_dark?`, `temperature_sensor?` | Chủ nhà mở khóa khi về: tắt an ninh, chế độ Ở nhà, trời tối thì bật đèn (cần `security`) |

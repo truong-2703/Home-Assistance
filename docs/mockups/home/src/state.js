@@ -91,8 +91,7 @@ function assign(id,value,flashing=false){
       if(value==='triggered')state[sirenId]=true;
       else{
         cancelEvent('alarm');
-        cancelEvent('flash');
-        flashingLights.clear();
+        stopFlash(!hazards().length);
         if(!hazards().length)state[sirenId]=false;
       }
     }
@@ -122,7 +121,7 @@ function assign(id,value,flashing=false){
     if(!flashing&&flashingLights.delete(id)&&!flashingLights.size)cancelEvent('flash');
     state[id]=clamp(Math.round(value),0,100);
     if(id===ledId)ledRate=0;
-    if(state[id]&&id!==living.bindings.curtain)remembered[id]=state[id];
+    if(!flashing&&state[id]&&id!==living.bindings.curtain)remembered[id]=state[id];
   }else if(id.startsWith('sensor.')){
     if(Number.isFinite(value))state[id]=value;
   }else state[id]=!!value;
@@ -184,7 +183,7 @@ function homeScene(name){
 // Queue simulation events independently of animation frames. A time jump
 // advances all pending waits in order, including events created by callbacks.
 const events=new Map();
-const pathLights=new Set(),flashingLights=new Set();
+const pathLights=new Set(),flashingLights=new Map();
 let ledRate=0,offsetMs=0,atEvent=null,quietMotion=false;
 const simNow=()=>atEvent??Date.now()+offsetMs;
 function later(key,ms,label,run){
@@ -215,15 +214,25 @@ function autoLed(date=new Date()){
   assign(ledId,night?10:80);
   ledRate=state[ledId]/100/(night?2000:1000);
 }
+const armed=()=>['armed_away','armed_night'].includes(state[securityId]);
+function stopFlash(restore){
+  cancelEvent('flash');
+  if(restore)for(const [id,level] of flashingLights)assign(id,level,true);
+  flashingLights.clear();
+}
 function intrusion(time){
+  const previous=state[securityId],when=previous==='armed_night'?'đang ngủ':'đi vắng';
   assign(securityId,'triggered');
-  notify('Cảnh báo cửa chính bị mở!', 'Cửa chính bị mở lúc '+time+' khi cả nhà đi vắng. Đã bật còi và cảnh báo bằng đèn. Có ảnh camera giả lập.', 'critical');
+  notify('Cảnh báo cửa chính bị mở!', 'Cửa chính bị mở lúc '+time+' khi cả nhà '+when+'. Đã bật còi và cảnh báo bằng đèn. Có ảnh camera giả lập.', 'critical');
   ui.scene=null;
-  later('alarm',600000,'Trở lại an ninh Đi vắng',()=>assign(securityId,'armed_away'));
-  for(const id of flashLights)flashingLights.add(id);
+  later('alarm',600000,'Trở lại an ninh '+security[previous],()=>assign(securityId,previous));
+  for(const id of flashLights)flashingLights.set(id,state[id]);
   function flash(i){
-    if(i===6||quietMotion){bulk(flashingLights,100);return}
-    for(const id of flashingLights)assign(id,state[id]?0:100,true);
+    if(i===6||quietMotion){
+      for(const id of flashingLights.keys())assign(id,100);
+      return;
+    }
+    for(const id of flashingLights.keys())assign(id,state[id]?0:100,true);
     later('flash',700,'Nháy đèn',()=>flash(i+1));
   }
   flash(0);
@@ -232,6 +241,11 @@ function patchEntities(patch,source='owner'){
   const locked=state[lockId],distance=state[distanceId];
   const opened=state[contactId],moving=state[pathMotion],occupied=state[presenceId],low=state[luxId]!==null&&dark();
   const smokeBefore=state[smokeId],gasBefore=state[gasId];
+  if(patch[smokeId]||patch[gasId]){
+    stopFlash(false);
+    pathLights.clear();
+    cancelEvent('path');
+  }
   if(Object.hasOwn(patch,luxId))cancelEvent('dusk');
   if(Object.hasOwn(patch,pathMotion))cancelEvent('walk');
   if(Object.hasOwn(patch,contactId)){cancelEvent('door');cancelEvent('guestDoor')}
@@ -241,7 +255,9 @@ function patchEntities(patch,source='owner'){
   }
   if(distance>features.precool.distance_km&&state[distanceId]<=features.precool.distance_km)precool();
   if(locked&&!state[lockId]&&source==='owner')arriveHome();
-  if(!opened&&state[contactId]&&state[securityId]==='armed_away')intrusion(source==='door'?'14:00':localTime());
+  if(!opened&&state[contactId]&&armed()&&!hazards().length){
+    intrusion(source==='door'?(state[securityId]==='armed_night'?'02:00':'14:00'):localTime());
+  }
   if(moving!==state[pathMotion]){
     cancelEvent('path');
     if(state[pathMotion]&&state[modeId]==='night'&&state.schedules.night_path.enabled&&!alertActive()){
@@ -283,11 +299,14 @@ function patchEntities(patch,source='owner'){
 }
 function simulate(name){
   if(name==='door'){
-    if(state[securityId]!=='armed_away')return 'Chọn Đi vắng để bật an ninh trước khi thử';
+    if(state[securityId]==='triggered')return 'Cửa đã báo động';
+    if(!armed())return 'Chọn Đi vắng hoặc Đi ngủ để bật an ninh trước khi thử';
     if(state[contactId])return 'Cửa chính đang mở';
-    patchEntities({[outdoorId]:34,[contactId]:true},'door');
+    const night=state[securityId]==='armed_night';
+    patchEntities(night?{[contactId]:true}:{[outdoorId]:34,[contactId]:true},'door');
     later('door',4000,'Đóng cửa',()=>patchEntities({[contactId]:false}));
-    return '14:00 · Cửa bị mở 4 giây · Báo động 10 phút hoặc đến khi tắt';
+    if(hazards().length)return 'Mở cửa thoát hiểm · Không báo động đột nhập';
+    return (night?'02:00':'14:00')+' · Cửa bị mở 4 giây · Báo động 10 phút hoặc đến khi tắt';
   }
   if(name==='walk'){
     if(alertActive())return alertMessage;

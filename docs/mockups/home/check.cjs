@@ -20,6 +20,7 @@ const cut = script.indexOf('const $=selector');
 assert.equal((page.match(/<canvas\b/g)||[]).length,1);
 assert.doesNotMatch(page,/Thử cảnh báo|Sẽ dựng ở đợt 2/);
 assert.match(page,/Thử tình huống/);
+assert.equal((page.match(/Cửa bị mở khi đi vắng hoặc ban đêm/g)||[]).length,2);
 assert.ok(cut > 0);
 assert.match(page,/:is\(h1,h2\)\[tabindex="-1"\]:focus\s*{\s*outline:none/);
 assert.match(page,/:focus-visible\s*{\s*outline: 3px solid/);
@@ -253,6 +254,7 @@ patchEntities({[contactId]:false,[pathMotion]:false});
 homeScene('away');
 simulate('door');
 assert.equal(state[securityId],'triggered');
+assert.match(state.notifications[0].message,/khi cả nhà đi vắng/);
 assert.equal(api.getState()['image.front_door_camera'],'person_detected');
 assert.ok(state[sirenId]&&state[lockId]&&state[contactId]);
 for(let i=0;i<6;i++){
@@ -273,6 +275,47 @@ assert.ok(state[sirenId]);assert.equal(api.getState()['image.front_door_camera']
 patchEntities({[gasId]:false});assert.ok(!state[sirenId]&&!state[lockId]);
 assert.ok(!events.size);
 console.log('PASS door contact, six toggles, manual and timed alarm end, shared siren');
+
+const mainLight=living.bindings.main;
+homeScene('away');homeScene('sleep');
+patchEntities({[mainLight]:65,[hall]:40});patchEntities({[hall]:false});
+assert.match(simulate('door'),/02:00/);
+assert.equal(state[securityId],'triggered');
+assert.ok(state[sirenId]&&state[lockId]);
+const nightAlert=state.notifications[0],firstFlash=events.get('flash');
+assert.equal(nightAlert.level,'critical');
+assert.match(nightAlert.message,/khi cả nhà đang ngủ/);
+patchEntities({[contactId]:false});patchEntities({[contactId]:true});
+assert.equal(state.notifications[0],nightAlert);
+assert.equal(events.get('flash'),firstFlash);
+assert.deepEqual([state[mainLight],state[hall]],[0,100]);
+api.runSchedule('morning');
+assert.equal(state[securityId],'triggered');assert.equal(state[modeId],'night');
+assert.equal(state.notifications[0],nightAlert);
+patchEntities({[securityId]:'disarmed',[contactId]:false});
+assert.deepEqual([state[mainLight],state[hall]],[65,0]);
+assert.ok(!state[sirenId]&&!events.size);
+advance(5000);assert.deepEqual([state[mainLight],state[hall]],[65,0]);
+patchEntities({[hall]:true});assert.equal(state[hall],40);
+homeScene('sleep');simulate('door');advance(600000);
+assert.equal(state[securityId],'armed_night');assert.ok(!state[sirenId]);
+assert.deepEqual([state[mainLight],state[hall]],[100,100]);
+homeScene('sleep');patchEntities({[mainLight]:65});simulate('door');
+patchEntities({[gasId]:true});assert.ok(!events.has('flash'));
+advance(5000);assert.deepEqual([state[mainLight],state[hall]],[0,100]);
+patchEntities({[securityId]:'disarmed'});assert.ok(state[sirenId]);
+assert.deepEqual([state[mainLight],state[hall]],[0,100]);
+patchEntities({[gasId]:false});
+homeScene('sleep');simulate('door');
+patchEntities({[smokeId]:true});assert.ok(!events.has('flash'));
+patchEntities({[smokeId]:false,[securityId]:'disarmed'});
+advance(5000);assert.ok(lights.every(id=>state[id]===100));
+homeScene('sleep');simulate('walk');advance(4000);
+assert.ok(events.has('path'));
+patchEntities({[gasId]:true});advance(20000);
+assert.deepEqual([state[hall],state[bath]],[35,35]);
+patchEntities({[gasId]:false});
+console.log('PASS night alarm, repeated opening, early disarm, timeout and gas during flashing');
 
 homeScene('away');simulate('walk');assert.ok(!state[pathMotion]);
 homeScene('sleep');simulate('walk');
@@ -440,6 +483,24 @@ assert.equal(state[modeId],'home');assert.equal(state[securityId],'disarmed');
 assert.ok(state[master.bindings.main]&&state[master.bindings.curtain]&&state[living.bindings.curtain]===100);
 assert.ok(features.morning.acs_off.every(id=>!state[id].on));
 assert.match(state.notifications[0].title,/Chào buổi sáng nhà anh Minh/);
+for(const [mode,security] of [['away','armed_away'],['away','disarmed'],['night','armed_away']]){
+  homeScene('away');patchEntities({[modeId]:mode,[securityId]:security});
+  const before=api.getState();
+  runSchedule('morning');
+  assert.deepEqual(api.getState(),before);
+}
+for(const hazard of [gasId,smokeId]){
+  homeScene('sleep');patchEntities({[hazard]:true});
+  const before=api.getState(),warning=state.notifications[0];
+  assert.match(simulate('door'),/thoát hiểm/);
+  assert.equal(state[securityId],'armed_night');assert.ok(!events.has('flash'));
+  runSchedule('morning');
+  assert.equal(state[securityId],'disarmed');assert.equal(state[modeId],'home');
+  assert.equal(state.notifications[0],warning);assert.ok(state[sirenId]);
+  for(const id of [...lights,...acs,master.bindings.curtain,living.bindings.curtain])
+    assert.deepEqual(state[id],before[id]);
+  patchEntities({[hazard]:false});advance(4000);
+}
 homeScene('sleep');rules.night_path.enabled=false;
 patchEntities({[pathMotion]:true});assert.ok(!state[hall]&&!state[bath]);
 patchEntities({[pathMotion]:false});rules.night_path.enabled=true;
@@ -623,6 +684,7 @@ for(const [hash,id] of [['thiet-bi','devices'],['nang-luong','energy'],['lich','
     node('#editPass').elements.person.value='Tên đang sửa';
   }
   if(hash==='nang-luong'){
+    home.setState({[mainLight]:70,[hall]:50});
     const load=[...nodes.values()].find(el=>el.className==='load'&&el.querySelector('button').onclick);
     load.querySelector('button').onclick();
     assert.ok(load.hidden);

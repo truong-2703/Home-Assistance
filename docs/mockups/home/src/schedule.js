@@ -37,13 +37,17 @@ function arriveHome(hour=new Date().getHours()){
 }
 function runSchedule(key){
   if(!state.schedules[key].enabled)return 'Đang tắt. Hãy bật lại để chạy thử.';
-  if(alertActive())return alertMessage;
+  if(state[securityId]==='triggered'||(hazards().length&&key!=='morning'))return alertMessage;
   if(key==='water_heater'){
     assign(features.water_heater.switch,true);
     notify('Bật bình nóng lạnh','Đã bật bình nóng lạnh trong nhà tắm khi chạy thử.','success');
   }else if(key==='morning'){
     const f=features.morning;
+    if(state[modeId]==='away'||state[securityId]==='armed_away'){
+      return hazards().length?alertMessage:'Đang đi vắng. Bỏ qua lịch buổi sáng.';
+    }
     homeScene('home');
+    if(hazards().length)return 'Đã tắt an ninh đêm và chuyển về Ở nhà. Vẫn có cảnh báo khói hoặc gas.';
     bulk(f.lights,true);
     if(f.open_curtains)bulk(covers,true);
     bulk(f.acs_off,false);
@@ -66,7 +70,7 @@ function runSchedule(key){
 }
 function trySchedule(key){
   const run=()=>{const message=runSchedule(key);syncUI();toast(message)};
-  if(alertActive()){toast(alertMessage);return}
+  if(alertActive()){run();return}
   if(['precool','arrive_home'].includes(key)&&state[modeId]!=='away'&&state.schedules[key].enabled){
     ask('Chuyển sang Đi vắng?', 'Cần chế độ Đi vắng để chạy thử. Nhà sẽ tắt thiết bị, đóng rèm, khóa cửa và bật an ninh.',
       [['Đi vắng và chạy thử',()=>{
@@ -77,20 +81,20 @@ function trySchedule(key){
 }
 const daily={
   water_heater:['Bật bình nóng lạnh','Bật bình trong nhà tắm.'],
-  morning:['Chào buổi sáng','Tắt an ninh ban đêm, chuyển sang Ở nhà. Bật đèn trần phòng ngủ master, mở rèm và tắt điều hòa hai phòng ngủ.'],
+  morning:['Chào buổi sáng','Bỏ qua khi đi vắng hoặc đang báo động cửa. Tắt an ninh đêm, chuyển về Ở nhà. Nếu không có khói hoặc gas, bật đèn trần phòng ngủ master, mở rèm, tắt điều hòa hai phòng ngủ và gửi lời chào.'],
   temp_code:['Mã cửa tạm',''],
   rental:['Đèn LED phòng trọ','Từ 22:30 đến trước 06:00, nếu có người và đủ tối, lần tự bật tiếp theo dùng mức 10%, màu cam dịu.']
 };
 const reactions=[
   ['precool','ac','Sắp về nhà',`Khi đi vắng và còn cách nhà tối đa ${features.precool.distance_km} km nhưng chưa tới cửa, bật điều hòa phòng khách ${degrees(features.precool.temperature)}.`],
-  ['arrive_home','unlock','Về nhà','Khi '+MODEL.owner+' mở khóa lúc đi vắng và điện thoại đã ở nhà, tắt an ninh, chuyển sang Ở nhà. Từ 18:00 đến trước 06:00, bật thêm đèn hành lang và đèn chính phòng khách.'],
+  ['arrive_home','unlock','Về nhà','Khi '+MODEL.owner+' mở khóa lúc đi vắng, điện thoại đã ở nhà và không có cảnh báo, tắt an ninh và chuyển sang Ở nhà. Từ 18:00 đến trước 06:00, bật thêm đèn hành lang và đèn chính phòng khách.'],
   ['away','away','Ra khỏi nhà','Chọn Đi vắng để tắt đèn, điều hòa, TV và bình nóng lạnh, đóng rèm, khóa cửa và bật an ninh. Hỏi trước khi tắt ổ cắm bếp.'],
   ['sleep','sleep','Đi ngủ','Chọn Đi ngủ để tắt đèn, TV và điều hòa phòng khách, đóng rèm, đặt hai phòng ngủ ở 26°C, bật an ninh ban đêm và nhắc nếu cửa chưa khóa.'],
   ['night_path','motion','Đi lại ban đêm',`Ở chế độ Ban đêm, có chuyển động thì bật đèn hành lang và nhà tắm. Tắt sau ${pathSeconds} giây không có chuyển động.`],
   ['auto','presence','Phòng trọ có người','Có người vào khi phòng tối hoặc trời tối dần trong một phút thì bật LED. Vắng ba phút thì tắt.'],
   ['smoke','smoke','Có khói','Khi bếp có khói, bật còi, mở khóa, bật hết đèn và tắt điều hòa.'],
   ['gas','gas','Rò rỉ gas','Khi bếp có gas, bật còi và mở khóa. Giữ nguyên đèn và thiết bị điện.'],
-  ['door','siren','Cửa bị mở khi đi vắng','Nếu cửa mở khi an ninh Đi vắng đang bật, hú còi, nháy đèn và gửi cảnh báo.']
+  ['door','siren','Cửa bị mở khi đi vắng hoặc ban đêm','Khi bật an ninh, mở cửa sẽ làm còi kêu, đèn nháy và gửi cảnh báo. Khi có khói hoặc gas, bỏ qua cửa mở và dừng nháy đèn.']
 ];
 function dailyCard({key}){
   const [name,detail]=daily[key],editable=!!state.schedules[key];

@@ -27,10 +27,15 @@ script:
         target:
           entity_id:
             - automation.truongha_leave_home
+            - automation.truongha_break_in
             - automation.truongha_hazard_cleared
             - automation.truongha_alarm_disarmed
         data:
           stop_actions: true
+      # Đã dừng lượt nháy cũ. Không để lỗi reset làm mất báo động cửa.
+      - action: automation.turn_on
+        target:
+          entity_id: automation.truongha_break_in
       - action: script.demo_set_time
         data:
           at_time: "05:55"
