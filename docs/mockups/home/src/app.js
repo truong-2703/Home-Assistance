@@ -79,8 +79,8 @@ function runTest(name){
 function testSituation(){
   const alarm=state[securityId]==='triggered';
   const actions=[
-    ['Có khói',()=>setState({[smokeId]:true,[gasId]:false})],
-    ['Rò rỉ gas',()=>setState({[smokeId]:false,[gasId]:true})],
+    ['Có khói',()=>setState({[smokeId]:true})],
+    ['Rò rỉ gas',()=>setState({[gasId]:true})],
     ['Hết sự cố',()=>setState({[smokeId]:false,[gasId]:false})],
     ['Cửa bị mở khi đi vắng hoặc ban đêm',()=>runTest('door')],
     ['Đi lại ban đêm',()=>runTest('walk')]

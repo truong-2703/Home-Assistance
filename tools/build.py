@@ -805,8 +805,11 @@ def features_file(features, devices):
             ]}
     if safety:
         if safety.get("smoke"):
-            automation("truongha_smoke_alert", "TruongHA smoke alert", "An toàn: phát hiện khói", "smoke_alert", {
-                "smoke": safety["smoke"], "siren": siren, "lights": lights, "locks": locks, "acs": acs})
+            automation("truongha_smoke_alert", "TruongHA smoke alert",
+                       "Có khói thì báo khẩn, bật còi và mở khóa nếu có. Chỉ bật đèn và tắt điều hòa khi không có gas",
+                       "smoke_alert", {
+                           "smoke": safety["smoke"], "gas": safety.get("gas", []),
+                           "siren": siren, "lights": lights, "locks": locks, "acs": acs})
         if safety.get("gas"):
             automation("truongha_gas_alert", "TruongHA gas alert", "An toàn: phát hiện rò rỉ gas", "gas_alert", {
                 "gas": safety["gas"], "siren": siren, "locks": locks})
@@ -816,13 +819,14 @@ def features_file(features, devices):
     if "water_heater" in f:
         wh = f["water_heater"]
         automation("truongha_water_heater_schedule", "TruongHA water heater schedule",
-                   f"Buổi sáng: bật bình nóng lạnh lúc {wh['at']}", "turn_on_at",
-                   {"at": wh["at"], "targets": [wh["switch"]]})
+                   f"Bật bình nóng lạnh lúc {wh['at']}, trừ khi đi vắng hoặc có khói hay gas", "turn_on_at",
+                   {"at": wh["at"], "targets": [wh["switch"]], "hazards": hazards, "skip_when_away": True})
     if "morning" in f:
         m = f["morning"]
         extra = ""
         if "water_heater" in f:
-            extra = f"Bình nóng lạnh đã bật từ {f['water_heater']['at'].lstrip('0')}, nước nóng sẵn sàng."
+            heater = f["water_heater"]["switch"]
+            extra = f"{{{{ 'Bình nóng lạnh đang bật.' if is_state('{heater}', 'on') else '' }}}}"
         automation("truongha_good_morning", "TruongHA good morning",
                    f"Chào buổi sáng lúc {m['at']} trừ khi đi vắng hoặc đang báo động cửa. "
                    "Nếu có khói hoặc gas, chỉ tắt an ninh đêm và chuyển về Ở nhà",
@@ -846,20 +850,21 @@ def features_file(features, devices):
     if "precool" in f:
         p = f["precool"]
         automation("truongha_precool_before_arrival", "TruongHA precool before arrival",
-                   "Về nhà: sắp về thì bật trước điều hòa", "precool", {
+                   "Sắp về thì bật trước điều hòa nếu không có khói hoặc gas", "precool", {
                        "ac": [p["ac"]], "temperature": p["temperature"], "distance_km": p["distance_km"],
-                       "temperature_sensor": _one(p.get("temperature_sensor"))})
+                       "hazards": hazards, "temperature_sensor": _one(p.get("temperature_sensor"))})
     if "arrive_home" in f:
         a = f["arrive_home"]
         automation("truongha_arrive_home", "TruongHA arrive home",
-                   "Về nhà: mở khóa cửa thì tắt an ninh, trời tối thì bật đèn", "arrive_home", {
+                   "Về nhà: mở khóa cửa thì tắt an ninh, trời tối thì bật đèn. Bỏ qua khi có khói hoặc gas", "arrive_home", {
                        "locks": locks, "alarm": alarm, "lights_when_dark": a.get("lights_when_dark", []),
                        "hazards": hazards, "temperature_sensor": _one(a.get("temperature_sensor"))})
     if "night_path" in f:
         n = f["night_path"]
         automation("truongha_night_path_light", "TruongHA night path light",
-                   "Ban đêm: có người đi lại thì bật đèn lối đi", "night_path", {
-                       "motion": [n["motion"]], "lights": n["lights"], "off_after": n.get("off_after", "00:02:00")})
+                   "Ban đêm: đi lại thì bật đèn lối đi. Có khói hoặc gas thì bỏ qua và hủy lượt chờ tắt", "night_path", {
+                       "motion": [n["motion"]], "lights": n["lights"], "hazards": hazards,
+                       "off_after": n.get("off_after", "00:02:00")})
     if "movie" in f:
         mv = f["movie"]
         scripts["mode_movie"] = {"alias": "Xem phim", "icon": "mdi:movie-open", "use_blueprint": {

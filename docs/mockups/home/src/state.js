@@ -264,7 +264,9 @@ function patchEntities(patch,source='owner'){
       bulk(features.night_path.lights,35);
       for(const id of features.night_path.lights)pathLights.add(id);
     }else if(!state[pathMotion]&&pathLights.size){
-      later('path',pathSeconds*1000,'Tắt đèn lối đi',()=>bulk(pathLights,false));
+      later('path',pathSeconds*1000,'Tắt đèn lối đi',()=>{
+        if(!hazards().length)bulk(pathLights,false);
+      });
     }
   }
   if(occupied!==state[presenceId]){
@@ -285,13 +287,17 @@ function patchEntities(patch,source='owner'){
   if((!smokeBefore&&state[smokeId])||(!gasBefore&&state[gasId])){
     state[sirenId]=true;
     state[lockId]=false;
+    const gasMessage='Đã bật còi và mở khóa cửa. Có gas nên giữ nguyên đèn và điều hòa.';
     if(!smokeBefore&&state[smokeId]){
-      bulk(lights,100);
-      bulk(acs,false);
-      ui.scene=null;
-      notify('Khẩn cấp · Có khói ở bếp!', 'Đã bật còi và toàn bộ đèn, mở khóa cửa và tắt điều hòa.', 'critical');
+      if(!state[gasId]){
+        bulk(lights,100);
+        bulk(acs,false);
+        ui.scene=null;
+      }
+      notify('Khẩn cấp · Có khói ở bếp!',state[gasId]?gasMessage:
+        'Đã bật còi và toàn bộ đèn, mở khóa cửa và tắt điều hòa.','critical');
     }
-    if(!gasBefore&&state[gasId])notify('Khẩn cấp · Rò rỉ gas ở bếp!', 'Đã bật còi và mở khóa cửa. Hệ thống giữ nguyên trạng thái đèn.', 'critical');
+    if(!gasBefore&&state[gasId])notify('Khẩn cấp · Rò rỉ gas ở bếp!',gasMessage,'critical');
   }else if((smokeBefore||gasBefore)&&!hazards().length&&state[securityId]!=='triggered'){
     state[sirenId]=false;
     notify('Đã hết sự cố','Cảm biến khói và gas đã trở lại bình thường. Còi báo động đã tắt.','success');
@@ -309,6 +315,7 @@ function simulate(name){
     return (night?'02:00':'14:00')+' · Cửa bị mở 4 giây · Báo động 10 phút hoặc đến khi tắt';
   }
   if(name==='walk'){
+    if(hazards().length)return 'Có khói hoặc gas. Giữ nguyên đèn lối đi.';
     if(alertActive())return alertMessage;
     if(!state.schedules.night_path.enabled)return 'Đang tắt chế độ tự bật đèn lối đi. Bạn có thể bật lại trong Lịch.';
     if(state[modeId]!=='night')return 'Chọn Đi ngủ để bật chế độ Ban đêm trước khi thử';

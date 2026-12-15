@@ -10,7 +10,7 @@ Mỗi lần dựng đều đọc `twin-plan.js` và phần nội thất của `t
 - Mở thẳng `#phong-khach`, `#phong-ngu-master`, `#phong-be`, `#bep`, `#nha-tam`, `#hanh-lang` và `#phong-tro`. Phòng trọ có dòng riêng, ngoài căn hộ.
 - `#thiet-bi` nhóm theo phòng, lọc theo loại thiết bị. Chạm tên phòng để mở mô hình. “Đang bật” đếm đèn, điều hòa, TV, ổ cắm và bình nóng lạnh.
 - `#nang-luong` cập nhật công suất theo thiết bị. Chạm biểu đồ hoặc dùng phím mũi tên để xem từng giờ. Tổng 24 cột là 11,6 kWh, tương ứng 348 kWh trong 30 ngày minh họa.
-- `#lich` cho sửa giờ và chạy thử. Giờ máy đánh dấu việc tiếp theo. Lịch không tự chạy. Thử Sắp về nhà rồi Về nhà để xem phản ứng khi đi vắng.
+- `#lich` cho sửa giờ và chạy thử. Giờ máy đánh dấu việc tiếp theo. Lịch không tự chạy. Đi vắng thì bỏ qua lịch bình nóng lạnh. Có khói hoặc gas thì không bật bình theo lịch hay bật trước điều hòa ở mốc 2 km.
 - `#toi` cho sửa và thử mã cửa, đổi bảng màu, xem tối đa 30 thông báo. Mở tab để đánh dấu đã đọc. Tải lại trang để đặt lại mọi thay đổi.
 - Bốn tab dừng vẽ 3D và giữ cảnh trong bộ nhớ. Khi có khói, gas hoặc báo động, chạm thanh cảnh báo để về Nhà.
 - Khi có cảnh báo, bản mẫu tạm chặn chạy thử lịch, thử mã, khách ra về và chuyển cảnh cả nhà. Riêng Chào buổi sáng bỏ qua khi đi vắng hoặc đang báo động cửa. Nếu ở nhà và có khói hoặc gas, lịch này chỉ tắt an ninh đêm và chuyển về Ở nhà. Còi vẫn kêu đến khi hết sự cố.
@@ -19,7 +19,8 @@ Mỗi lần dựng đều đọc `twin-plan.js` và phần nội thất của `t
 - Chạm đèn để bật/tắt, kéo ngang để chỉnh sáng. Dùng Tab, Enter, Space, mũi tên, Page Up/Down, Home và End. Escape đóng hộp thoại hoặc danh sách phòng.
 - Đèn sáng ở bất kỳ mức nào cũng tính đủ watt. Phòng trọ không cộng vào công suất căn hộ. Rèm master chỉ mở/đóng. Đổi màu LED bật lại ở mức nhớ gần nhất.
 - Đi vắng hỏi về ổ bếp đang bật. Đi ngủ nhắc khóa cửa nếu cần. Xử lý sau từ dòng nhắc trên tổng quan. Nút nguồn trong hành lang chỉ tắt đèn.
-- Thử tình huống ở thanh công cụ hoặc biểu tượng tam giác trên điện thoại. Hết sự cố xóa khói và gas, giữ các thiết bị và khóa như sau phản ứng.
+- Trong Thử tình huống, chọn Rò rỉ gas rồi Có khói. Còi kêu, cửa mở khóa, đèn và điều hòa giữ nguyên. Thử theo thứ tự ngược lại sau khi chọn Hết sự cố. Đèn đã bật và điều hòa đã tắt do khói sẽ giữ nguyên khi có thêm gas.
+- Khói hoặc gas hủy hẹn tắt đèn lối đi. Hết sự cố xóa cả hai cảnh báo, không tự tắt đèn hay khóa lại cửa.
 - Chọn Đi vắng hoặc Đi ngủ trước khi thử mở cửa. Tắt báo động khi đèn còn nháy để khôi phục hai đèn. Sau 10 phút, an ninh tự về chế độ trước đó. Khói hoặc gas ngăn báo động đột nhập và dừng nháy đèn. Ảnh người là hình vẽ giả lập. Chọn Đi ngủ trước khi thử đi lại ban đêm.
 - Trong Phòng trọ có thêm tình huống vào phòng tối, trời tối dần và rời phòng. Giờ máy quyết định mức tự bật. Muốn thử lại lúc vào, chọn rời phòng trước.
 - Các khoảng chờ chạy theo thời gian thực. Mở lại Thử tình huống để mô phỏng nhanh tới mốc kế tiếp, áp dụng cho các bộ đếm đang chạy trong toàn bản mẫu.

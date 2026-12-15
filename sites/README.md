@@ -38,16 +38,24 @@ Gói Cơ bản / Nâng cao = danh sách tính năng khai báo. Trường có d�
 |---|---|---|
 | `security` | `lock`, `door`, `siren?`, `flash_lights?`, `camera_image?` | Khi bật an ninh Đi vắng hoặc Ban đêm, mở cửa sẽ báo động và gửi thông báo khẩn. Nếu có, còi kêu, đèn đảo trạng thái 6 lần rồi sáng. Tắt báo động giữa chừng thì khôi phục trạng thái bật/tắt cũ. Khi có khói hoặc gas, bỏ qua cửa mở, dừng nháy và giữ còi cho sự cố. Nếu mất tín hiệu khói/gas, vẫn báo đột nhập nhưng không điều khiển đèn. |
 | `temp_code: true` | | Mã mở cửa tạm cho người giúp việc (cần `security`) |
-| `safety` | `smoke?`, `gas?` (danh sách) | Khói bật còi, bật toàn bộ đèn, mở khóa và tắt điều hòa. Cảnh báo gas bật còi và mở khóa. Các automation khác vẫn có thể điều khiển thiết bị. Hết sự cố thì tắt còi trừ khi đang báo động cửa. |
-| `water_heater` | `switch`, `at` | Bật bình nóng lạnh lúc `at` (`"06:00"`) |
+| `safety` | `smoke?`, `gas?` (danh sách) | Có khói hoặc gas thì báo khẩn ngay, đồng thời yêu cầu bật còi và mở khóa nếu đã khai báo trong `security`. Khi có khói, chỉ bật toàn bộ đèn và tắt điều hòa nếu không có gas. Nếu gas xuất hiện sau, giữ nguyên những gì đã thay đổi. Hết sự cố thì tắt còi trừ khi đang báo động cửa. |
+| `water_heater` | `switch`, `at` | Bật bình nóng lạnh lúc `at` (ví dụ `"06:00"`). Bỏ qua khi đi vắng hoặc có khói hay gas. Không chạy bù. |
 | `morning` | `at`, `lights?`, `open_curtains?`, `acs_off?`, `outdoor_temperature?` | Chỉ chạy khi nhà ở chế độ Ở nhà hoặc Ban đêm và an ninh (nếu có) đang tắt hoặc bật Ban đêm. Bỏ qua thì không chạy bù. Tắt an ninh đêm và chuyển về Ở nhà. Chỉ bật đèn, mở rèm, tắt điều hòa và gửi lời chào khi mọi cảm biến khói và gas đã cấu hình đều báo bình thường. |
 | `leave_home` | `turn_off?`, `ask_before_off?` | Chế độ Đi vắng: tắt mọi đèn, điều hòa và `turn_off`, đóng rèm, khóa cửa, bật an ninh. Thiết bị `ask_before_off` (nồi cơm hẹn giờ…) không tự tắt: hỏi chủ nhà |
-| `precool` | `ac`, `temperature`, `distance_km`, `temperature_sensor?` | Đang đi vắng, chủ nhà còn cách `distance_km`: bật trước điều hòa |
-| `arrive_home` | `lights_when_dark?`, `temperature_sensor?` | Chủ nhà mở khóa khi về: tắt an ninh, chế độ Ở nhà, trời tối thì bật đèn (cần `security`) |
+| `precool` | `ac`, `temperature`, `distance_km`, `temperature_sensor?` | Khi đi vắng, chủ nhà về tới ngưỡng `distance_km` thì bật trước điều hòa. Có khói hoặc gas thì bỏ qua, không gửi thông báo. |
+| `arrive_home` | `lights_when_dark?`, `temperature_sensor?` | Chủ nhà mở khóa khi về thì tắt an ninh, chuyển sang Ở nhà, trời tối thì bật đèn (cần `security`). Bỏ qua khi có khói hoặc gas, kiểm tra lại trước khi bật đèn. |
 | `movie` | `lights_off?`, `lights_on?`, `curtains?`, `tv?` | Nút Xem phim |
 | `bedtime` | `acs_sleep?`, `tv?` | Nút Đi ngủ: chế độ Ban đêm, tắt đèn, TV, đóng rèm, điều hòa phòng ngủ chế độ ngủ, tắt điều hòa khác, an ninh đêm, nhắc khóa cửa |
-| `night_path` | `motion`, `lights`, `off_after?` | Ban đêm có người đi lại: bật đèn lối đi, tắt sau `off_after` (`"00:02:00"`) |
+| `night_path` | `motion`, `lights`, `off_after?` | Ban đêm có người đi lại thì bật đèn lối đi, tắt sau `off_after` (mặc định `"00:02:00"`) kể từ khi hết chuyển động. Có khói hoặc gas thì không bật hay tắt đèn và hủy lượt chờ tắt cũ. |
 | `rental_room: true` | | Đèn LED tự động phòng trọ (node ESPHome `rentalroom-bed-led`) và tab Phòng trọ |
+
+Build lấy cảm biến từ `features.safety`. Có thể bỏ từng loại hoặc cả hai. Với đèn lối đi, bình nóng lạnh,
+điều hòa bật trước và đèn khi về nhà, chỉ trạng thái `on` mới chặn lệnh. Cảm biến gas mất tín hiệu
+(`unknown`, `unavailable`) cũng không chặn phản ứng với khói. Đèn báo đột nhập và lịch chào buổi sáng
+vẫn cần mọi cảm biến đã cấu hình ở trạng thái `off` mới điều khiển đèn, rèm hay điều hòa.
+
+Quy tắc này áp dụng cho các phản ứng tự động của căn hộ. Các nút điều khiển của chủ nhà
+(kể cả Đi vắng, Xem phim, Đi ngủ) và đèn tự động phòng trọ hoạt động riêng.
 
 Ví dụ đầy đủ: `sites/demo/site.yaml`; gói cơ bản: `sites/example/site.yaml`.
 

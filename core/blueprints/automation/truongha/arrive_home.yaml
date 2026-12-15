@@ -2,7 +2,7 @@ blueprint:
   name: "TruongHA · Về nhà"
   description: >
     Đang đi vắng, chủ nhà mở khóa cửa (điện thoại đang ở nhà): tắt an ninh, chuyển chế độ Ở nhà, trời tối thì
-    bật đèn. Mở khóa do người khác (mã tạm) hoặc do khói/gas (thoát hiểm) không tính.
+    bật đèn nếu không có khói hoặc gas. Mở khóa bằng mã tạm hoặc để thoát hiểm không tính.
     Build sinh automation này từ features.arrive_home của hồ sơ nhà.
   domain: automation
   input:
@@ -49,7 +49,9 @@ conditions:
   - condition: numeric_state
     entity_id: input_number.distance_to_home
     below: 0.5
-  - "{{ hazards | select('is_state', 'on') | list | count == 0 }}"
+  - &clear
+    condition: template
+    value_template: "{{ hazards | select('is_state', 'on') | list | count == 0 }}"
 
 actions:
   - if: "{{ alarm | count > 0 }}"
@@ -59,10 +61,12 @@ actions:
   - action: input_select.select_option
     target: {entity_id: input_select.home_mode}
     data: {option: home}
+  - *clear
   - if: "{{ dark and lights_when_dark | count > 0 }}"
     then:
       - action: light.turn_on
         target: {entity_id: "{{ lights_when_dark }}"}
+  - *clear
   - action: script.truongha_notify
     data:
       title: "Chào mừng về nhà!"
