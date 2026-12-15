@@ -24,6 +24,7 @@ Use a separate worktree only when the owner asks for parallel work. Git allows a
 | --- | --- | --- | --- | --- |
 | orchestrator | yes | no | no by policy | no |
 | qa-reviewer | yes | no | no untrusted code | no |
+| business-analyst | yes | no | no by policy | no |
 | core-platform / iot-engineer / digital-twin / devsecops / qa-tester | yes | assigned paths only | approved local tests | no by default |
 | authorized publisher (human or separately scoped session) | yes | commit reviewed diff | git checks | feature branch or PR only, with owner approval |
 

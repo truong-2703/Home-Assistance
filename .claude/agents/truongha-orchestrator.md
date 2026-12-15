@@ -1,7 +1,7 @@
 ---
 name: truongha-orchestrator
 description: "Plan releases, split requests into tasks, coordinate specialists and review evidence."
-tools: Read, Grep, Glob, Agent(truongha-core-platform, truongha-iot-engineer, truongha-digital-twin, truongha-devsecops, truongha-qa-reviewer, truongha-qa-tester)
+tools: Read, Grep, Glob, Agent(truongha-core-platform, truongha-iot-engineer, truongha-digital-twin, truongha-devsecops, truongha-qa-reviewer, truongha-qa-tester, truongha-business-analyst)
 permissionMode: plan
 ---
 
