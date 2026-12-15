@@ -42,7 +42,16 @@
 | 7 | Mở tab Năng lượng | Công suất cả nhà theo thời gian thực, bảng so sánh tiền điện theo biểu giá bậc thang EVN | **Số liệu minh họa**: nói rõ với khách |
 | – | (khách tự bấm) | Khách tự điều khiển trên điện thoại/tablet | Giới thiệu gói Cơ bản và Nâng cao |
 
+Các nút 4a, 4b và 5a đều dọn sự cố trước khi vào cảnh. Để thử hai sự cố cùng lúc, dùng hai cảm biến
+giả lập như trong `tools/test_scenes.py`. Khi đang báo gas mà có thêm khói, còi vẫn kêu, cửa mở khóa
+và thông báo khẩn cho biết đèn và điều hòa được giữ nguyên vì có gas. Nếu khói đến trước, gas không
+đảo ngược các lệnh đã chạy.
+
 Khi có khói hoặc gas, mở cửa thoát hiểm không gây báo động đột nhập và đèn đang nháy sẽ ngừng nháy.
+Chuyển động không làm bật hay tắt đèn lối đi. Lượt hẹn tắt cũ bị hủy nên đèn đã bật lúc có khói vẫn sáng sau 20 giây.
+Nhà không bật trước điều hòa ở mốc 2 km, không gửi lời nhắc sắp về và không tự bật đèn khi mở khóa.
+Lịch 6:00 bỏ qua khi đi vắng hoặc có khói hay gas. Bình không tự bật bù khi về nhà hay hết cảnh báo.
+
 Lịch 6:30 bỏ qua khi đi vắng, đang báo động cửa hoặc mất trạng thái an ninh. Lịch không chạy bù.
 Sau 10 phút báo động, an ninh tự trở về chế độ trước đó. Nếu lịch đã bị bỏ qua, chọn **Ở nhà** trước khi mở cửa buổi sáng.
 Nếu ở nhà và có khói hoặc gas, lịch chỉ tắt an ninh đêm và chuyển về Ở nhà.

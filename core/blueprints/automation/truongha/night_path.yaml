@@ -2,7 +2,7 @@ blueprint:
   name: "TruongHA · Đèn lối đi ban đêm"
   description: >
     Chế độ Ban đêm, có người đi lại: bật đèn lối đi, tự tắt khi hết chuyển động một lúc.
-    Build sinh automation này từ features.night_path của hồ sơ nhà.
+    Khi có khói hoặc gas, hủy lượt chờ tắt và giữ nguyên đèn cho đến lần chuyển động sau sự cố.
   domain: automation
   input:
     motion:
@@ -11,6 +11,10 @@ blueprint:
     lights:
       name: Đèn lối đi
       selector: {entity: {multiple: true, domain: light}}
+    hazards:
+      name: Cảm biến khói và gas
+      default: []
+      selector: {entity: {multiple: true, domain: binary_sensor}}
     off_after:
       name: Tắt sau khi hết chuyển động (HH:MM:SS)
       default: "00:02:00"
@@ -18,20 +22,31 @@ blueprint:
 
 mode: restart
 
+trigger_variables:
+  hazards: !input hazards
+
 triggers:
   - trigger: state
+    id: motion
     entity_id: !input motion
     to: "on"
+  # Sự cố khởi động lại automation để hủy lượt chờ, kể cả khi hết báo trước lúc tắt.
+  - trigger: template
+    id: hazard
+    value_template: "{{ hazards | select('is_state', 'on') | list | count > 0 }}"
 
 variables:
   lights: !input lights
 
-conditions:
+actions:
+  - condition: trigger
+    id: motion
   - condition: state
     entity_id: input_select.home_mode
     state: night
-
-actions:
+  - &clear
+    condition: template
+    value_template: "{{ hazards | select('is_state', 'on') | list | count == 0 }}"
   - action: light.turn_on
     target: {entity_id: "{{ lights }}"}
   - wait_for_trigger:
@@ -39,5 +54,6 @@ actions:
         entity_id: !input motion
         to: "off"
         for: !input off_after
+  - *clear
   - action: light.turn_off
     target: {entity_id: "{{ lights }}"}

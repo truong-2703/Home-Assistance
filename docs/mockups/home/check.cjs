@@ -205,12 +205,23 @@ const before=JSON.stringify([...lights,...acs,kitchen.bindings.rice].map(id=>sta
 patchEntities({[gasId]:true});
 assert.equal(JSON.stringify([...lights,...acs,kitchen.bindings.rice].map(id=>state[id])),before);
 assert.ok(state[sirenId]&&!state[lockId]);
-patchEntities({[gasId]:false});
+patchEntities({[smokeId]:true});
+assert.equal(JSON.stringify([...lights,...acs,kitchen.bindings.rice].map(id=>state[id])),before);
+assert.ok(state[sirenId]&&!state[lockId]);
+assert.match(state.notifications[0].title,/Có khói/);
+assert.equal(state.notifications[0].level,'critical');
+assert.match(state.notifications[0].message,/Có gas nên giữ nguyên đèn và điều hòa/);
+patchEntities({[gasId]:false,[smokeId]:false});
 assert.ok(!state[sirenId]);
 patchEntities({[smokeId]:true});
 assert.ok(lights.every(id=>state[id]) && acs.every(id=>!state[id].on));
 assert.ok(state[sirenId]&&!state[lockId]);
 assert.equal(estimate(),896);
+patchEntities({[gasId]:true});
+assert.ok(lights.every(id=>state[id]===100)&&acs.every(id=>!state[id].on));
+assert.ok(state[sirenId]&&!state[lockId]);
+assert.match(state.notifications[0].title,/Rò rỉ gas/);
+patchEntities({[gasId]:false});
 patchEntities({[smokeId]:false,[securityId]:'triggered'});
 assert.ok(state[sirenId]);
 console.log('PASS entity coverage, scenes, loads, smoke, gas and siren');
@@ -326,6 +337,29 @@ advance(19999);assert.ok(state[hall]);
 simulate('walk');advance(23999);assert.ok(state[hall]&&state[bath]);
 advance(1);assert.ok(!state[hall]&&!state[bath]&&!events.size);
 console.log('PASS night mode guard, 4 s motion, restart and 20 s vacancy');
+
+for(const hazard of [gasId,smokeId]){
+  homeScene('sleep');
+  patchEntities({[hazard]:true});
+  assert.match(simulate('walk'),/Giữ nguyên đèn/);
+  patchEntities({[pathMotion]:true});
+  patchEntities({[pathMotion]:false});
+  advance(21000);
+  const level=hazard===gasId?0:100;
+  assert.deepEqual([state[hall],state[bath]],[level,level]);
+  patchEntities({[hazard]:false});
+}
+homeScene('sleep');simulate('walk');advance(1000);
+patchEntities({[gasId]:true});advance(3000);
+assert.ok(!state[pathMotion]&&!events.has('path'));
+patchEntities({[gasId]:false});advance(21000);
+assert.deepEqual([state[hall],state[bath]],[35,35]);
+homeScene('sleep');simulate('walk');advance(4000);
+assert.ok(events.has('path'));
+patchEntities({[gasId]:true});patchEntities({[gasId]:false});
+advance(21000);
+assert.deepEqual([state[hall],state[bath]],[35,35]);
+console.log('PASS night path during gas or smoke, no delayed switch after clearance');
 
 const load=estimate();
 simulate('leave');
@@ -475,6 +509,23 @@ assert.equal(timeline('05:30').find(item=>item.next).key,'water_heater');
 homeScene('sleep');
 runSchedule('morning');assert.equal(state[modeId],'night');
 rules.morning.enabled=true;
+homeScene('away');
+assert.match(runSchedule('water_heater'),/đi vắng/);
+assert.ok(!state[heater]);
+for(const hazard of [gasId,smokeId]){
+  homeScene('away');patchEntities({[hazard]:true});
+  const warning=state.notifications[0];
+  patchEntities({[distanceId]:2});
+  assert.match(runSchedule('precool'),/Không bật trước điều hòa/);
+  assert.ok(!state[cooling].on);
+  patchEntities({[modeId]:'home'});
+  assert.match(runSchedule('water_heater'),/khói hoặc gas/);
+  assert.ok(!state[heater]);
+  assert.equal(state.notifications[0],warning);
+  patchEntities({[hazard]:false});
+}
+console.log('PASS heater while away, heater and precooling during gas or smoke');
+homeScene('sleep');
 patchEntities({[heater]:false});
 runSchedule('water_heater');
 assert.ok(state[heater]);assert.match(state.notifications[0].title,/nóng lạnh/);

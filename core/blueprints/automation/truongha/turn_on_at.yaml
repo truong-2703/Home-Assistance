@@ -1,6 +1,8 @@
 blueprint:
   name: "TruongHA · Bật thiết bị theo giờ"
-  description: Bật thiết bị (ví dụ bình nóng lạnh) đúng giờ của đồng hồ căn hộ (sensor.home_clock).
+  description: >
+    Bật thiết bị theo đồng hồ căn hộ. Bỏ qua khi cảm biến khói hoặc gas đã chọn đang báo.
+    Có thể bỏ qua khi đi vắng. Lịch không chạy bù.
   domain: automation
   input:
     at:
@@ -9,6 +11,14 @@ blueprint:
     targets:
       name: Thiết bị
       selector: {entity: {multiple: true}}
+    hazards:
+      name: Cảm biến khói và gas
+      default: []
+      selector: {entity: {multiple: true, domain: binary_sensor}}
+    skip_when_away:
+      name: Bỏ qua khi đi vắng
+      default: false
+      selector: {boolean: {}}
 
 trigger_variables:
   at: !input at
@@ -19,6 +29,12 @@ triggers:
 
 variables:
   targets: !input targets
+  hazards: !input hazards
+  skip_when_away: !input skip_when_away
+
+conditions:
+  - "{{ not skip_when_away or not is_state('input_select.home_mode', 'away') }}"
+  - "{{ hazards | select('is_state', 'on') | list | count == 0 }}"
 
 actions:
   - action: homeassistant.turn_on

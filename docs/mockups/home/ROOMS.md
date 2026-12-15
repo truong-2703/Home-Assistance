@@ -26,15 +26,15 @@ Cửa Tây 0,85 và cửa sổ Nam 1,6. Giường đơn 1 × 2, bàn học, gh�
 Thông phòng khách phía Bắc, cửa sổ Tây 1,4. Quầy chữ L, chậu rửa, bếp nấu, tủ lạnh, bàn ăn và bốn ghế.
 - `light.kitchen_light` Đèn 12 W, `switch.kitchen_kettle_plug` Ổ cắm ấm siêu tốc 1.800 W, `switch.kitchen_rice_cooker_plug` Ổ cắm nồi cơm 650 W. Chỉ biết ổ có điện, không biết món đã nấu xong.
 - `binary_sensor.kitchen_smoke` Khói và `binary_sensor.kitchen_gas` Gas báo có/không. Thử tình huống là công cụ của bản mẫu.
-- Hai sự cố đều bật còi và mở khóa. Khói bật mọi đèn căn hộ ở 100% và tắt ba điều hòa. Gas giữ nguyên đèn, điều hòa và ổ cắm. Hết cả hai thì tắt còi trừ khi an ninh đang báo động.
+- Hai sự cố đều bật còi, mở khóa và báo khẩn. Khói chỉ bật mọi đèn căn hộ ở 100% và tắt ba điều hòa khi không có gas. Gas giữ nguyên đèn, điều hòa và ổ cắm, kể cả khi khói đã làm đèn sáng. Hết cả hai thì tắt còi trừ khi an ninh đang báo động.
 
 ## Nhà tắm · 3,4 × 3,7
 Cửa Bắc 0,8 và cửa sổ Nam 0,7. Lavabo, bồn cầu, vách tắm, máy giặt, thảm.
-- `light.bathroom_light` Đèn 9 W, `switch.bathroom_water_heater` Bình nóng lạnh bật/tắt 2.500 W, lịch bật 06:00 trong demo gốc. Đèn báo màu cam cho biết bình đang có điện. Mẫu chỉ chạy lịch khi bấm thử.
+- `light.bathroom_light` Đèn 9 W, `switch.bathroom_water_heater` Bình nóng lạnh bật/tắt 2.500 W, lịch bật 06:00 trong demo gốc. Đèn báo màu cam cho biết bình đang có điện. Mẫu chỉ chạy lịch khi bấm thử. Đi vắng hoặc có khói hay gas thì bỏ qua.
 
 ## Hành lang và sảnh · 3,4 × 1,2 và 1,6 × 3,7
 Hai dải sàn đá chỉ chạm nhau ở góc. Bản cắt giữ 1,2 × 1,6 m sàn gỗ phòng khách để thấy đoạn nối. Thông hai phòng ngủ và nhà tắm. Cửa chính Nam 1. Tủ giày, thảm và cây.
-- `light.hallway_light` Đèn 9 W, `binary_sensor.hallway_motion` Chuyển động. Chỉ chế độ Ban đêm bật hai đèn trong `features.night_path` ở 35%. Cảnh 6c lúc 02:00 có chuyển động 4 giây. Chờ tắt 20 giây liên tục kể từ lúc hết chuyển động, đi tiếp sẽ tính lại.
+- `light.hallway_light` Đèn 9 W, `binary_sensor.hallway_motion` Chuyển động. Chỉ chế độ Ban đêm bật hai đèn trong `features.night_path` ở 35%. Cảnh 6c lúc 02:00 có chuyển động 4 giây. Chờ tắt 20 giây liên tục kể từ lúc hết chuyển động, đi tiếp sẽ tính lại. Có khói hoặc gas thì hủy lượt chờ và ngừng điều khiển hai đèn theo chuyển động.
 - `lock.front_door_lock` Khóa có khóa/mở khóa, `binary_sensor.front_door_contact` Cảm biến cửa đóng/mở độc lập. `image.front_door_camera` Hình minh họa tĩnh giả lập trong hộp Thử tình huống khi báo động, không truy cập camera.
 - `switch.apartment_siren` Còi báo động thuộc căn hộ, đặt ở sảnh, tự động bật/tắt, chỉ đọc trên mô hình.
 - Thử mở cửa 4 giây khi đi vắng (14:00, ngoài trời 34 °C) hoặc ban đêm (02:00). Khi an ninh ở `armed_away` hoặc `armed_night`, cửa mở gây báo động một lần, không đổi khóa. Có khói hoặc gas thì mở cửa thoát hiểm không gây báo động đột nhập.
@@ -59,6 +59,7 @@ Demo không có mặt bằng phòng trọ. Bố trí 3,94 × 3,08 m do người 
 
 Mã tạm tính cả phút đầu và phút cuối, không kích hoạt Về nhà. Bản mẫu mở cửa ngay và đóng sau 3 giây. Khi khách ra về, cửa khóa lại và an ninh theo chế độ nhà hiện tại. Chọn lại chế độ nhà kết thúc lượt khách đang mô phỏng.
 
+Khi có khói hoặc gas, đến mốc 2 km không bật trước điều hòa hay gửi thông báo sắp về.
 Chủ nhà mở khóa khi Đi vắng, điện thoại cách nhà dưới 0,5 km và không có cảnh báo mới kích hoạt Về nhà. Từ 18:00 đến trước 06:00 bật thêm đèn hành lang và đèn chính phòng khách. Bản mẫu chặn cả Về nhà và thử mã tạm khi đang báo động cửa.
 
 Chào buổi sáng bỏ qua khi nhà hoặc an ninh ở chế độ Đi vắng hay đang báo động cửa. Nếu có khói hoặc gas lúc gia đình ở nhà, lịch chỉ tắt an ninh đêm và chuyển về Ở nhà.

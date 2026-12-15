@@ -2,12 +2,16 @@ blueprint:
   name: "TruongHA · Bật trước điều hòa khi sắp về"
   description: >
     Đang đi vắng, chủ nhà còn cách nhà dưới một khoảng (input_number.distance_to_home): bật trước điều hòa.
-    Build sinh automation này từ features.precool của hồ sơ nhà.
+    Bỏ qua khi có khói hoặc gas.
   domain: automation
   input:
     ac:
       name: Điều hòa
       selector: {entity: {multiple: true, domain: climate}}
+    hazards:
+      name: Cảm biến khói và gas
+      default: []
+      selector: {entity: {multiple: true, domain: binary_sensor}}
     temperature:
       name: Nhiệt độ đặt
       selector: {number: {min: 16, max: 30, step: 1}}
@@ -28,6 +32,7 @@ triggers:
 
 variables:
   ac: !input ac
+  hazards: !input hazards
   temperature: !input temperature
   temperature_sensor: !input temperature_sensor
   room: "{{ (state_attr(ac[0], 'friendly_name') or '').split(' · ')[0] | lower }}"
@@ -43,12 +48,17 @@ conditions:
     above: 0.4
 
 actions:
+  - &clear
+    condition: template
+    value_template: "{{ hazards | select('is_state', 'on') | list | count == 0 }}"
   - action: climate.set_hvac_mode
     target: {entity_id: "{{ ac }}"}
     data: {hvac_mode: cool}
+  - *clear
   - action: climate.set_temperature
     target: {entity_id: "{{ ac }}"}
     data: {temperature: "{{ temperature }}"}
+  - *clear
   - action: script.truongha_notify
     data:
       title: "{{ owner[:1] | upper }}{{ owner[1:] }} sắp về tới nhà"

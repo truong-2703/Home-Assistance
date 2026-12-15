@@ -41,9 +41,36 @@ NO_MORNING_ACTIONS = ("alarm_control_panel.", "input_select.", "light.", "cover.
 OPEN_DOOR = ("input_boolean", "turn_on", "input_boolean.sim_front_door_contact")
 CLOSE_DOOR = ("input_boolean", "turn_off", "input_boolean.sim_front_door_contact")
 GAS = ("input_boolean", "turn_on", "input_boolean.sim_kitchen_gas")
+GAS_OFF = ("input_boolean", "turn_off", "input_boolean.sim_kitchen_gas")
+SMOKE = ("input_boolean", "turn_on", "input_boolean.sim_kitchen_smoke")
+MOTION = ("input_boolean", "turn_on", "input_boolean.sim_hallway_motion")
+STILL = ("input_boolean", "turn_off", "input_boolean.sim_hallway_motion")
+AWAY = ("script", "demo_back_to_away", {})
+SIX = ("script", "demo_set_time", {"at_time": "06:00"})
+HEATER = "switch.bathroom_water_heater"
+BATH = "light.bathroom_light"
+SIREN = "switch.apartment_siren"
+BED_AC = "climate.master_bedroom_ac"
+PATH = "automation.truongha_night_path_light"
 MORNING = ("script", "demo_set_time", {"at_time": "06:30"})
 DOOR_ALERT = "CẢNH BÁO: cửa chính bị mở!"
 GAS_ALERT = "KHẨN CẤP: phát hiện rò rỉ gas ở bếp!"
+SMOKE_ALERT = "KHẨN CẤP: phát hiện khói ở bếp!"
+ALERT_CALLS = ("homeassistant.turn_on", "lock.unlock", "script.truongha_notify")
+
+NIGHT_GAS = {
+    "actions": [GAS],
+    "expect": {MODE: "night", "binary_sensor.kitchen_gas": "on", SIREN: "on",
+               "light.apartment_lights": "off", BED_AC: "cool", "lock.front_door_lock": "unlocked"},
+    "notify": [GAS_ALERT],
+    "forbid": ("light.", "climate."),
+}
+NIGHT_SMOKE = {
+    "actions": [SMOKE],
+    "expect": {MODE: "night", "binary_sensor.kitchen_smoke": "on", SIREN: "on",
+               MAIN: "on", HALL: "on", BATH: "on", BED_AC: "off", "lock.front_door_lock": "unlocked"},
+    "notify": [SMOKE_ALERT],
+}
 
 SCENES = [
     {
@@ -421,6 +448,144 @@ SCENES = [
         "notify": [],
         "hold": 5,
     },
+    {
+        "name": "Ban đêm có gas, chuyển động không bật đèn",
+        "setup": NIGHT_GAS,
+        "actions": [MOTION],
+        "expect": {HALL: "off", BATH: "off", PATH: {"current": 0}, "binary_sensor.kitchen_gas": "on",
+                   "binary_sensor.hallway_motion": "on"},
+        "notify": [],
+        "forbid": ("light.",),
+        "hold": 2,
+    },
+    {
+        "name": "Có gas khi đang đi lại, hết chuyển động hơn 20 giây vẫn giữ đèn",
+        "setup": {"actions": [MOTION], "expect": {HALL: "on", BATH: "on", PATH: {"current": 1}}, "notify": []},
+        "actions": [GAS, STILL],
+        "expect": {"binary_sensor.kitchen_gas": "on", "binary_sensor.hallway_motion": "off",
+                   HALL: "on", BATH: "on", PATH: {"current": 0}},
+        "notify": [GAS_ALERT],
+        "forbid": ("light.",),
+        "hold": 22,
+    },
+    {
+        "name": "Hết gas lần đầu, còi tắt",
+        "setup": NIGHT_GAS,
+        "actions": [GAS_OFF],
+        "expect": {"binary_sensor.kitchen_gas": "off", SIREN: "off", HALL: "off", BATH: "off"},
+        "notify": ["Đã hết sự cố"],
+    },
+    {
+        "name": "Hết gas, đèn lối đi hoạt động lại",
+        "actions": [MOTION],
+        "expect": {"binary_sensor.hallway_motion": "on", HALL: "on", BATH: "on", PATH: {"current": 1}},
+        "notify": [],
+    },
+    {
+        "name": "Hết chuyển động, bắt đầu chờ tắt đèn",
+        "actions": [STILL],
+        "expect": {"binary_sensor.hallway_motion": "off", HALL: "on", BATH: "on", PATH: {"current": 1}},
+        "notify": [],
+        "hold": 1,
+    },
+    {
+        "name": "Báo gas lần hai hủy hẹn tắt đang đếm",
+        "actions": [GAS],
+        "expect": {"binary_sensor.kitchen_gas": "on", "binary_sensor.hallway_motion": "off",
+                   SIREN: "on", HALL: "on", BATH: "on", PATH: {"current": 0}},
+        "notify": [GAS_ALERT],
+        "forbid": ("light.",),
+        "timeout": 5,
+        "hold": 2,
+    },
+    {
+        "name": "Hết gas trước hạn, đèn không tự tắt theo hẹn cũ",
+        "actions": [GAS_OFF],
+        "expect": {"binary_sensor.kitchen_gas": "off", "binary_sensor.hallway_motion": "off",
+                   SIREN: "off", HALL: "on", BATH: "on", PATH: {"current": 0}},
+        "notify": ["Đã hết sự cố"],
+        "forbid": ("light.",),
+        "hold": 22,
+    },
+    {
+        "name": "Có khói, chuyển động không điều khiển đèn thoát hiểm",
+        "setup": NIGHT_SMOKE,
+        "actions": [MOTION],
+        "expect": {"binary_sensor.kitchen_smoke": "on", "binary_sensor.hallway_motion": "on",
+                   HALL: "on", BATH: "on", PATH: {"current": 0}},
+        "notify": [],
+        "forbid": ("light.",),
+        "hold": 1,
+    },
+    {
+        "name": "Có khói, dừng hơn 20 giây không tắt đèn thoát hiểm",
+        "actions": [STILL],
+        "expect": {"binary_sensor.kitchen_smoke": "on", "binary_sensor.hallway_motion": "off",
+                   HALL: "on", BATH: "on", PATH: {"current": 0}},
+        "notify": [],
+        "forbid": ("light.",),
+        "hold": 22,
+    },
+    {
+        "name": "Có gas rồi có khói, báo khẩn và giữ nguyên đèn, điều hòa",
+        "setup": NIGHT_GAS,
+        "actions": [SMOKE],
+        "expect": {"binary_sensor.kitchen_smoke": "on", "binary_sensor.kitchen_gas": "on",
+                   "light.apartment_lights": "off", BED_AC: "cool", "climate.kids_room_ac": "cool",
+                   "climate.living_room_ac": "off", SIREN: "on", "lock.front_door_lock": "unlocked",
+                   "input_text.notification_level": "critical",
+                   "input_text.notification_title": lambda title: title.endswith(SMOKE_ALERT),
+                   "input_text.notification_message": lambda msg: "Có gas nên giữ nguyên đèn và điều hòa" in msg},
+        "notify": [SMOKE_ALERT],
+        "require": ALERT_CALLS,
+        "forbid": ("light.", "climate."),
+        "hold": 2,
+    },
+    {
+        "name": "Có khói rồi có gas, không đảo ngược lệnh trước đó",
+        "setup": NIGHT_SMOKE,
+        "actions": [GAS],
+        "expect": {"binary_sensor.kitchen_smoke": "on", "binary_sensor.kitchen_gas": "on",
+                   MAIN: "on", HALL: "on", BATH: "on", BED_AC: "off", "climate.kids_room_ac": "off",
+                   "climate.living_room_ac": "off", SIREN: "on", "lock.front_door_lock": "unlocked",
+                   "input_text.notification_level": "critical",
+                   "input_text.notification_title": lambda title: title.endswith(GAS_ALERT)},
+        "notify": [GAS_ALERT],
+        "require": ALERT_CALLS,
+        "forbid": ("light.", "climate."),
+        "hold": 2,
+    },
+    {
+        "name": "Đi vắng có gas, còn 2 km không bật trước điều hòa",
+        "setup": {"actions": [AWAY, GAS], "notify": [GAS_ALERT],
+                  "expect": {MODE: "away", "binary_sensor.kitchen_gas": "on", "climate.living_room_ac": "off",
+                             "input_number.distance_to_home": lambda km: float(km) == 8}},
+        "actions": [("input_number", "set_value", {"entity_id": "input_number.distance_to_home", "value": 2})],
+        "expect": {MODE: "away", "climate.living_room_ac": "off", "input_number.distance_to_home": lambda km: float(km) == 2},
+        "notify": [],
+        "forbid": ("climate.", "script.truongha_notify"),
+        "hold": 2,
+    },
+    {
+        "name": "06:00 đi vắng, không bật bình nóng lạnh",
+        "setup": {"actions": [AWAY], "expect": {MODE: "away", HEATER: "off", "sensor.home_clock": "05:55"}, "notify": []},
+        "actions": [SIX],
+        "expect": {MODE: "away", "sensor.home_clock": "06:00", HEATER: "off"},
+        "notify": [],
+        "forbid": ("homeassistant.turn_on", "switch.turn_on"),
+        "hold": 2,
+    },
+    {
+        "name": "06:00 ở nhà có gas, không bật bình nóng lạnh",
+        # Tắt điều hòa qua AWAY trước khi về nhà để máy nén giả lập không phát switch.turn_on.
+        "setup": {"actions": [AWAY, ("script", "mode_home", {}), GAS], "notify": [GAS_ALERT],
+                  "expect": {MODE: "home", HEATER: "off", "binary_sensor.kitchen_gas": "on", "sensor.home_clock": "05:55"}},
+        "actions": [SIX],
+        "expect": {MODE: "home", "sensor.home_clock": "06:00", HEATER: "off", SIREN: "on"},
+        "notify": [],
+        "forbid": ("homeassistant.turn_on", "switch.turn_on"),
+        "hold": 2,
+    },
 ]
 
 
@@ -623,6 +788,10 @@ def run_scene(ha, scene):
     titles = Counter(strip_time(t) for i, t in ha.notifications().items() if i not in seen)
     if "toggles" in scene and ha.services.count("light.toggle") != scene["toggles"]:
         problems.append(f"số lần đảo đèn: {ha.services.count('light.toggle')}, mong đợi {scene['toggles']}")
+    # Còi có thể đã kêu và cửa đã mở từ sự cố trước.
+    for service in scene.get("require", ()):
+        if service not in ha.services:
+            problems.append(f"thiếu lệnh: {service}")
     for service in ha.services:
         if service.startswith(scene.get("forbid", ())):
             problems.append(f"lệnh không được phép: {service}")
@@ -649,7 +818,14 @@ def main():
     failed = 0
     try:
         for scene in SCENES:
-            problems = run_scene(ha, scene)
+            # Tách lệnh chuẩn bị (ví dụ bật còi) khỏi các lệnh bị cấm trong cảnh.
+            if "setup" in scene:
+                ha.run_script("demo_reset")
+                problems = [f"chuẩn bị: {p}" for p in run_scene(ha, scene["setup"])]
+                if not problems:
+                    problems = run_scene(ha, scene)
+            else:
+                problems = run_scene(ha, scene)
             print(("✗ " if problems else "✓ ") + scene["name"], flush=True)
             for problem in problems:
                 print(f"    {problem}")
