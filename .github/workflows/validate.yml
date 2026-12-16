@@ -42,6 +42,36 @@ jobs:
       - run: yamllint .
       - run: python tools/check_sim_boundary.py
 
+  mockups:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Cài Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cài Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Tạo và đối chiếu HTML
+        run: |
+          python docs/mockups/home/build.py
+          # Bắt cả file bị sửa lẫn file chưa từng commit (git diff bỏ qua file untracked)
+          status=$(git status --porcelain -- docs/mockups/home/index.html)
+          if [ -n "$status" ]; then
+            git diff -- docs/mockups/home/index.html | head -50
+            echo "::error::Hãy chạy lại python docs/mockups/home/build.py và commit docs/mockups/home/index.html"
+            exit 1
+          fi
+      - name: Kiểm tra mockup
+        run: node docs/mockups/home/check.cjs
+
   # Build mọi nhà trong sites/ và kiểm tra cấu hình Home Assistant của từng nhà
   homeassistant:
     runs-on: ubuntu-latest
@@ -53,7 +83,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pyyaml
-      - name: build + check_config từng nhà
+      - name: Kiểm tra cấu hình từng nhà
+        shell: bash
         run: |
           for site in sites/*/site.yaml; do
             name=$(basename "$(dirname "$site")")
@@ -61,13 +92,21 @@ jobs:
             docker run --rm -v "$PWD/build/$name:/config" \
               ghcr.io/home-assistant/home-assistant:2026.10.1 \
               python -m homeassistant --script check_config -c /config | tee "check-$name.log"
-            if grep -q "Failed config" "check-$name.log"; then echo "::error::$name: check_config lỗi"; exit 1; fi
+            # grep trả 1 khi không thấy chuỗi; mã khác 0 và 1 là lỗi đọc file
+            if grep -q "Failed config" "check-$name.log"; then
+              echo "::error::$name: check_config lỗi"
+              exit 1
+            elif [ "$?" -ne 1 ]; then
+              exit 1
+            fi
           done
           # Nhà thật không được có phần demo
           for dir in build/*/; do
             [ "$dir" = "build/demo/" ] && continue
             if grep -rn "sim_\|script\.demo_" "$dir"packages "$dir"dashboards; then
               echo "::error::$dir có phần demo"; exit 1
+            elif [ "$?" -ne 1 ]; then
+              exit 1
             fi
           done
 
@@ -84,10 +123,12 @@ jobs:
         run: |
           python tools/build.py --site demo
           docker compose up -d
-          test "$(docker wait truongha-setup)" = "0"
+          setup_status=$(docker wait truongha-setup)
+          test "$setup_status" = "0"
       - run: python tools/test_scenes.py
-      - name: Log Home Assistant khi lỗi
+      - name: Lấy log Home Assistant khi lỗi
         if: failure()
+        shell: bash
         run: docker compose logs homeassistant | tail -200
 
   esphome:
@@ -101,9 +142,10 @@ jobs:
       # Khóa toàn số 0 trong file mẫu bị ESPHome từ chối, nên sinh khóa ngẫu nhiên cho lần kiểm tra.
       - name: Tạo secrets tạm
         run: |
-          sed "s|^api_encryption_key:.*|api_encryption_key: \"$(openssl rand -base64 32)\"|" \
+          api_key=$(openssl rand -base64 32)
+          sed "s|^api_encryption_key:.*|api_encryption_key: \"$api_key\"|" \
             esphome/secrets.yaml.example > esphome/secrets.yaml
-      - name: esphome config
+      - name: Kiểm tra cấu hình ESPHome
         run: |
           for node in esphome/*.yaml; do
             [ "$(basename "$node")" = "secrets.yaml" ] && continue
