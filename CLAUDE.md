@@ -81,6 +81,7 @@ Always set the Codex model explicitly and name it in the report. If a model is u
 | Step | Who | Reasoning effort |
 | --- | --- | --- |
 | Survey the code and report | Codex `gpt-6.2-sol` | `high` |
+| Analyse users, journeys and UI fit before agreeing user-facing scope (`agents/business-analyst.md`) | Claude subagent, read-only | |
 | Agree the scope with the owner | Claude | |
 | Write code, tests and docs, run the checks | Codex `gpt-6.2-sol` | `high` |
 | First review, debugging and fixes, in a new session | Codex `gpt-6.3-astra` | `medium` |

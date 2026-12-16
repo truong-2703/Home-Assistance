@@ -7,9 +7,9 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 ROLES = ("orchestrator", "core-platform", "iot-engineer", "digital-twin",
-         "devsecops", "qa-reviewer")
+         "devsecops", "qa-reviewer", "business-analyst")
 PROFILES = {role: role for role in ROLES} | {"qa-tester": "qa-reviewer"}
-READ_ONLY = {"orchestrator", "qa-reviewer"}
+READ_ONLY = {"orchestrator", "qa-reviewer", "business-analyst"}
 
 
 def require(condition, message):
@@ -60,7 +60,8 @@ def validate(root=ROOT):
         require(g.get("tools") == expected_g, f"{name}: Copilot tools")
         expected_c = ("Read, Grep, Glob, Agent(truongha-core-platform, "
                       "truongha-iot-engineer, truongha-digital-twin, truongha-devsecops, "
-                      "truongha-qa-reviewer, truongha-qa-tester)" if profile == "orchestrator"
+                      "truongha-qa-reviewer, truongha-qa-tester, truongha-business-analyst)"
+                      if profile == "orchestrator"
                       else "Read, Grep, Glob" if ro else "Read, Grep, Glob, Edit, Write, Bash")
         require(c.get("tools") == expected_c, f"{name}: Claude tools")
         require(c.get("permissionMode") == ("plan" if ro else "default"),

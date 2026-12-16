@@ -1,6 +1,6 @@
 # TruongHA — portable AI team
 
-Six reusable roles (seven execution profiles, including separate QA review and QA testing); the canonical definitions live here. There is no hard-coded model, token, API endpoint or subscription. Each role reads root AGENTS.md + its own Markdown + current project docs.
+Seven reusable roles (eight execution profiles, including separate QA review and QA testing); the canonical definitions live here. There is no hard-coded model, token, API endpoint or subscription. Each role reads root AGENTS.md + its own Markdown + current project docs.
 
 | Role ID | Responsibility |
 | --- | --- |
@@ -10,6 +10,7 @@ Six reusable roles (seven execution profiles, including separate QA review and Q
 | [digital-twin](digital-twin.md) | Three.js, Home Assistant Lovelace, 2D/3D views and user experience. |
 | [devsecops](devsecops.md) | Docker, CI, secure deployment, Raspberry Pi, backup and rollback. |
 | [qa-reviewer](qa-reviewer.md) | Independent review, regression, integration and release acceptance testing. |
+| [business-analyst](business-analyst.md) | Users, journeys, requirements and whether the interface and features fit them; read-only. |
 
 ## How to use
 - ChatGPT or another AI chat (including Gemini): connect or provide repository access, select the correct branch, and prompt: "Act as agents/orchestrator.md. Read AGENTS.md and agents/WORKFLOW.md. Plan task X against develop; delegate only if real dispatch tools exist." For specialist work use its role path instead. If repo tools are unavailable, supply the three files manually. Chat sessions do not automatically become independent agents.
